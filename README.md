@@ -17,9 +17,20 @@ Todo el diseño está en `docs/superpowers/`. Para construir las pantallas, lée
 ## Estado
 
 - Diseño y contratos: listos.
-- Plan del proyecto base: escrito, pendiente de implementar.
+- Plan del proyecto base: escrito, en implementación. Ya están el núcleo (`packages/core`) y la app web base (`apps/web`, Next.js con Firebase AI Logic y App Check).
+- Comandos, desde la raíz del repo:
+
+  ```bash
+  source ~/.nvm/nvm.sh && nvm use 22
+  npm install
+  npm test                      # pruebas del núcleo y de la app web
+  npm run dev -w apps/web       # http://localhost:3000, abrir en Google Chrome
+  npm run build -w apps/web     # exportación estática en apps/web/out
+  ```
+
+  Las claves reales van en `apps/web/.env.local` (copia de `.env.example`, no se sube). Sin ese archivo la app compila, pero la página avisa qué variables faltan.
 - `spikes/nano-check/`: página de prueba desechable que muestra cómo lee Gemini Nano una factura. Para abrirla: `cd spikes/nano-check && python3 -m http.server 5173` y entrar a `http://localhost:5173` desde **Google Chrome** (no Edge ni Brave). Requiere Chrome 139 o superior con los flags de Prompt API activados en `chrome://flags`.
 
 ## Secretos
 
-Las claves de Firebase van en `.env.local`, que no se sube. `.env.example` muestra los nombres. Los valores se piden por fuera del repo. Nunca se suben debug tokens de App Check.
+Las claves de Firebase van en `apps/web/.env.local`, que no se sube. `.env.example` muestra los nombres. Los valores se piden por fuera del repo. Nunca se suben debug tokens de App Check.
