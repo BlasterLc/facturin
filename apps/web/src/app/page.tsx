@@ -1,31 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { activarIALocal } from "@facturin/core/firebase";
+import { activarIALocal, disponibilidadIALocal } from "@facturin/core/firebase";
 import { inicializarFirebase } from "../lib/firebase";
 import { estadoIALocal } from "../lib/estadoIALocal";
-
-// Mismas opciones de sesión que usa el adaptador del núcleo, para que la
-// disponibilidad que se muestra sea la misma que verá la lectura local.
-const OPCIONES_LOCALES = {
-  expectedInputs: [{ type: "text", languages: ["en"] }, { type: "image" }],
-  expectedOutputs: [{ type: "text", languages: ["en"] }]
-};
-
-declare const LanguageModel: unknown;
-
-interface LanguageModelGlobal {
-  availability(opciones: object): Promise<string>;
-}
-
-async function leerDisponibilidad(): Promise<string | undefined> {
-  if (typeof LanguageModel === "undefined") return undefined;
-  try {
-    return await (LanguageModel as LanguageModelGlobal).availability(OPCIONES_LOCALES);
-  } catch {
-    return undefined;
-  }
-}
 
 export default function Inicio() {
   const [disponibilidad, setDisponibilidad] = useState<string | undefined>(undefined);
@@ -35,7 +13,7 @@ export default function Inicio() {
   const [errorActivacion, setErrorActivacion] = useState<string | null>(null);
 
   const actualizar = useCallback(async () => {
-    setDisponibilidad(await leerDisponibilidad());
+    setDisponibilidad(await disponibilidadIALocal());
     setConsultado(true);
   }, []);
 

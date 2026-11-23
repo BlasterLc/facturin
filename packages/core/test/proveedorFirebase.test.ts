@@ -4,7 +4,14 @@ jest.mock("firebase/ai", () => {
 });
 
 import { getGenerativeModel, InferenceMode, type AI } from "firebase/ai";
-import { crearProveedorFirebase, activarIALocal, esquemaDocumento, MODELO_NUBE } from "../src/firebase";
+import {
+  crearProveedorFirebase,
+  activarIALocal,
+  disponibilidadIALocal,
+  esquemaDocumento,
+  MODELO_NUBE,
+  OPCIONES_IA_LOCAL
+} from "../src/firebase";
 
 // `getAI` en navegador devuelve un AIService con `chromeAdapterFactory`; en Node, sin él.
 const ai = { chromeAdapterFactory: jest.fn() } as unknown as AI;
@@ -218,6 +225,36 @@ describe("crearProveedorFirebase().disponibleLocal", () => {
     languageModelFalso();
     await crearProveedorFirebase(ai).disponibleLocal();
     expect(getGenerativeModelMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("OPCIONES_IA_LOCAL y disponibilidadIALocal", () => {
+  it("las opciones de sesión de la IA local son texto en inglés e imagen de entrada y texto en inglés de salida", () => {
+    expect(OPCIONES_IA_LOCAL).toEqual({
+      expectedInputs: [{ type: "text", languages: ["en"] }, { type: "image" }],
+      expectedOutputs: [{ type: "text", languages: ["en"] }]
+    });
+  });
+
+  it("availability, create y el SDK usan exactamente esas opciones", async () => {
+    const lm = languageModelFalso("available");
+    lm.create.mockResolvedValue({});
+    modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).disponibleLocal();
+    await activarIALocal(() => {});
+    await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), "dispositivo");
+    for (const [opciones] of lm.availability.mock.calls) expect(opciones).toEqual(OPCIONES_IA_LOCAL);
+    expect(lm.create.mock.calls[0][0]).toEqual(expect.objectContaining(OPCIONES_IA_LOCAL));
+    expect(getGenerativeModelMock.mock.calls[0][1].onDeviceParams.createOptions).toEqual(OPCIONES_IA_LOCAL);
+  });
+
+  it("disponibilidadIALocal devuelve lo que responde availability, o undefined sin API o si lanza", async () => {
+    await expect(disponibilidadIALocal()).resolves.toBeUndefined();
+    const lm = languageModelFalso("downloadable");
+    await expect(disponibilidadIALocal()).resolves.toBe("downloadable");
+    expect(lm.availability).toHaveBeenCalledWith(OPCIONES_IA_LOCAL);
+    lm.availability.mockRejectedValue(new Error("boom"));
+    await expect(disponibilidadIALocal()).resolves.toBeUndefined();
   });
 });
 

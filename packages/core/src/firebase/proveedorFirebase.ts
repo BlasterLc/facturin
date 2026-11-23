@@ -7,8 +7,11 @@ export const MODELO_NUBE = "gemini-3.5-flash-lite";
 
 const TIPOS_ADMITIDOS = ["image/jpeg", "image/png"];
 
-/** Opciones de sesión del modelo local; las mismas para availability, create y el SDK. */
-const OPCIONES_LOCALES = {
+/**
+ * Opciones de sesión del modelo local; las mismas para availability, create y el SDK.
+ * La app las usa (vía `disponibilidadIALocal`) para que el estado mostrado sea el de la lectura local.
+ */
+export const OPCIONES_IA_LOCAL = {
   expectedInputs: [{ type: "text" as const, languages: ["en"] }, { type: "image" as const }],
   expectedOutputs: [{ type: "text" as const, languages: ["en"] }]
 };
@@ -48,7 +51,7 @@ function parametros(destino: Procedencia, modeloNube: string): HybridParams {
     return {
       mode: InferenceMode.ONLY_ON_DEVICE,
       onDeviceParams: {
-        createOptions: OPCIONES_LOCALES,
+        createOptions: OPCIONES_IA_LOCAL,
         promptOptions: { responseConstraint: esquemaDocumento }
       }
     };
@@ -62,18 +65,26 @@ function parametros(destino: Procedencia, modeloNube: string): HybridParams {
   };
 }
 
+/**
+ * Valor de `LanguageModel.availability()` con las opciones de la lectura local
+ * (`available`, `downloadable`, `downloading`, `unavailable`), o `undefined` si la API no existe o falla.
+ */
+export async function disponibilidadIALocal(): Promise<string | undefined> {
+  const lm = languageModel();
+  if (!lm) return undefined;
+  try {
+    return await lm.availability(OPCIONES_IA_LOCAL);
+  } catch {
+    return undefined;
+  }
+}
+
 export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } = {}): ProveedorIA {
   const modeloNube = config.modeloNube ?? MODELO_NUBE;
 
   return {
     async disponibleLocal() {
-      const lm = languageModel();
-      if (!lm) return false;
-      try {
-        return (await lm.availability(OPCIONES_LOCALES)) === "available";
-      } catch {
-        return false;
-      }
+      return (await disponibilidadIALocal()) === "available";
     },
 
     async extraer(imagen: Blob, destino: Procedencia, opciones: OpcionesExtraccion = {}) {
@@ -127,11 +138,11 @@ export async function activarIALocal(onProgreso: (fraccion: number) => void): Pr
   if (!lm) {
     throw new Error("La IA local no está disponible en este navegador.");
   }
-  if ((await lm.availability(OPCIONES_LOCALES)) === "unavailable") {
+  if ((await lm.availability(OPCIONES_IA_LOCAL)) === "unavailable") {
     throw new Error("Este equipo no es compatible con la IA local.");
   }
   const sesion = await lm.create({
-    ...OPCIONES_LOCALES,
+    ...OPCIONES_IA_LOCAL,
     monitor(m) {
       m.addEventListener("downloadprogress", (e) => onProgreso(e.loaded));
     }
