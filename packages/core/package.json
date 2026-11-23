@@ -1,0 +1,19 @@
+{
+  "name": "@facturin/core",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./firebase": "./src/firebase/index.ts"
+  },
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@types/jest": "^30",
+    "jest": "^30",
+    "ts-jest": "^29.4",
+    "typescript": "^5"
+  }
+}
