@@ -30,9 +30,17 @@ function abrir(nombreBd: string): Promise<IDBDatabase> {
         almacen.createIndex("creadoEn", "creadoEn");
         almacen.createIndex("orden", "orden");
       };
-      peticion.onsuccess = () => resolver(peticion.result);
+      let bloqueada = false;
+      peticion.onsuccess = () => {
+        // Si ya se rechazó por bloqueo, nadie usará esta conexión: se cierra para no retener la base.
+        if (bloqueada) peticion.result.close();
+        else resolver(peticion.result);
+      };
       peticion.onerror = () => rechazar(envolver(peticion.error, MENSAJE_ACCESO));
-      peticion.onblocked = () => rechazar(envolver(new Error("apertura bloqueada"), MENSAJE_ACCESO));
+      peticion.onblocked = () => {
+        bloqueada = true;
+        rechazar(envolver(new Error("apertura bloqueada"), MENSAJE_ACCESO));
+      };
     } catch (e) {
       rechazar(envolver(e, MENSAJE_ACCESO));
     }
@@ -80,9 +88,22 @@ export function crearRepositorioIndexedDB(nombreBd = "facturin"): RepositorioDoc
 
   function bd(): Promise<IDBDatabase> {
     if (!conexion) {
-      conexion = abrir(nombreBd);
-      conexion.catch(() => {
-        conexion = null;
+      const abriendo: Promise<IDBDatabase> = abrir(nombreBd).then((db) => {
+        const olvidar = () => {
+          if (conexion === abriendo) conexion = null;
+        };
+        // El navegador cerró la conexión (p. ej. se borraron los datos del sitio): la próxima llamada reabre.
+        db.onclose = olvidar;
+        // Otra pestaña quiere borrar o actualizar la base: se cierra para no bloquearla y se reabre después.
+        db.onversionchange = () => {
+          db.close();
+          olvidar();
+        };
+        return db;
+      });
+      conexion = abriendo;
+      abriendo.catch(() => {
+        if (conexion === abriendo) conexion = null;
       });
     }
     return conexion;
