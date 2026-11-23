@@ -1,0 +1,274 @@
+# Facturín — guía de la API para las pantallas
+
+Para quien diseña y construye la interfaz. Las funciones de abajo se están implementando según el [plan](../plans/2026-11-23-facturin-proyecto-base.md). Las **firmas son las que se van a respetar**, así que puedes maquetar ya usando los datos de ejemplo del final, sin esperar al código.
+
+Contexto: [funcionamiento general y pantallas](2026-11-22-facturin-funcionamiento-general.md) y [contrato del núcleo](2026-11-22-facturin-core-contract.md).
+
+## 1. Cómo se conectan las piezas
+
+```
+Pantallas (tuyas) ──► ControladorFlujo ──► núcleo (lee, normaliza, valida) ──► IA local o nube
+        │                    │
+        │                    └──► RepositorioDocumentos (historial en IndexedDB)
+        └──► exportarCsv, estadoIALocal
+```
+
+Las pantallas solo conocen estas cinco cosas: `ControladorFlujo`, `RepositorioDocumentos`, `exportarCsv`, `estadoIALocal` y `validarDocumento`. No necesitan saber nada de Firebase, de Gemini ni de IndexedDB.
+
+## 2. ControladorFlujo
+
+Decide en qué fase está la lectura de un documento. La pantalla se limita a mostrar la fase actual.
+
+```ts
+interface ControladorFlujo {
+  estado(): EstadoFlujo
+  suscribirse(oyente: (estado: EstadoFlujo) => void): () => void
+  procesar(imagen: Blob): Promise<void>
+  responderConsentimiento(acepta: boolean): void
+  cancelar(): void
+  iniciarManual(): void
+  guardar(documento: DocumentoExtraido): Promise<RegistroDocumento>
+  reiniciar(): void
+}
+
+type EstadoFlujo =
+  | { fase: "inicio" }
+  | { fase: "leyendo"; destino: "dispositivo" | "nube" }
+  | { fase: "consentimiento"; motivo: MotivoEscalamiento }
+  | { fase: "revision"; documento: DocumentoExtraido; validacion: Validacion;
+      procedencia: "dispositivo" | "nube" | "manual"; lectura: "ok" | "revisar" | "manual" }
+  | { fase: "manual" }
+  | { fase: "error"; mensaje: string; reintentable: boolean }
+  | { fase: "guardado"; id: string }
+
+type MotivoEscalamiento =
+  | { tipo: "sin-ia-local" }
+  | { tipo: "lectura-no-cuadra"; validacion: Validacion }
+  | { tipo: "lectura-fallida" }
+```
+
+### Qué fase corresponde a qué pantalla
+
+| Fase | Pantalla | Qué debe poder hacer el usuario |
+|---|---|---|
+| `inicio` | Inicio / Capturar o subir | Elegir una imagen; ver el estado de la IA local. |
+| `leyendo` | Leyendo | Ver dónde se lee (`destino`: 🔒 dispositivo o ☁️ nube) y **cancelar** (`cancelar()`). |
+| `consentimiento` | Diálogo de consentimiento | **Enviar a la nube** (`responderConsentimiento(true)`) o **No enviar** (`responderConsentimiento(false)`). El texto depende del `motivo`. |
+| `revision` | Revisión y edición | Corregir los campos, aplicar sugerencias, **guardar** (`guardar(documento)`) o descartar (`reiniciar()`). |
+| `manual` | Captura manual | Es lo mismo que la revisión pero con el formulario vacío. Se llega con `iniciarManual()` o al rechazar la nube sin IA local. |
+| `error` | Error | Mostrar `mensaje`; si `reintentable`, ofrecer reintentar; siempre ofrecer volver (`reiniciar()`). |
+| `guardado` | Confirmación | Ir al historial o escanear otro documento. |
+
+### Textos del diálogo de consentimiento
+
+| `motivo.tipo` | Texto propuesto |
+|---|---|
+| `lectura-no-cuadra` | "La lectura local no cuadra. ¿Enviar a la nube para un análisis más preciso?" y debajo la lista de lo que no cuadra (`motivo.validacion.errores`). |
+| `sin-ia-local` | "Este equipo no puede leer documentos sin enviarlos a la nube. ¿Enviar este documento a la nube para leerlo?" |
+| `lectura-fallida` | "No se pudo leer el documento en este equipo. ¿Enviarlo a la nube para intentarlo?" |
+
+El diálogo debe decir qué se envía (la imagen del documento) y a quién (Google, mediante Gemini). Ningún botón es el predeterminado por teclado.
+
+### Uso desde React (esbozo)
+
+```tsx
+const estado = useSyncExternalStore(
+  (avisar) => controlador.suscribirse(avisar),
+  () => controlador.estado(),
+)
+switch (estado.fase) {
+  case "leyendo": return <Leyendo destino={estado.destino} onCancelar={() => controlador.cancelar()} />
+  case "consentimiento": return <DialogoNube motivo={estado.motivo} onResponder={(si) => controlador.responderConsentimiento(si)} />
+  // ...
+}
+```
+
+## 3. El documento y los hallazgos de la validación
+
+```ts
+interface DocumentoExtraido {
+  tipoDocumento: "factura" | "boleta" | "otro"
+  emisor: string | null
+  rutEmisor: string | null          // "12345678-5", sin puntos
+  receptor: string | null
+  folio: string | null
+  fecha: string | null              // ISO "2024-07-29"
+  items: ItemDocumento[]
+  neto: number | null               // pesos enteros
+  exento: number | null
+  depositoEnvases: number | null
+  iva: number | null
+  impuestosAdicionales: { nombre: string; monto: number }[]   // IABA, ILA...
+  total: number | null
+  categoria: "alimentacion" | "transporte" | "oficina" | "servicios" | "otro"
+}
+
+interface ItemDocumento {
+  codigo: string | null
+  descripcion: string
+  cantidad: number | null
+  precioUnitario: number | null
+  subtotal: number | null
+  descuento: number | null
+  flete: number | null
+  netoLinea: number | null
+  impuestoEspecifico: number | null
+}
+
+interface Validacion {
+  ok: boolean
+  errores: Hallazgo[]
+  advertencias: Hallazgo[]
+  sugerencias: Sugerencia[]
+}
+
+interface Hallazgo { codigo: string; campo?: string; mensaje: string; esperado?: number; obtenido?: number }
+interface Sugerencia { campo: "neto"; actual: number | null; sugerido: number; mensaje: string }
+```
+
+Cómo mostrarlos:
+- **`errores`** en rojo, **`advertencias`** en naranja, **`sugerencias`** con botones Aplicar e Ignorar (la corrección nunca se aplica sola).
+- Cada hallazgo trae `campo` (por ejemplo `"neto"`, `"iva"`, `"total"`, `"items[2].netoLinea"`) para marcar el campo exacto del formulario, y `mensaje` ya redactado en español.
+- `ok: true` significa "la lectura cuadra", **no** "es correcta". La revisión del usuario es siempre obligatoria.
+- Al editar un campo, vuelve a validar con `validarDocumento(documento)`; es una función pura y rápida:
+
+```ts
+validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date }): Validacion
+```
+
+Códigos que puede devolver (para textos y estilos): `CAMPO_OBLIGATORIO`, `FECHA_INVALIDA`, `RUT_INVALIDO`, `MONTO_NO_ENTERO`, `SIN_ITEMS`, `SUMA_ITEMS`, `IVA_NO_CUADRA`, `TOTAL_NO_CUADRA` (errores); `TIPO_INCOHERENTE`, `FOLIO_SOSPECHOSO`, `LINEA_NO_CUADRA`, `NETO_LINEA_NO_CUADRA` (advertencias).
+
+## 4. Historial: RepositorioDocumentos
+
+```ts
+interface RegistroDocumento {
+  id: string
+  creadoEn: string                 // ISO 8601
+  documento: DocumentoExtraido
+  validacion: Validacion
+  procedencia: "dispositivo" | "nube" | "manual"
+  editadoPorUsuario: boolean
+  imagen?: Blob                    // pendiente de decidir si se guarda
+}
+
+interface FiltroDocumentos { desde?: string; hasta?: string; emisor?: string; procedencia?: "dispositivo" | "nube" | "manual" }
+
+interface RepositorioDocumentos {
+  guardar(registro: Omit<RegistroDocumento, "id" | "creadoEn">): Promise<RegistroDocumento>
+  obtener(id: string): Promise<RegistroDocumento | null>
+  listar(filtro?: FiltroDocumentos): Promise<RegistroDocumento[]>     // más recientes primero
+  actualizar(id: string, cambios: Partial<Pick<RegistroDocumento, "documento" | "validacion" | "editadoPorUsuario">>): Promise<RegistroDocumento>
+  eliminar(id: string): Promise<void>
+  contarPorProcedencia(): Promise<{ dispositivo: number; nube: number; manual: number }>
+}
+```
+
+- El contador 🔒 / ☁️ del inicio y del historial sale de `contarPorProcedencia()`. Las entradas `manual` no llevan badge.
+- Si el almacenamiento falla (ventana privada, disco lleno) las operaciones rechazan con un `ErrorAlmacenamiento` y un mensaje en español. La pantalla debe mostrarlo sin perder lo que el usuario estaba editando.
+
+## 5. Exportar CSV
+
+```ts
+exportarCsv(registros: RegistroDocumento[], opciones?: { separador?: ";" | ","; conBom?: boolean }): string
+```
+
+Devuelve el texto del archivo (una fila por ítem, `;` por defecto, listo para Excel). La pantalla lo convierte en una descarga (`Blob` con tipo `text/csv;charset=utf-8` y nombre del archivo con la fecha).
+
+## 6. Estado de la IA local
+
+```ts
+estadoIALocal(availability: string | undefined): {
+  estado: "activa" | "falta-activar" | "descargando" | "no-disponible" | "no-soportado"
+  texto: string
+  puedeActivar: boolean
+}
+
+activarIALocal(onProgreso: (fraccion: number) => void): Promise<void>   // solo desde un clic
+```
+
+`availability` es el valor de `LanguageModel.availability()` de Chrome (`available`, `downloadable`, `downloading`, `unavailable`) o `undefined` si la API no existe. `activarIALocal` descarga el modelo y debe llamarse **dentro de un clic** del usuario.
+
+## 7. Qué decides tú (diseño visual)
+
+El núcleo no impone nada de esto, y es tuyo:
+- Identidad visual: colores, tipografía y estilo del nombre y logo de Facturín.
+- Disposición de las pantallas en celular y en escritorio. El celular es el caso principal.
+- Cómo se ve cada badge (🔒 / ☁️), cada tipo de hallazgo y el diálogo de consentimiento.
+- El idioma de los textos: propuesta en español, con los textos en un solo archivo por si hay que traducir al inglés.
+- La guía de encuadre al capturar una foto (la prueba mostró que una foto lejana se lee mal).
+
+Sin comentarios en HTML ni CSS.
+
+## 8. Datos de ejemplo para maquetar
+
+Valores inventados, sin datos reales.
+
+**Factura con un error y una sugerencia** (el neto salió con un dígito mal leído):
+
+```json
+{
+  "fase": "revision",
+  "procedencia": "dispositivo",
+  "lectura": "revisar",
+  "documento": {
+    "tipoDocumento": "factura",
+    "emisor": "Distribuidora Ejemplo S.A.",
+    "rutEmisor": "12345678-5",
+    "receptor": "Minimarket Prueba SpA",
+    "folio": "000123456",
+    "fecha": "2024-07-29",
+    "items": [
+      { "codigo": "1001", "descripcion": "Bebida cola 350cc pack x6", "cantidad": 3, "precioUnitario": 3965, "subtotal": 11895, "descuento": 2807, "flete": 591, "netoLinea": 9679, "impuestoEspecifico": 1636 },
+      { "codigo": "1002", "descripcion": "Bebida naranja 350cc pack x6", "cantidad": 1, "precioUnitario": 4214, "subtotal": 4214, "descuento": 995, "flete": 197, "netoLinea": 3416, "impuestoEspecifico": 322 },
+      { "codigo": "1003", "descripcion": "Bebida lima 350cc pack x6", "cantidad": 1, "precioUnitario": 4214, "subtotal": 4214, "descuento": 905, "flete": 197, "netoLinea": 3416, "impuestoEspecifico": 322 }
+    ],
+    "neto": 16613,
+    "exento": 0,
+    "depositoEnvases": 0,
+    "iva": 3137,
+    "impuestosAdicionales": [{ "nombre": "IABA 10%", "monto": 1084 }],
+    "total": 20732,
+    "categoria": "alimentacion"
+  },
+  "validacion": {
+    "ok": false,
+    "errores": [
+      { "codigo": "SUMA_ITEMS", "campo": "neto", "mensaje": "La suma de los ítems (16511) no coincide con el neto (16613).", "esperado": 16613, "obtenido": 16511 },
+      { "codigo": "IVA_NO_CUADRA", "campo": "iva", "mensaje": "El IVA (3137) no es el 19% del neto (3156).", "esperado": 3156, "obtenido": 3137 },
+      { "codigo": "TOTAL_NO_CUADRA", "campo": "total", "mensaje": "El total (20732) no coincide con neto + exento + envases + IVA + otros impuestos (20834).", "esperado": 20834, "obtenido": 20732 }
+    ],
+    "advertencias": [
+      { "codigo": "NETO_LINEA_NO_CUADRA", "campo": "items[2].netoLinea", "mensaje": "Línea 3: subtotal − descuento + flete da 3506 y el neto de línea dice 3416.", "esperado": 3506, "obtenido": 3416 }
+    ],
+    "sugerencias": [
+      { "campo": "neto", "actual": 16613, "sugerido": 16511, "mensaje": "El neto probablemente es 16511 (no 16613): coincide con la suma de las líneas, con el IVA y con el total." }
+    ]
+  }
+}
+```
+
+**Boleta que cuadra:** `tipoDocumento: "boleta"`, `emisor: "Comercio Ejemplo"`, `rutEmisor: "12345678-5"`, `folio: "123456"`, `fecha: "2024-07-29"`, un ítem de 2 × 15000 = 30000, `iva: 4790`, `total: 30000`; `validacion.ok: true` y listas vacías; `procedencia: "dispositivo"`.
+
+**Documento escalado a la nube:** el mismo de la factura, pero con `procedencia: "nube"` y `validacion.ok: true`.
+
+**Diálogo de consentimiento por lectura que no cuadra:**
+
+```json
+{
+  "fase": "consentimiento",
+  "motivo": {
+    "tipo": "lectura-no-cuadra",
+    "validacion": {
+      "ok": false,
+      "errores": [
+        { "codigo": "SUMA_ITEMS", "campo": "neto", "mensaje": "La suma de los ítems (16511) no coincide con el neto (16613)." },
+        { "codigo": "IVA_NO_CUADRA", "campo": "iva", "mensaje": "El IVA (3137) no es el 19% del neto (3156)." }
+      ],
+      "advertencias": [],
+      "sugerencias": []
+    }
+  }
+}
+```
+
+**Estado del historial:** 7 documentos en total; contador `{ "dispositivo": 4, "nube": 2, "manual": 1 }`.

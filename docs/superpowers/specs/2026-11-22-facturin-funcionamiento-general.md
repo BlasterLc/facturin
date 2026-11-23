@@ -12,11 +12,9 @@ Público: pymes y minimarkets de Chile. Caso típico: el dueño recibe una factu
 
 El núcleo (`packages/core`) lee, normaliza y valida. La interfaz muestra el resultado, pide el consentimiento y deja corregir. La interfaz **no** valida números ni decide cuándo ir a la nube.
 
-La interfaz le entrega al núcleo:
-- La imagen (JPEG o PNG).
-- Una función `pedirConsentimientoNube(motivo)` que muestra el diálogo y devuelve `true` o `false`.
+Las pantallas **no llaman al núcleo directamente**: hablan con un controlador del flujo (`ControladorFlujo`) que les dice en qué fase está la lectura (inicio, leyendo, consentimiento, revisión, manual, error, guardado). Las firmas exactas y los datos de ejemplo para maquetar están en la [guía de la API para las pantallas](2026-11-23-facturin-api-para-pantallas.md).
 
-El núcleo devuelve uno de tres estados:
+Por debajo, el núcleo devuelve uno de tres estados de lectura:
 
 | Estado | Significa | Qué muestra la interfaz |
 |---|---|---|
@@ -93,6 +91,8 @@ Es la pantalla más importante del producto.
   - Errores: marcados en rojo.
   - Advertencias: en naranja.
 - Al editar, la validación se vuelve a ejecutar al instante con `validarDocumento`, que es una función pura y rápida.
+- **Sugerencias:** a veces la validación no solo detecta un error sino que propone la corrección (por ejemplo, "El neto probablemente es 25.613: coincide con la suma de las líneas, con el IVA y con el total"). La pantalla la muestra junto al campo con un botón **Aplicar** y otro **Ignorar**. La corrección **nunca se aplica sola**.
+- Si el usuario llegó aquí por **entrada manual** (rechazó la nube), el formulario parte vacío y el origen queda como "manual", sin badge 🔒 ni ☁️.
 - Botones: **Guardar** y **Descartar**. Guardar se permite aunque queden errores, pero con una confirmación clara ("Hay datos que no cuadran. ¿Guardar igual?").
 
 ### 3.6 Historial
@@ -123,7 +123,7 @@ interface RegistroDocumento {
   creadoEn: string;
   documento: DocumentoExtraido;
   validacion: Validacion;
-  procedencia: "dispositivo" | "nube";
+  procedencia: "dispositivo" | "nube" | "manual";
   editadoPorUsuario: boolean;
   imagen?: Blob;
 }
