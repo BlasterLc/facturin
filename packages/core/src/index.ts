@@ -6,3 +6,5 @@ export { claveDeEncabezado, tablaAItems } from "./tabla";
 export type { TablaCruda } from "./tabla";
 export { leerDocumento, ErrorLectura } from "./leerDocumento";
 export { exportarCsv } from "./csv";
+export { ErrorAlmacenamiento } from "./repositorio";
+export type { FiltroDocumentos, NuevoRegistro, RepositorioDocumentos } from "./repositorio";

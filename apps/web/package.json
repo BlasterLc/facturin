@@ -20,6 +20,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "fake-indexeddb": "^6.2.8",
     "jest": "^30",
     "ts-jest": "^29.4",
     "typescript": "^5"
