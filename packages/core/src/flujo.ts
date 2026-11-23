@@ -92,6 +92,8 @@ export function crearControladorFlujo(deps: {
   let abortarLectura: AbortController | null = null;
   // Copia privada del documento con el que se entró en la revisión.
   let documentoOriginal: DocumentoExtraido | null = null;
+  // Guardado en curso y la revisión a la que pertenece.
+  let guardadoEnCurso: { revision: EstadoFlujo; promesa: Promise<RegistroDocumento> } | null = null;
 
   function fijar(estado: EstadoFlujo): void {
     actual = estado;
@@ -231,24 +233,37 @@ export function crearControladorFlujo(deps: {
       });
     },
 
-    async guardar(documento) {
+    guardar(documento) {
       const revision = actual;
       if (revision.fase !== "revision" || documentoOriginal === null) {
-        throw new Error("No hay un documento para guardar.");
+        return Promise.reject(new Error("No hay un documento para guardar."));
       }
-      const validacion = validarDocumento(documento, { hoy: deps.hoy?.() });
-      const registro = await deps.repositorio.guardar({
-        documento,
-        validacion,
-        procedencia: revision.procedencia,
-        editadoPorUsuario: !iguales(documento, documentoOriginal),
-      });
-      // Si mientras se guardaba el usuario reinició o empezó otra cosa, no se le cambia la pantalla.
-      if (actual === revision) {
-        documentoOriginal = null;
-        fijar({ fase: "guardado", id: registro.id });
-      }
-      return registro;
+      // Un doble clic no crea dos registros: mientras se guarda esta revisión se devuelve la misma promesa.
+      if (guardadoEnCurso?.revision === revision) return guardadoEnCurso.promesa;
+      const original = documentoOriginal;
+      const promesa = (async () => {
+        const validacion = validarDocumento(documento, { hoy: deps.hoy?.() });
+        const registro = await deps.repositorio.guardar({
+          documento,
+          validacion,
+          procedencia: revision.procedencia,
+          editadoPorUsuario: !iguales(documento, original),
+        });
+        // Si mientras se guardaba el usuario reinició o empezó otra cosa, no se le cambia la pantalla.
+        if (actual === revision) {
+          documentoOriginal = null;
+          fijar({ fase: "guardado", id: registro.id });
+        }
+        return registro;
+      })();
+      const enCurso = { revision, promesa };
+      guardadoEnCurso = enCurso;
+      // Al terminar (bien o mal) se libera; si falló, un nuevo guardar vuelve a intentarlo.
+      const liberar = () => {
+        if (guardadoEnCurso === enCurso) guardadoEnCurso = null;
+      };
+      promesa.then(liberar, liberar);
+      return promesa;
     },
 
     reiniciar() {

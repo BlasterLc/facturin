@@ -526,6 +526,71 @@ describe("crearControladorFlujo", () => {
     expect(editado.emisor).toBe("Editado a mano");
   });
 
+  it("dos guardar seguidos sin esperar: un solo repositorio.guardar y ambas promesas dan el mismo registro", async () => {
+    const pendiente = deferred<RegistroDocumento>();
+    const repo = repositorio(() => pendiente.promesa);
+    const { c } = crear(proveedor(true, { dispositivo: async () => facturaReal }), repo);
+    await c.procesar(imagen);
+    const documento = enRevision(c.estado()).documento;
+
+    const primera = c.guardar(documento);
+    const segunda = c.guardar(documento);
+    expect(segunda).toBe(primera);
+    expect(repo.guardar).toHaveBeenCalledTimes(1);
+
+    const registro: RegistroDocumento = {
+      id: "doc-unico",
+      creadoEn: "2026-11-22T10:00:00.000Z",
+      documento,
+      validacion: { ok: true, errores: [], advertencias: [], sugerencias: [] },
+      procedencia: "dispositivo",
+      editadoPorUsuario: false,
+    };
+    pendiente.resolver(registro);
+    const [r1, r2] = await Promise.all([primera, segunda]);
+    expect(r1).toBe(registro);
+    expect(r2).toBe(registro);
+    expect(repo.guardar).toHaveBeenCalledTimes(1);
+    expect(c.estado()).toEqual({ fase: "guardado", id: "doc-unico" });
+  });
+
+  it("si el guardado falla, se libera: un nuevo guardar vuelve a llamar al repositorio", async () => {
+    const fallo = new ErrorAlmacenamiento("No se pudo guardar el documento.");
+    const repo = repositorio();
+    repo.guardar.mockImplementationOnce(async () => Promise.reject(fallo));
+    const { c } = crear(proveedor(true, { dispositivo: async () => facturaReal }), repo);
+    await c.procesar(imagen);
+    const documento = enRevision(c.estado()).documento;
+
+    const primera = c.guardar(documento);
+    const segunda = c.guardar(documento);
+    await expect(primera).rejects.toBe(fallo);
+    await expect(segunda).rejects.toBe(fallo);
+    expect(repo.guardar).toHaveBeenCalledTimes(1);
+    expect(c.estado().fase).toBe("revision");
+
+    const registro = await c.guardar(documento);
+    expect(registro.id).toBe("doc-1");
+    expect(repo.guardar).toHaveBeenCalledTimes(2);
+    expect(c.estado()).toEqual({ fase: "guardado", id: "doc-1" });
+  });
+
+  it("un guardado pendiente de una revisión anterior no bloquea el de una revisión nueva", async () => {
+    const pendiente = deferred<RegistroDocumento>();
+    const repo = repositorio();
+    repo.guardar.mockImplementationOnce(() => pendiente.promesa);
+    const { c } = crear(proveedor(true, {}), repo);
+    c.iniciarManual();
+    const primera = c.guardar(boletaEjemplo);
+    c.iniciarManual();
+    const segunda = c.guardar(boletaEjemplo);
+    expect(segunda).not.toBe(primera);
+    expect(repo.guardar).toHaveBeenCalledTimes(2);
+    await segunda;
+    pendiente.rechazar(new Error("tarde"));
+    await expect(primera).rejects.toThrow("tarde");
+  });
+
   // 10
   it("iniciarManual: revision con documento vacío, sin errores, procedencia y lectura manual", () => {
     const { c, historial } = crear(proveedor(true, {}));
