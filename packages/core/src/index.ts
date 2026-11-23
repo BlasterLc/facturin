@@ -8,3 +8,5 @@ export { leerDocumento, ErrorLectura } from "./leerDocumento";
 export { exportarCsv } from "./csv";
 export { ErrorAlmacenamiento } from "./repositorio";
 export type { FiltroDocumentos, NuevoRegistro, RepositorioDocumentos } from "./repositorio";
+export { crearControladorFlujo } from "./flujo";
+export type { ControladorFlujo, EstadoFlujo } from "./flujo";

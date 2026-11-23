@@ -52,12 +52,21 @@ type MotivoEscalamiento =
 | Fase | Pantalla | Qué debe poder hacer el usuario |
 |---|---|---|
 | `inicio` | Inicio / Capturar o subir | Elegir una imagen; ver el estado de la IA local. |
-| `leyendo` | Leyendo | Ver dónde se lee (`destino`: 🔒 dispositivo o ☁️ nube) y **cancelar** (`cancelar()`). |
-| `consentimiento` | Diálogo de consentimiento | **Enviar a la nube** (`responderConsentimiento(true)`) o **No enviar** (`responderConsentimiento(false)`). El texto depende del `motivo`. |
-| `revision` | Revisión y edición | Corregir los campos, aplicar sugerencias, **guardar** (`guardar(documento)`) o descartar (`reiniciar()`). |
-| `manual` | Captura manual | Es lo mismo que la revisión pero con el formulario vacío. Se llega con `iniciarManual()` o al rechazar la nube sin IA local. |
-| `error` | Error | Mostrar `mensaje`; si `reintentable`, ofrecer reintentar; siempre ofrecer volver (`reiniciar()`). |
+| `leyendo` | Leyendo | Ver dónde se lee (`destino`: 🔒 dispositivo o ☁️ nube) y **cancelar** (`cancelar()`, vuelve a `inicio`). Empieza siempre con `destino: "dispositivo"` y pasa a `"nube"` solo después de que el usuario acepta enviar. |
+| `consentimiento` | Diálogo de consentimiento | **Enviar a la nube** (`responderConsentimiento(true)`, pasa a `leyendo` con `destino: "nube"`) o **No enviar** (`responderConsentimiento(false)`: con `lectura-no-cuadra` se pasa a `revision` con lo leído en el dispositivo y `lectura: "revisar"`; con `sin-ia-local` o `lectura-fallida` se pasa a `manual`). Cerrar el diálogo con `cancelar()` vuelve a `inicio` sin enviar nada. El texto depende del `motivo`. |
+| `revision` | Revisión y edición | Corregir los campos, aplicar sugerencias, **guardar** (`guardar(documento)`) o descartar (`reiniciar()`). Con `lectura: "manual"` (se llega con `iniciarManual()`) es el formulario vacío de la captura manual: documento vacío (`tipoDocumento: "otro"`, campos en `null`, listas vacías), `procedencia: "manual"` y una validación sin hallazgos. |
+| `manual` | No se pudo leer | Se llega al responder **No enviar** cuando no hay IA local (`sin-ia-local`) o la lectura local falló (`lectura-fallida`). Ofrecer **ingresarlo a mano** (`iniciarManual()`, que lleva a `revision` con el formulario vacío) o volver (`reiniciar()`). |
+| `error` | Error | Mostrar `mensaje` (siempre en español); si `reintentable`, ofrecer reintentar (`procesar(imagen)` otra vez con la misma imagen, que la pantalla debe conservar); siempre ofrecer volver (`reiniciar()`) o ingresarlo a mano (`iniciarManual()`). |
 | `guardado` | Confirmación | Ir al historial o escanear otro documento. |
+
+### Reglas del controlador
+
+- `estado()` devuelve el mismo objeto mientras no haya cambios (sirve tal cual para `useSyncExternalStore`). `suscribirse` avisa en cada cambio de estado y devuelve la función para darse de baja; si un oyente lanza un error, los demás siguen recibiendo avisos.
+- `procesar(imagen)` rechaza con `Error("Ya hay una lectura en curso.")` **solo** si la fase es `leyendo` o `consentimiento`. Desde cualquier otra fase (`inicio`, `revision`, `manual`, `error`, `guardado`) empieza una lectura nueva. La promesa se resuelve cuando la lectura llega a `revision`, `manual` o `error`, o cuando se cancela; **nunca rechaza** por un fallo de lectura (ese fallo es la fase `error`).
+- `cancelar()` solo actúa en `leyendo` o `consentimiento`: vuelve a `inicio` y cualquier resultado que llegue tarde se descarta. Si el diálogo estaba abierto, cuenta como "No enviar": la imagen nunca sale a la nube. En las demás fases no hace nada. `reiniciar()` vuelve a `inicio` desde cualquier fase (y también abandona una lectura en curso). `iniciarManual()` también abandona una lectura en curso.
+- `responderConsentimiento(acepta)` sin un diálogo abierto no hace nada ni lanza.
+- Fase `error`: `reintentable: true` cuando falló la lectura en la nube (`ErrorLectura`, p. ej. sin conexión); `reintentable: false` ante cualquier otro error inesperado, con un mensaje genérico en español.
+- `guardar(documento)` solo funciona en la fase `revision`; en cualquier otra rechaza con `Error("No hay un documento para guardar.")` sin tocar el historial. Vuelve a validar el documento, marca `editadoPorUsuario` si difiere del que se mostró al entrar en la revisión (comparación campo a campo; en la captura manual, respecto del formulario vacío), lo guarda con la `procedencia` de la revisión, pasa a `guardado` con el `id` y devuelve el `RegistroDocumento`. Si el almacenamiento falla (`ErrorAlmacenamiento`), `guardar` rechaza con ese error y la fase **sigue en `revision`** con los mismos datos: la pantalla conserva lo que el usuario editó y puede mostrar el error y reintentar.
 
 ### Textos del diálogo de consentimiento
 
