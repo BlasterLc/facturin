@@ -1,5 +1,15 @@
 import { aEntero, normalizarFecha, normalizarRut } from "./normalizar";
-import type { DocumentoExtraido, ImpuestoAdicional, ItemDocumento } from "./tipos";
+import type { Categoria, DocumentoExtraido, ImpuestoAdicional, ItemDocumento, TipoDocumento } from "./tipos";
+
+const TIPOS_DOCUMENTO: readonly TipoDocumento[] = ["factura", "boleta", "otro"];
+const CATEGORIAS: readonly Categoria[] = ["alimentacion", "transporte", "oficina", "servicios", "otro"];
+
+// Acepta el valor solo si, en minúsculas y sin espacios alrededor, pertenece a la lista; si no, "otro".
+function deLista<T extends string>(valor: unknown, permitidos: readonly T[], porDefecto: T): T {
+  if (typeof valor !== "string") return porDefecto;
+  const limpio = valor.trim().toLowerCase();
+  return (permitidos as readonly string[]).includes(limpio) ? (limpio as T) : porDefecto;
+}
 
 function texto(valor: unknown): string | null {
   if (valor === null || valor === undefined) return null;
@@ -16,7 +26,7 @@ export function normalizarDocumento(crudo: unknown): DocumentoExtraido {
   const items = Array.isArray(c.items) ? c.items : [];
   const impuestos = Array.isArray(c.impuestosAdicionales) ? c.impuestosAdicionales : [];
   return {
-    tipoDocumento: (c.tipoDocumento || "otro") as DocumentoExtraido["tipoDocumento"],
+    tipoDocumento: deLista(c.tipoDocumento, TIPOS_DOCUMENTO, "otro"),
     emisor: texto(c.emisor),
     rutEmisor: normalizarRut(c.rutEmisor),
     receptor: texto(c.receptor),
@@ -47,6 +57,6 @@ export function normalizarDocumento(crudo: unknown): DocumentoExtraido {
       })
       .filter((i): i is ImpuestoAdicional => i.monto !== null && i.monto !== 0),
     total: aEntero(c.total),
-    categoria: (c.categoria || "otro") as DocumentoExtraido["categoria"],
+    categoria: deLista(c.categoria, CATEGORIAS, "otro"),
   };
 }

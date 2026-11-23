@@ -42,4 +42,31 @@ describe("normalizarDocumento", () => {
   it("categoría ausente pasa a otro", () => {
     expect(normalizarDocumento({}).categoria).toBe("otro");
   });
+
+  it.each([
+    ["factura", "factura"],
+    ["Factura", "factura"],
+    [" BOLETA ", "boleta"],
+    ["otro", "otro"],
+    ["invoice", "otro"],
+    ["", "otro"],
+    [42, "otro"],
+    [null, "otro"],
+    [{ tipo: "factura" }, "otro"],
+  ])("tipoDocumento %p pasa a %p", (entrada, esperado) => {
+    expect(normalizarDocumento({ tipoDocumento: entrada }).tipoDocumento).toBe(esperado);
+  });
+
+  it.each([
+    ["alimentacion", "alimentacion"],
+    ["Transporte", "transporte"],
+    [" OFICINA ", "oficina"],
+    ["servicios", "servicios"],
+    ["comida", "otro"],
+    ["", "otro"],
+    [42, "otro"],
+    [undefined, "otro"],
+  ])("categoria %p pasa a %p", (entrada, esperado) => {
+    expect(normalizarDocumento({ categoria: entrada }).categoria).toBe(esperado);
+  });
 });
