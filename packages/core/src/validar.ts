@@ -1,4 +1,4 @@
-import { rutValido } from "./normalizar";
+import { normalizarFecha, rutValido } from "./normalizar";
 import type { DocumentoExtraido, Hallazgo, Sugerencia, Validacion } from "./tipos";
 
 const DIA_MS = 24 * 3600 * 1000;
@@ -53,7 +53,8 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
     }
   }
 
-  if (doc.fecha === null) {
+  // Debe ser una fecha ISO (AAAA-MM-DD) que exista: normalizarla no debe cambiarla.
+  if (doc.fecha === null || normalizarFecha(doc.fecha) !== doc.fecha) {
     err("FECHA_INVALIDA", "La fecha no es válida.", { campo: "fecha" });
   } else {
     const f = new Date(`${doc.fecha}T00:00:00Z`);

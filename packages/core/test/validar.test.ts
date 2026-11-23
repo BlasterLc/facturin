@@ -59,6 +59,22 @@ describe("validarDocumento", () => {
     }
   });
 
+  it.each(["2024-13-45", "2024-02-30", "abc", "", "29-07-2024", "2024-07-29T10:00:00Z"])(
+    "una fecha ilegible o no ISO (%p) es FECHA_INVALIDA",
+    (fecha) => {
+      const v = validar({ ...facturaReal, fecha });
+      const e = v.errores.find((h) => h.codigo === "FECHA_INVALIDA");
+      expect(e).toEqual({ codigo: "FECHA_INVALIDA", campo: "fecha", mensaje: "La fecha no es válida." });
+      expect(v.ok).toBe(false);
+    },
+  );
+
+  it("una fecha ISO válida y en rango no levanta FECHA_INVALIDA", () => {
+    for (const fecha of ["2024-02-29", "2000-01-01", "2026-11-23"]) {
+      expect(codigos(validar({ ...facturaReal, fecha }).errores)).not.toContain("FECHA_INVALIDA");
+    }
+  });
+
   it("SIN_ITEMS en factura, no en boleta", () => {
     const f = validar({ ...facturaReal, items: [] });
     expect(f.errores.find((h) => h.codigo === "SIN_ITEMS")?.campo).toBe("items");
