@@ -1,0 +1,52 @@
+import { aEntero, normalizarFecha, normalizarRut } from "./normalizar";
+import type { DocumentoExtraido, ImpuestoAdicional, ItemDocumento } from "./tipos";
+
+function texto(valor: unknown): string | null {
+  if (valor === null || valor === undefined) return null;
+  const s = String(valor).trim();
+  return s === "" ? null : s;
+}
+
+function objeto(valor: unknown): Record<string, unknown> {
+  return valor !== null && typeof valor === "object" ? (valor as Record<string, unknown>) : {};
+}
+
+export function normalizarDocumento(crudo: unknown): DocumentoExtraido {
+  const c = objeto(crudo);
+  const items = Array.isArray(c.items) ? c.items : [];
+  const impuestos = Array.isArray(c.impuestosAdicionales) ? c.impuestosAdicionales : [];
+  return {
+    tipoDocumento: (c.tipoDocumento || "otro") as DocumentoExtraido["tipoDocumento"],
+    emisor: texto(c.emisor),
+    rutEmisor: normalizarRut(c.rutEmisor),
+    receptor: texto(c.receptor),
+    folio: texto(c.folio),
+    fecha: normalizarFecha(c.fecha),
+    items: items.map((crudoItem): ItemDocumento => {
+      const it = objeto(crudoItem);
+      return {
+        codigo: texto(it.codigo),
+        descripcion: texto(it.descripcion) || "",
+        cantidad: aEntero(it.cantidad),
+        precioUnitario: aEntero(it.precioUnitario),
+        subtotal: aEntero(it.subtotal),
+        descuento: aEntero(it.descuento),
+        flete: aEntero(it.flete),
+        netoLinea: aEntero(it.netoLinea),
+        impuestoEspecifico: aEntero(it.impuestoEspecifico),
+      };
+    }),
+    neto: aEntero(c.neto),
+    exento: aEntero(c.exento),
+    depositoEnvases: aEntero(c.depositoEnvases),
+    iva: aEntero(c.iva),
+    impuestosAdicionales: impuestos
+      .map((crudoImp) => {
+        const i = objeto(crudoImp);
+        return { nombre: texto(i.nombre) || "", monto: aEntero(i.monto) };
+      })
+      .filter((i): i is ImpuestoAdicional => i.monto !== null && i.monto !== 0),
+    total: aEntero(c.total),
+    categoria: (c.categoria || "otro") as DocumentoExtraido["categoria"],
+  };
+}
