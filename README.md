@@ -17,7 +17,10 @@ Todo el diseño está en `docs/superpowers/`. Para construir las pantallas, lée
 ## Estado
 
 - Diseño y contratos: listos.
-- Plan del proyecto base: escrito, en implementación. Ya están el núcleo (`packages/core`) y la app web base (`apps/web`, Next.js con Firebase AI Logic y App Check).
+- Plan del proyecto base: implementado.
+  - Núcleo (`packages/core`): tipos, normalización, validación, lectura híbrida con consentimiento (`leerDocumento`), controlador del flujo para las pantallas, exportación CSV y el adaptador de Firebase AI Logic (`@facturin/core/firebase`).
+  - App web base (`apps/web`, Next.js con exportación estática): inicialización de Firebase AI Logic y App Check, el historial en IndexedDB (`crearRepositorioIndexedDB`) y una página de inicio que muestra el estado de la IA local y permite activarla.
+  - Falta: el cableado (la app todavía no crea el controlador con el proveedor y el repositorio) y las pantallas (captura, lectura, consentimiento, revisión, historial y exportación). El contador 🔒/☁️ de la página de inicio está fijo en 0.
 - Comandos, desde la raíz del repo:
 
   ```bash

@@ -1,6 +1,16 @@
 # Facturín — guía de la API para las pantallas
 
-Para quien diseña y construye la interfaz. Las funciones de abajo se están implementando según el [plan](../plans/2026-11-23-facturin-proyecto-base.md). Las **firmas son las que se van a respetar**, así que puedes maquetar ya usando los datos de ejemplo del final, sin esperar al código.
+Para quien diseña y construye la interfaz. Las funciones de abajo **ya están implementadas** (con sus pruebas) según el [plan del proyecto base](../plans/2026-11-23-facturin-proyecto-base.md). Lo que todavía no existe son las pantallas ni el cableado que las une; los datos de ejemplo del final sirven para maquetar.
+
+De dónde se importa cada pieza:
+
+| Pieza | Import |
+|---|---|
+| `crearControladorFlujo`, `validarDocumento`, `exportarCsv`, `ErrorAlmacenamiento`, `ErrorLectura` y los tipos (`EstadoFlujo`, `DocumentoExtraido`, `RegistroDocumento`, `RepositorioDocumentos`...) | `@facturin/core` |
+| `crearProveedorFirebase`, `activarIALocal`, `disponibilidadIALocal` | `@facturin/core/firebase` |
+| `estadoIALocal` | `apps/web/src/lib/estadoIALocal.ts` |
+| `crearRepositorioIndexedDB` (la implementación de `RepositorioDocumentos`) | `apps/web/src/data/repositorioIndexedDB.ts` |
+| `inicializarFirebase` (devuelve el `AI` que recibe `crearProveedorFirebase`) | `apps/web/src/lib/firebase.ts` |
 
 Contexto: [funcionamiento general y pantallas](2026-11-22-facturin-funcionamiento-general.md) y [contrato del núcleo](2026-11-22-facturin-core-contract.md).
 
@@ -194,9 +204,10 @@ estadoIALocal(availability: string | undefined): {
 }
 
 activarIALocal(onProgreso: (fraccion: number) => void): Promise<void>   // solo desde un clic
+disponibilidadIALocal(): Promise<string | undefined>
 ```
 
-`availability` es el valor de `LanguageModel.availability()` de Chrome (`available`, `downloadable`, `downloading`, `unavailable`) o `undefined` si la API no existe. `activarIALocal` descarga el modelo y debe llamarse **dentro de un clic** del usuario.
+`availability` es el valor de `LanguageModel.availability()` de Chrome (`available`, `downloadable`, `downloading`, `unavailable`) o `undefined` si la API no existe. Para obtenerlo usa `disponibilidadIALocal()`, que consulta con las mismas opciones de sesión que la lectura local. `activarIALocal` descarga el modelo y debe llamarse **dentro de un clic** del usuario.
 
 ## 7. Qué decides tú (diseño visual)
 
