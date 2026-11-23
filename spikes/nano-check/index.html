@@ -169,12 +169,12 @@ const completaSchema = {
     impuestosAdicionales: totalesSchema.properties.impuestosAdicionales,
     total: ent
   },
-  required: ["tipoDocumento", "emisor", "rutEmisor", "fecha", "items", "neto", "iva", "total"]
+  required: ["tipoDocumento", "emisor", "rutEmisor", "fecha", "items", "total"]
 };
 
 const reglaMontos = "Amounts are whole Chilean pesos written without separators: the dot is a thousands separator, so 3.965 means 3965 and 33.945 means 33945.";
 
-const promptCompleta = "This is a Chilean invoice or receipt. " + reglaMontos + " Extract: document type; the ISSUER (the company that issues the document, NOT the customer) and its RUT; the customer name; the folio (the document number after N°); the date; every row of the product table (one object per row, never repeat or invent rows: code, description, quantity, unit price, subtotal, discount, freight, net of the line, specific tax); and the totals box (net, exempt, deposits, IVA, other taxes such as IABA or ILA as a list with name and amount, and the final total). Only include a tax in the list if its box shows a number; leave out boxes that are empty. Never invent values.";
+const promptCompleta = "This is a Chilean invoice or receipt. " + reglaMontos + " Extract: document type; the ISSUER (the company that issues the document, NOT the customer) and its RUT; the customer name; the folio (the document number after N°); the date; every row of the product table (one object per row, never repeat or invent rows: code, description, quantity, unit price, subtotal, discount, freight, net of the line, specific tax); and the totals box (net, exempt, deposits, IVA, other taxes such as IABA or ILA as a list with name and amount, and the final total). Only include a tax in the list if its box shows a number; leave out boxes that are empty. Never invent values. If the document is a receipt (boleta) it usually has no net amount and no tax table: leave the net out and use the IVA amount printed at the bottom if there is one. On a receipt the amount next to a line can be the unit price when a quantity is shown.";
 
 const promptCabecera = "This is the top part of a Chilean invoice. Extract: the document type; the ISSUER (the company that issues the invoice, NOT the customer) and its RUT; the customer name; the folio (the number after N°); the date.";
 
@@ -336,7 +336,7 @@ function pintarValidacion(v) {
   estado.textContent = v.ok ? "La lectura cuadra (no significa que sea correcta: revisa los datos)." : "La lectura NO cuadra: se ofrecería escalar a la nube.";
   estado.className = v.ok ? "ok" : "bad";
   valOut.appendChild(estado);
-  [["Errores", v.errores, "bad"], ["Advertencias", v.advertencias, "warn"]].forEach(function (g) {
+  [["Errores", v.errores, "bad"], ["Advertencias", v.advertencias, "warn"], ["Sugerencias (no se aplican solas)", (v.sugerencias || []).map(function (s) { return { codigo: "SUGERENCIA " + s.campo, mensaje: s.mensaje }; }), "ok"]].forEach(function (g) {
     if (g[1].length === 0) return;
     const h = document.createElement("b");
     h.textContent = g[0] + " (" + g[1].length + ")";

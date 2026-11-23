@@ -108,7 +108,7 @@
     const cerca = function (a, b, tol) { return Math.abs(a - b) <= tol; };
     const err = function (codigo, mensaje, extra) { errores.push(Object.assign({ codigo: codigo, mensaje: mensaje }, extra || {})); };
     const adv = function (codigo, mensaje, extra) { advertencias.push(Object.assign({ codigo: codigo, mensaje: mensaje }, extra || {})); };
-    const tieneDatosTributarios = Number.isInteger(doc.neto) && Number.isInteger(doc.iva);
+    const tieneDatosTributarios = Number.isInteger(doc.neto) && doc.neto > 0 && Number.isInteger(doc.iva);
     const esFactura = doc.tipoDocumento === "factura" || tieneDatosTributarios;
     if (doc.tipoDocumento !== "factura" && tieneDatosTributarios) {
       adv("TIPO_INCOHERENTE", "El documento trae neto e IVA pero se leyó como '" + doc.tipoDocumento + "'. Se aplicaron las reglas de factura.", { campo: "tipoDocumento" });
@@ -177,7 +177,32 @@
       }
     }
 
-    return { ok: errores.length === 0, errores: errores, advertencias: advertencias };
+    if (!esFactura && Number.isInteger(doc.iva) && Number.isInteger(doc.total)) {
+      const ivaBoleta = Math.round(doc.total * 19 / 119);
+      if (!cerca(doc.iva, ivaBoleta, 1)) err("IVA_NO_CUADRA", "El IVA (" + doc.iva + ") no corresponde al total (" + doc.total + "): debería ser " + ivaBoleta + ".", { esperado: ivaBoleta, obtenido: doc.iva });
+    }
+
+    const sugerencias = [];
+    const falloSuma = errores.some(function (e) { return e.codigo === "SUMA_ITEMS"; });
+    if (esFactura && falloSuma && Number.isInteger(doc.iva) && doc.items.length > 0 && doc.items.every(function (it) { return Number.isInteger(it.netoLinea); })) {
+      const candidato = doc.items.reduce(function (acc, it) { return acc + it.netoLinea; }, 0);
+      const ivaCuadra = cerca(doc.iva, Math.round(candidato * 0.19), 1);
+      let totalCuadra = true;
+      if (Number.isInteger(doc.total)) {
+        const adicionales = doc.impuestosAdicionales.reduce(function (acc, i) { return acc + cero(i.monto); }, 0);
+        totalCuadra = cerca(doc.total, candidato + cero(doc.exento) + cero(doc.depositoEnvases) + doc.iva + adicionales, 1);
+      }
+      if (ivaCuadra && totalCuadra && candidato !== doc.neto) {
+        sugerencias.push({
+          campo: "neto",
+          actual: doc.neto,
+          sugerido: candidato,
+          mensaje: "El neto probablemente es " + candidato + " (no " + doc.neto + "): coincide con la suma de las líneas, con el IVA y con el total."
+        });
+      }
+    }
+
+    return { ok: errores.length === 0, errores: errores, advertencias: advertencias, sugerencias: sugerencias };
   }
 
   function sinTildes(s) {

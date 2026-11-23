@@ -113,6 +113,7 @@ Los **errores** disparan el escalamiento a la nube. Las **advertencias** solo se
 | `SIN_ITEMS` | Una factura sin líneas de detalle. | error |
 | `SUMA_ITEMS` | Suma de `netoLinea` de los ítems ≈ `neto` (factura). Si algún ítem no trae `netoLinea`, se usa `subtotal`. En boleta se compara con `total`. Tolerancia provisional: máx(1, nº de ítems) pesos. | error |
 | `IVA_NO_CUADRA` | Factura: `iva` ≈ `round(neto × 0,19)`, tolerancia ±1. | error |
+| `IVA_NO_CUADRA` (boleta) | Boleta con IVA informado: `iva` ≈ `round(total × 19 / 119)`, tolerancia ±1. | error |
 | `TOTAL_NO_CUADRA` | Factura: `total` ≈ `neto + exento + depositoEnvases + iva + Σ impuestosAdicionales`, tolerancia ±1. | error |
 | `TIPO_INCOHERENTE` | El documento trae neto e IVA pero `tipoDocumento` no es `factura`. En ese caso se aplican igualmente las reglas de factura, para que una clasificación errónea del modelo no se salte las validaciones. | advertencia |
 | `FOLIO_SOSPECHOSO` | El folio está formado solo por ceros. | advertencia |
