@@ -79,3 +79,15 @@ export interface OpcionesLectura {
   pedirConsentimientoNube(motivo: MotivoEscalamiento): Promise<boolean>;
   hoy?: Date;
 }
+
+export type OrigenRegistro = Procedencia | "manual";
+
+export interface RegistroDocumento {
+  id: string;
+  creadoEn: string;
+  documento: DocumentoExtraido;
+  validacion: Validacion;
+  procedencia: OrigenRegistro;
+  editadoPorUsuario: boolean;
+  imagen?: Blob;
+}
