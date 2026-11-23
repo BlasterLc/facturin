@@ -28,7 +28,7 @@ export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Pr
   const extraer = (destino: Procedencia): Promise<unknown> =>
     signal ? proveedor.extraer(imagen, destino, { signal }) : proveedor.extraer(imagen, destino);
 
-  const resultado = (crudo: unknown, procedencia: Procedencia): ResultadoLectura => {
+  const resultado = (crudo: unknown, procedencia: Procedencia): Exclude<ResultadoLectura, { estado: "cancelado" }> => {
     const documento = normalizarDocumento(crudo);
     const validacion = validarDocumento(documento, { hoy });
     return { estado: validacion.ok ? "ok" : "revisar", documento, validacion, procedencia };
@@ -48,13 +48,16 @@ export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Pr
     return (await consiente(opciones, { tipo: "sin-ia-local" })) ? enLaNube() : { estado: "cancelado" };
   }
 
-  let local: ResultadoLectura;
+  // Solo un fallo de la extracción local cuenta como "lectura-fallida"; un error al
+  // normalizar o validar es un error del propio código y se propaga tal cual.
+  let crudoLocal: unknown;
   try {
-    local = resultado(await extraer("dispositivo"), "dispositivo");
+    crudoLocal = await extraer("dispositivo");
   } catch {
     return (await consiente(opciones, { tipo: "lectura-fallida" })) ? enLaNube() : { estado: "cancelado" };
   }
-  if (local.estado !== "revisar") return local;
+  const local = resultado(crudoLocal, "dispositivo");
+  if (local.estado === "ok") return local;
 
   return (await consiente(opciones, { tipo: "lectura-no-cuadra", validacion: local.validacion })) ? enLaNube() : local;
 }

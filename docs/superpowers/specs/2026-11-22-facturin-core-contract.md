@@ -175,9 +175,9 @@ class ErrorLectura extends Error {}
 Flujo:
 1. Si hay IA local: extrae en el dispositivo, normaliza y valida. Si `ok`, devuelve con procedencia `dispositivo`.
 2. Si la validación falla, llama a `pedirConsentimientoNube({ tipo: "lectura-no-cuadra", ... })`. Si el usuario acepta, extrae en la nube y valida.
-2b. Si la extracción local lanza un error, llama a `pedirConsentimientoNube({ tipo: "lectura-fallida" })`. Si el usuario acepta, extrae en la nube; si no, devuelve `cancelado` (no hay documento que revisar y la app ofrece captura manual).
-3. Si no hay IA local, llama a `pedirConsentimientoNube({ tipo: "sin-ia-local" })`. Si el usuario no acepta, devuelve `cancelado` y la app ofrece captura manual.
-4. Si tras la nube la validación sigue fallando, o el usuario rechazó escalar, devuelve `revisar`: el documento con sus errores para corregir en el formulario.
+3. Si la extracción local lanza un error, llama a `pedirConsentimientoNube({ tipo: "lectura-fallida" })`. Si el usuario acepta, extrae en la nube; si no, devuelve `cancelado` (no hay documento que revisar y la app ofrece captura manual). Solo cuenta el error de la extracción: si lo que lanza es la normalización o la validación del resultado local (un error del propio código), `leerDocumento` rechaza con ese error tal cual, sin pedir consentimiento ni ir a la nube.
+4. Si no hay IA local, llama a `pedirConsentimientoNube({ tipo: "sin-ia-local" })`. Si el usuario no acepta, devuelve `cancelado` y la app ofrece captura manual.
+5. Si tras la nube la validación sigue fallando, o el usuario rechazó escalar, devuelve `revisar`: el documento con sus errores para corregir en el formulario.
 
 Un callback de consentimiento que lanza, rechaza o devuelve algo distinto de `true` cuenta como "no". Si lo que devuelve la extracción local no es un objeto, se trata como `{}`: no valida y sigue el camino de `lectura-no-cuadra`.
 

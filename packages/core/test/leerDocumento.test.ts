@@ -1,4 +1,6 @@
 import { leerDocumento, ErrorLectura } from "../src/leerDocumento";
+import * as normalizarDocumentoModulo from "../src/normalizarDocumento";
+import * as validarModulo from "../src/validar";
 import type { MotivoEscalamiento, ProveedorIA } from "../src/tipos";
 import { facturaReal } from "./fixtures/documentos";
 
@@ -143,5 +145,25 @@ describe("leerDocumento", () => {
     const p = leerDocumento(imagen, { proveedor: proveedor(true, extraer), pedirConsentimientoNube: jest.fn().mockResolvedValue(true), hoy });
     await expect(p).rejects.toBeInstanceOf(ErrorLectura);
     await expect(p).rejects.toMatchObject({ cause: causa });
+  });
+
+  describe("un error del propio código sobre la lectura local", () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it.each([
+      ["normalizarDocumento", () => jest.spyOn(normalizarDocumentoModulo, "normalizarDocumento")],
+      ["validarDocumento", () => jest.spyOn(validarModulo, "validarDocumento")],
+    ])("si %s lanza, se propaga tal cual sin pedir consentimiento ni ir a la nube", async (_n, espiar) => {
+      const bug = new TypeError("bug local");
+      espiar().mockImplementationOnce(() => {
+        throw bug;
+      });
+      const extraer = jest.fn().mockResolvedValue(facturaReal);
+      const consentimiento = jest.fn().mockResolvedValue(true);
+      const p = leerDocumento(imagen, { proveedor: proveedor(true, extraer), pedirConsentimientoNube: consentimiento, hoy });
+      await expect(p).rejects.toBe(bug);
+      expect(consentimiento).not.toHaveBeenCalled();
+      expect(destinos(extraer)).toEqual(["dispositivo"]);
+    });
   });
 });
