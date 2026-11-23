@@ -1,0 +1,56 @@
+import { normalizarDocumento } from "./normalizarDocumento";
+import { validarDocumento } from "./validar";
+import type { MotivoEscalamiento, OpcionesLectura, Procedencia, ResultadoLectura } from "./tipos";
+
+export class ErrorLectura extends Error {
+  constructor(mensaje = "No se pudo leer el documento en la nube.", opciones?: { cause?: unknown }) {
+    super(mensaje);
+    this.name = "ErrorLectura";
+    if (opciones && "cause" in opciones) {
+      Object.defineProperty(this, "cause", { value: opciones.cause, writable: true, configurable: true });
+    }
+  }
+}
+
+// Solo un `true` exacto cuenta como consentimiento; todo lo demás es "no".
+async function consiente(opciones: OpcionesLectura, motivo: MotivoEscalamiento): Promise<boolean> {
+  try {
+    return (await opciones.pedirConsentimientoNube(motivo)) === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Promise<ResultadoLectura> {
+  const { proveedor, hoy } = opciones;
+
+  const resultado = (crudo: unknown, procedencia: Procedencia): ResultadoLectura => {
+    const documento = normalizarDocumento(crudo);
+    const validacion = validarDocumento(documento, { hoy });
+    return { estado: validacion.ok ? "ok" : "revisar", documento, validacion, procedencia };
+  };
+
+  const enLaNube = async (): Promise<ResultadoLectura> => {
+    let crudo: unknown;
+    try {
+      crudo = await proveedor.extraer(imagen, "nube");
+    } catch (error) {
+      throw new ErrorLectura(undefined, { cause: error });
+    }
+    return resultado(crudo, "nube");
+  };
+
+  if (!(await proveedor.disponibleLocal())) {
+    return (await consiente(opciones, { tipo: "sin-ia-local" })) ? enLaNube() : { estado: "cancelado" };
+  }
+
+  let local: ResultadoLectura;
+  try {
+    local = resultado(await proveedor.extraer(imagen, "dispositivo"), "dispositivo");
+  } catch {
+    return (await consiente(opciones, { tipo: "lectura-fallida" })) ? enLaNube() : { estado: "cancelado" };
+  }
+  if (local.estado !== "revisar") return local;
+
+  return (await consiente(opciones, { tipo: "lectura-no-cuadra", validacion: local.validacion })) ? enLaNube() : local;
+}
