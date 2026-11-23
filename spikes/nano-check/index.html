@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chequeo de Gemini Nano</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  .row { display: flex; align-items: baseline; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid #8884; }
+  .row b { min-width: 14rem; }
+  .ok { color: #1a8a3a; }
+  .bad { color: #c62828; }
+  .warn { color: #b26a00; }
+  button { font: inherit; padding: .55rem 1rem; margin: .5rem .5rem .5rem 0; cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .5; }
+  progress { width: 100%; height: 1rem; }
+  pre { background: #8881; padding: .8rem; overflow: auto; white-space: pre-wrap; border-radius: 6px; font-size: .85rem; }
+  .hint { font-size: .9rem; opacity: .8; }
+  fieldset { border: 1px solid #8886; border-radius: 6px; margin: .8rem 0; }
+  label { margin-right: 1rem; white-space: nowrap; }
+  input[type=number] { width: 4.5rem; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .thumb { border: 1px solid #8886; padding: .3rem; border-radius: 6px; max-width: 280px; }
+  .thumb img { max-width: 100%; display: block; }
+  .thumb small { display: block; opacity: .8; }
+  ul.hallazgos { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Chequeo de Gemini Nano en este navegador</h1>
+<p class="hint">Página desechable de prueba. No envía nada a ningún servidor: todo corre en tu navegador.</p>
+
+<h2>1. Diagnóstico</h2>
+<div id="diag"></div>
+
+<h2>2. Activar el modelo local</h2>
+<p class="hint">La descarga solo puede iniciarse tras un clic tuyo.</p>
+<button id="activate" disabled>Activar IA local</button>
+<progress id="progress" value="0" max="100" hidden></progress>
+<div id="activateStatus" class="hint"></div>
+
+<h2>3. Lectura de una factura o boleta</h2>
+<p class="hint">Elige una imagen (JPEG o PNG) y un modo. Los montos se piden como enteros y el resultado se normaliza y valida con las reglas del contrato.</p>
+<input type="file" id="file" accept="image/jpeg,image/png" disabled>
+
+<fieldset>
+  <legend>Modo</legend>
+  <label><input type="radio" name="modo" value="completa" checked> Imagen completa</label>
+  <label><input type="radio" name="modo" value="zonas"> Por zonas</label>
+</fieldset>
+
+<fieldset id="zonas">
+  <legend>Zonas (porcentaje de alto de la imagen)</legend>
+  <div>
+    <label>Cabecera: de <input type="number" id="cabIni" value="0" min="0" max="100">% a <input type="number" id="cabFin" value="25" min="0" max="100">%</label>
+    <label>Ítems: de <input type="number" id="itIni" value="22" min="0" max="100">% a <input type="number" id="itFin" value="76" min="0" max="100">%</label>
+    <label>Franjas de ítems: <input type="number" id="itN" value="2" min="1" max="8"></label>
+    <label>Totales: de <input type="number" id="totIni" value="74" min="0" max="100">% a <input type="number" id="totFin" value="100" min="0" max="100">%</label>
+  </div>
+  <p class="hint">Ajusta los porcentajes para que cada recorte contenga solo su zona. Las miniaturas de abajo muestran lo que recibe el modelo.</p>
+</fieldset>
+
+<button id="run" disabled>Leer con Nano</button>
+<div id="runStatus" class="hint"></div>
+
+<h2>Recortes enviados al modelo</h2>
+<div id="thumbs" class="thumbs"></div>
+
+<h2>Respuestas crudas</h2>
+<pre id="raw" hidden></pre>
+
+<h2>Documento normalizado</h2>
+<pre id="doc" hidden></pre>
+
+<h2>Validación</h2>
+<div id="validacion" class="hint">Aún no hay resultado.</div>
+
+<script src="logic.js"></script>
+<script>
+const diag = document.getElementById("diag");
+const activateBtn = document.getElementById("activate");
+const progress = document.getElementById("progress");
+const activateStatus = document.getElementById("activateStatus");
+const fileInput = document.getElementById("file");
+const runBtn = document.getElementById("run");
+const runStatus = document.getElementById("runStatus");
+const thumbs = document.getElementById("thumbs");
+const rawOut = document.getElementById("raw");
+const docOut = document.getElementById("doc");
+const valOut = document.getElementById("validacion");
+
+const options = {
+  expectedInputs: [{ type: "text", languages: ["en"] }, { type: "image" }],
+  expectedOutputs: [{ type: "text", languages: ["en"] }]
+};
+
+const ent = { type: "integer" };
+const str = { type: "string" };
+
+const itemSchema = {
+  type: "object",
+  properties: {
+    codigo: str,
+    descripcion: str,
+    cantidad: ent,
+    precioUnitario: ent,
+    subtotal: ent,
+    descuento: ent,
+    flete: ent,
+    netoLinea: ent,
+    impuestoEspecifico: ent
+  },
+  required: ["descripcion", "cantidad", "precioUnitario", "subtotal"]
+};
+
+const cabeceraSchema = {
+  type: "object",
+  properties: {
+    tipoDocumento: { type: "string", enum: ["boleta", "factura", "otro"] },
+    emisor: str,
+    rutEmisor: str,
+    receptor: str,
+    folio: str,
+    fecha: str
+  },
+  required: ["tipoDocumento", "emisor", "rutEmisor", "fecha"]
+};
+
+const totalesSchema = {
+  type: "object",
+  properties: {
+    neto: ent,
+    exento: ent,
+    depositoEnvases: ent,
+    iva: ent,
+    impuestosAdicionales: {
+      type: "array",
+      items: { type: "object", properties: { nombre: str, monto: ent }, required: ["nombre", "monto"] }
+    },
+    total: ent
+  },
+  required: ["neto", "iva", "total"]
+};
+
+const itemsSchema = {
+  type: "object",
+  properties: { items: { type: "array", items: itemSchema } },
+  required: ["items"]
+};
+
+const completaSchema = {
+  type: "object",
+  properties: {
+    tipoDocumento: cabeceraSchema.properties.tipoDocumento,
+    emisor: str,
+    rutEmisor: str,
+    receptor: str,
+    folio: str,
+    fecha: str,
+    items: { type: "array", items: itemSchema },
+    neto: ent,
+    exento: ent,
+    depositoEnvases: ent,
+    iva: ent,
+    impuestosAdicionales: totalesSchema.properties.impuestosAdicionales,
+    total: ent
+  },
+  required: ["tipoDocumento", "emisor", "rutEmisor", "fecha", "items", "neto", "iva", "total"]
+};
+
+const reglaMontos = "Amounts are whole Chilean pesos written without separators: the dot is a thousands separator, so 3.965 means 3965 and 33.945 means 33945.";
+
+const promptCompleta = "This is a Chilean invoice or receipt. " + reglaMontos + " Extract: document type; the ISSUER (the company that issues the document, NOT the customer) and its RUT; the customer name; the folio (the document number after N°); the date; every row of the product table (one object per row, never repeat or invent rows: code, description, quantity, unit price, subtotal, discount, freight, net of the line, specific tax); and the totals box (net, exempt, deposits, IVA, other taxes such as IABA or ILA as a list with name and amount, and the final total). Use 0 for empty boxes.";
+
+const promptCabecera = "This is the top part of a Chilean invoice. Extract: the document type; the ISSUER (the company that issues the invoice, NOT the customer) and its RUT; the customer name; the folio (the number after N°); the date.";
+
+const promptItems = "This image shows part of the product table of a Chilean invoice. Each table row is one product. Columns can include code, description, quantity, unit price, subtotal, discount, freight, net, specific tax, total. " + reglaMontos + " Return one object per row you can see. Do not repeat rows and do not invent rows. Copy the product names exactly as written.";
+
+const promptTotales = "This image shows the totals box at the bottom of a Chilean invoice. " + reglaMontos + " Extract net, exempt amount, deposits, IVA 19%, every other tax (such as IABA 10%, IABA 18%, ILA) as a list with name and amount, and the final TOTAL. Use 0 for empty boxes.";
+
+let base = null;
+
+function row(label, value, cls) {
+  const d = document.createElement("div");
+  d.className = "row";
+  const b = document.createElement("b");
+  b.textContent = label;
+  const s = document.createElement("span");
+  s.textContent = value;
+  if (cls) s.className = cls;
+  d.append(b, s);
+  diag.appendChild(d);
+}
+
+function chromeVersion() {
+  const brands = navigator.userAgentData && navigator.userAgentData.brands;
+  if (brands) {
+    const c = brands.find(b => b.brand === "Google Chrome") || brands.find(b => b.brand === "Chromium");
+    if (c) return { name: c.brand, major: parseInt(c.version, 10) };
+  }
+  const m = navigator.userAgent.match(/Chrome\/(\d+)/);
+  return m ? { name: "Chrome (UA)", major: parseInt(m[1], 10) } : null;
+}
+
+async function diagnose() {
+  const brandList = navigator.userAgentData && navigator.userAgentData.brands
+    ? navigator.userAgentData.brands.map(b => b.brand + " " + b.version).join(" | ")
+    : navigator.userAgent;
+  row("Marcas del navegador", brandList);
+  const isGoogleChrome = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === "Google Chrome"));
+  row("Es Google Chrome", isGoogleChrome ? "Sí" : "No: Gemini Nano solo viene en Google Chrome", isGoogleChrome ? "ok" : "bad");
+  const v = chromeVersion();
+  if (!v) row("Navegador", "No se detectó Chrome", "bad");
+  else row("Navegador", v.name + " " + v.major, v.major >= 139 ? "ok" : "bad");
+  row("Contexto seguro", window.isSecureContext ? "Sí" : "No (usa localhost o https)", window.isSecureContext ? "ok" : "bad");
+
+  if (typeof LanguageModel === "undefined") {
+    row("API LanguageModel", "No existe en este navegador", "bad");
+    row("", "Activa en chrome://flags los flags de Prompt API para Gemini Nano (con entrada multimodal) y reinicia Chrome.", "warn");
+    return;
+  }
+  row("API LanguageModel", "Disponible", "ok");
+
+  let availability;
+  try {
+    availability = await LanguageModel.availability(options);
+  } catch (e) {
+    row("Disponibilidad (texto + imagen)", "Error: " + e.message, "bad");
+    return;
+  }
+  const map = {
+    available: ["Lista para usar", "ok"],
+    downloadable: ["Compatible; falta descargar el modelo", "warn"],
+    downloading: ["Descargando el modelo", "warn"],
+    unavailable: ["No disponible en este equipo", "bad"]
+  };
+  const m = map[availability] || [availability, "warn"];
+  row("Disponibilidad (texto + imagen)", m[0], m[1]);
+  if (availability === "unavailable") return;
+  activateBtn.disabled = false;
+  if (availability === "available") activateStatus.textContent = "El modelo ya está descargado. Pulsa el botón para crear la sesión.";
+}
+
+activateBtn.addEventListener("click", async () => {
+  activateBtn.disabled = true;
+  progress.hidden = false;
+  activateStatus.textContent = "Creando sesión...";
+  try {
+    base = await LanguageModel.create({
+      ...options,
+      monitor(m) {
+        m.addEventListener("downloadprogress", e => {
+          progress.value = Math.round(e.loaded * 100);
+          activateStatus.textContent = "Descargando: " + Math.round(e.loaded * 100) + "%";
+        });
+      }
+    });
+    progress.hidden = true;
+    activateStatus.textContent = "Sesión creada. Gemini Nano funciona en este equipo.";
+    activateStatus.className = "ok";
+    fileInput.disabled = false;
+    runBtn.disabled = false;
+  } catch (e) {
+    progress.hidden = true;
+    activateStatus.textContent = "Error: " + e.name + " - " + e.message;
+    activateStatus.className = "bad";
+    activateBtn.disabled = false;
+  }
+});
+
+async function nuevaSesion() {
+  if (typeof base.clone === "function") return base.clone();
+  return LanguageModel.create(options);
+}
+
+async function preguntar(imagen, texto, schema, etiqueta) {
+  const t0 = performance.now();
+  const s = await nuevaSesion();
+  try {
+    const resp = await s.prompt(
+      [{ role: "user", content: [{ type: "text", value: texto }, { type: "image", value: imagen }] }],
+      { responseConstraint: schema }
+    );
+    const segs = ((performance.now() - t0) / 1000).toFixed(1);
+    let datos = null;
+    try { datos = JSON.parse(resp); } catch (_) {}
+    return { etiqueta: etiqueta, segs: segs, crudo: resp, datos: datos };
+  } finally {
+    if (typeof s.destroy === "function") s.destroy();
+  }
+}
+
+function recortar(bitmap, ini, fin) {
+  const y0 = Math.max(0, Math.min(100, ini)) / 100 * bitmap.height;
+  const y1 = Math.max(0, Math.min(100, fin)) / 100 * bitmap.height;
+  const alto = Math.max(1, Math.round(y1 - y0));
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = alto;
+  canvas.getContext("2d").drawImage(bitmap, 0, y0, bitmap.width, alto, 0, 0, bitmap.width, alto);
+  return canvas;
+}
+
+function mostrarMiniatura(fuente, etiqueta) {
+  const d = document.createElement("div");
+  d.className = "thumb";
+  const img = document.createElement("img");
+  img.src = fuente.toDataURL ? fuente.toDataURL("image/png") : "";
+  const c = document.createElement("small");
+  c.textContent = etiqueta + " (" + fuente.width + "×" + fuente.height + ")";
+  d.append(img, c);
+  thumbs.appendChild(d);
+}
+
+function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function pintarValidacion(v) {
+  valOut.textContent = "";
+  valOut.className = "";
+  const estado = document.createElement("p");
+  estado.textContent = v.ok ? "La lectura cuadra (no significa que sea correcta: revisa los datos)." : "La lectura NO cuadra: se ofrecería escalar a la nube.";
+  estado.className = v.ok ? "ok" : "bad";
+  valOut.appendChild(estado);
+  [["Errores", v.errores, "bad"], ["Advertencias", v.advertencias, "warn"]].forEach(function (g) {
+    if (g[1].length === 0) return;
+    const h = document.createElement("b");
+    h.textContent = g[0] + " (" + g[1].length + ")";
+    const ul = document.createElement("ul");
+    ul.className = "hallazgos";
+    g[1].forEach(function (x) {
+      const li = document.createElement("li");
+      li.className = g[2];
+      li.textContent = x.codigo + ": " + x.mensaje;
+      ul.appendChild(li);
+    });
+    valOut.append(h, ul);
+  });
+}
+
+runBtn.addEventListener("click", async () => {
+  const f = fileInput.files[0];
+  if (!f) { runStatus.textContent = "Elige una imagen primero."; return; }
+  runBtn.disabled = true;
+  runStatus.className = "hint";
+  runStatus.textContent = "Leyendo...";
+  thumbs.textContent = "";
+  rawOut.hidden = true;
+  docOut.hidden = true;
+  const t0 = performance.now();
+  const crudos = [];
+  try {
+    const bitmap = await createImageBitmap(f);
+    const modo = document.querySelector("input[name=modo]:checked").value;
+    let combinado;
+
+    if (modo === "completa") {
+      mostrarMiniatura(recortar(bitmap, 0, 100), "Imagen completa");
+      const r = await preguntar(bitmap, promptCompleta, completaSchema, "completa");
+      crudos.push(r);
+      combinado = r.datos || {};
+    } else {
+      const cab = recortar(bitmap, num("cabIni"), num("cabFin"));
+      mostrarMiniatura(cab, "Cabecera");
+      runStatus.textContent = "Leyendo cabecera...";
+      const rc = await preguntar(await createImageBitmap(cab), promptCabecera, cabeceraSchema, "cabecera");
+      crudos.push(rc);
+
+      const n = Math.max(1, Math.round(num("itN")));
+      const ini = num("itIni");
+      const fin = num("itFin");
+      const paso = (fin - ini) / n;
+      const items = [];
+      for (let i = 0; i < n; i++) {
+        const franja = recortar(bitmap, ini + paso * i, ini + paso * (i + 1));
+        mostrarMiniatura(franja, "Ítems, franja " + (i + 1) + " de " + n);
+        runStatus.textContent = "Leyendo ítems, franja " + (i + 1) + " de " + n + "...";
+        const ri = await preguntar(await createImageBitmap(franja), promptItems, itemsSchema, "items " + (i + 1));
+        crudos.push(ri);
+        if (ri.datos && Array.isArray(ri.datos.items)) items.push.apply(items, ri.datos.items);
+      }
+
+      const tot = recortar(bitmap, num("totIni"), num("totFin"));
+      mostrarMiniatura(tot, "Totales");
+      runStatus.textContent = "Leyendo totales...";
+      const rt = await preguntar(await createImageBitmap(tot), promptTotales, totalesSchema, "totales");
+      crudos.push(rt);
+
+      combinado = Object.assign({}, rc.datos || {}, rt.datos || {}, { items: items });
+    }
+
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    runStatus.textContent = "Listo en " + secs + " s (" + crudos.length + " llamadas al modelo).";
+    runStatus.className = "ok";
+
+    rawOut.textContent = crudos.map(c => "--- " + c.etiqueta + " (" + c.segs + " s)\n" + c.crudo).join("\n\n");
+    rawOut.hidden = false;
+
+    const doc = FacturinLogic.normalizarDocumento(combinado);
+    docOut.textContent = JSON.stringify(doc, null, 2);
+    docOut.hidden = false;
+    pintarValidacion(FacturinLogic.validarDocumento(doc));
+  } catch (e) {
+    runStatus.textContent = "Error: " + e.name + " - " + e.message;
+    runStatus.className = "bad";
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+diagnose();
+</script>
+</body>
+</html>
