@@ -95,3 +95,28 @@ describe("validarDocumento", () => {
     expect(a?.campo).toBe("folio");
   });
 });
+
+describe("sugerencias de neto", () => {
+  it("sugiere la suma de líneas cuando coinciden IVA y total", () => {
+    const v = validar({ ...facturaReal, neto: 25813, iva: 4865 });
+    expect(v.sugerencias).toHaveLength(1);
+    expect(v.sugerencias[0].campo).toBe("neto");
+    expect(v.sugerencias[0].actual).toBe(25813);
+    expect(v.sugerencias[0].sugerido).toBe(25613);
+  });
+
+  it("no sugiere nada con el neto correcto", () => {
+    expect(validar(facturaReal).sugerencias).toEqual([]);
+  });
+
+  it("no inventa nada si IVA y total no coinciden", () => {
+    const v = validar({ ...facturaReal, neto: 25813, iva: 4186, total: 50000 });
+    expect(v.sugerencias).toEqual([]);
+  });
+
+  it("ok sigue siendo false cuando hay sugerencia", () => {
+    const v = validar({ ...facturaReal, neto: 25813, iva: 4865 });
+    expect(v.sugerencias).toHaveLength(1);
+    expect(v.ok).toBe(false);
+  });
+});

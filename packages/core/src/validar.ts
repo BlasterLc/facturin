@@ -8,11 +8,29 @@ const cero = (v: number | null | undefined): number => v ?? 0;
 const cerca = (a: number, b: number, tol: number): boolean => Math.abs(a - b) <= tol;
 const esEntero = (v: number | null | undefined): v is number => Number.isInteger(v);
 
+function sugerirNeto(doc: DocumentoExtraido, errores: Hallazgo[], esFactura: boolean): Sugerencia[] {
+  const falloSuma = errores.some((e) => e.codigo === "SUMA_ITEMS");
+  if (!esFactura || !falloSuma || !esEntero(doc.iva) || doc.items.length === 0) return [];
+  if (!doc.items.every((it) => esEntero(it.netoLinea))) return [];
+  const candidato = doc.items.reduce((acc, it) => acc + cero(it.netoLinea), 0);
+  if (candidato === doc.neto) return [];
+  if (!cerca(doc.iva, Math.round(candidato * 0.19), 1)) return [];
+  if (esEntero(doc.total)) {
+    const adicionales = doc.impuestosAdicionales.reduce((acc, i) => acc + cero(i.monto), 0);
+    if (!cerca(doc.total, candidato + cero(doc.exento) + cero(doc.depositoEnvases) + doc.iva + adicionales, 1)) return [];
+  }
+  return [{
+    campo: "neto",
+    actual: doc.neto,
+    sugerido: candidato,
+    mensaje: `El neto probablemente es ${candidato} (no ${doc.neto}): coincide con la suma de las líneas, con el IVA y con el total.`,
+  }];
+}
+
 export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date }): Validacion {
   const hoy = opciones?.hoy ?? new Date();
   const errores: Hallazgo[] = [];
   const advertencias: Hallazgo[] = [];
-  const sugerencias: Sugerencia[] = []; // Tarea 4 las completa.
   const err = (codigo: string, mensaje: string, extra: Partial<Hallazgo> = {}) => errores.push({ codigo, mensaje, ...extra });
   const adv = (codigo: string, mensaje: string, extra: Partial<Hallazgo> = {}) => advertencias.push({ codigo, mensaje, ...extra });
 
@@ -106,5 +124,5 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
     }
   }
 
-  return { ok: errores.length === 0, errores, advertencias, sugerencias };
+  return { ok: errores.length === 0, errores, advertencias, sugerencias: sugerirNeto(doc, errores, esFactura) };
 }
