@@ -1,0 +1,183 @@
+jest.mock("firebase/ai", () => {
+  const real = jest.requireActual("firebase/ai");
+  return { InferenceMode: real.InferenceMode, getGenerativeModel: jest.fn() };
+});
+
+import { getGenerativeModel, InferenceMode, type AI } from "firebase/ai";
+import { crearProveedorFirebase, activarIALocal, esquemaDocumento, MODELO_NUBE } from "../src/firebase";
+
+const ai = {} as AI;
+const getGenerativeModelMock = getGenerativeModel as jest.Mock;
+const respuesta = { tipoDocumento: "factura", total: 11900, items: [] };
+
+type Global = { LanguageModel?: unknown };
+const global_ = globalThis as Global;
+
+function modeloQueResponde(texto: string) {
+  const generateContent = jest.fn().mockResolvedValue({ response: { text: () => texto } });
+  getGenerativeModelMock.mockReturnValue({ generateContent });
+  return generateContent;
+}
+
+function languageModelFalso(disponibilidad = "available") {
+  const lm = {
+    availability: jest.fn().mockResolvedValue(disponibilidad),
+    create: jest.fn()
+  };
+  global_.LanguageModel = lm;
+  return lm;
+}
+
+const modosUsados = () => getGenerativeModelMock.mock.calls.map((c) => c[1].mode);
+
+beforeEach(() => {
+  getGenerativeModelMock.mockReset();
+  delete global_.LanguageModel;
+});
+
+afterAll(() => {
+  delete global_.LanguageModel;
+});
+
+describe("crearProveedorFirebase().extraer", () => {
+  it("en el dispositivo usa ONLY_ON_DEVICE y nunca PREFER_ON_DEVICE", async () => {
+    languageModelFalso();
+    modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/jpeg" }), "dispositivo");
+    expect(getGenerativeModelMock).toHaveBeenCalledTimes(1);
+    expect(getGenerativeModelMock.mock.calls[0][0]).toBe(ai);
+    expect(modosUsados()).toEqual([InferenceMode.ONLY_ON_DEVICE]);
+    expect(modosUsados()).not.toContain(InferenceMode.PREFER_ON_DEVICE);
+    expect(modosUsados()).not.toContain(InferenceMode.ONLY_IN_CLOUD);
+    const params = getGenerativeModelMock.mock.calls[0][1];
+    expect(params.onDeviceParams.promptOptions.responseConstraint).toBe(esquemaDocumento);
+  });
+
+  it("en la nube usa ONLY_IN_CLOUD con el modelo por defecto y el schema JSON", async () => {
+    modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    expect(modosUsados()).toEqual([InferenceMode.ONLY_IN_CLOUD]);
+    const params = getGenerativeModelMock.mock.calls[0][1];
+    expect(params.inCloudParams.model).toBe(MODELO_NUBE);
+    expect(MODELO_NUBE).toBe("gemini-3.5-flash-lite");
+    expect(params.inCloudParams.generationConfig.responseMimeType).toBe("application/json");
+    expect(params.inCloudParams.generationConfig.responseJsonSchema).toBe(esquemaDocumento);
+  });
+
+  it("en la nube usa el modelo configurado", async () => {
+    modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai, { modeloNube: "otro-modelo" }).extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    expect(getGenerativeModelMock.mock.calls[0][1].inCloudParams.model).toBe("otro-modelo");
+    expect(modosUsados()).toEqual([InferenceMode.ONLY_IN_CLOUD]);
+  });
+
+  it("devuelve el JSON ya parseado de la respuesta", async () => {
+    languageModelFalso();
+    modeloQueResponde(JSON.stringify(respuesta));
+    const r = await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/jpeg" }), "dispositivo");
+    expect(r).toEqual(respuesta);
+  });
+
+  it("rechaza con un error claro si la respuesta no es JSON válido", async () => {
+    modeloQueResponde("{ total: 11900");
+    await expect(
+      crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/jpeg" }), "nube")
+    ).rejects.toThrow(/no es un JSON válido/);
+  });
+
+  it("envía la imagen como parte inline en base64 con su tipo MIME", async () => {
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).extraer(new Blob(["hola"], { type: "image/png" }), "nube");
+    const partes = generateContent.mock.calls[0][0];
+    const inline = partes.find((p: { inlineData?: unknown }) => p.inlineData);
+    expect(inline).toEqual({
+      type: "inlineData",
+      inlineData: { mimeType: "image/png", data: Buffer.from("hola").toString("base64") }
+    });
+    expect(partes.some((p: { text?: string }) => typeof p.text === "string" && p.text.length > 0)).toBe(true);
+  });
+
+  it.each(["image/webp", "application/pdf", ""])(
+    "rechaza el tipo %p antes de llamar al modelo",
+    async (tipo) => {
+      languageModelFalso();
+      modeloQueResponde(JSON.stringify(respuesta));
+      for (const destino of ["dispositivo", "nube"] as const) {
+        await expect(
+          crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: tipo }), destino)
+        ).rejects.toThrow(/JPEG o PNG/);
+      }
+      expect(getGenerativeModelMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it("sin LanguageModel no lee en el dispositivo ni cae a la nube", async () => {
+    modeloQueResponde(JSON.stringify(respuesta));
+    await expect(
+      crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/jpeg" }), "dispositivo")
+    ).rejects.toThrow(/IA local/);
+    expect(getGenerativeModelMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("crearProveedorFirebase().disponibleLocal", () => {
+  it("es true solo si availability responde \"available\"", async () => {
+    const lm = languageModelFalso("available");
+    await expect(crearProveedorFirebase(ai).disponibleLocal()).resolves.toBe(true);
+    expect(lm.availability).toHaveBeenCalledWith(
+      expect.objectContaining({ expectedInputs: expect.arrayContaining([{ type: "image" }]) })
+    );
+  });
+
+  it.each(["downloadable", "downloading", "unavailable"])("es false si availability responde %p", async (d) => {
+    languageModelFalso(d);
+    await expect(crearProveedorFirebase(ai).disponibleLocal()).resolves.toBe(false);
+  });
+
+  it("es false si LanguageModel no existe", async () => {
+    await expect(crearProveedorFirebase(ai).disponibleLocal()).resolves.toBe(false);
+  });
+
+  it("es false si availability lanza", async () => {
+    const lm = languageModelFalso();
+    lm.availability.mockRejectedValue(new Error("boom"));
+    await expect(crearProveedorFirebase(ai).disponibleLocal()).resolves.toBe(false);
+  });
+
+  it("nunca crea un modelo de Firebase", async () => {
+    languageModelFalso();
+    await crearProveedorFirebase(ai).disponibleLocal();
+    expect(getGenerativeModelMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("activarIALocal", () => {
+  it("crea la sesión con monitor e informa el progreso de la descarga", async () => {
+    const lm = languageModelFalso("downloadable");
+    const destroy = jest.fn();
+    lm.create.mockImplementation(async (opciones: { monitor(m: unknown): void }) => {
+      const oyentes: ((e: { loaded: number }) => void)[] = [];
+      opciones.monitor({ addEventListener: (_t: string, f: (e: { loaded: number }) => void) => oyentes.push(f) });
+      oyentes.forEach((f) => f({ loaded: 0.5 }));
+      oyentes.forEach((f) => f({ loaded: 1 }));
+      return { destroy };
+    });
+    const progreso: number[] = [];
+    await activarIALocal((f) => progreso.push(f));
+    expect(progreso).toEqual([0.5, 1]);
+    expect(lm.create).toHaveBeenCalledWith(
+      expect.objectContaining({ expectedInputs: expect.arrayContaining([{ type: "image" }]) })
+    );
+    expect(getGenerativeModelMock).not.toHaveBeenCalled();
+  });
+
+  it("rechaza con un error claro si LanguageModel no existe", async () => {
+    await expect(activarIALocal(() => {})).rejects.toThrow(/IA local/);
+  });
+
+  it("rechaza si el equipo no es compatible", async () => {
+    const lm = languageModelFalso("unavailable");
+    await expect(activarIALocal(() => {})).rejects.toThrow(/no es compatible/);
+    expect(lm.create).not.toHaveBeenCalled();
+  });
+});

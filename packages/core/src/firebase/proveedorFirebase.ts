@@ -1,0 +1,124 @@
+import { getGenerativeModel, InferenceMode, type AI, type HybridParams, type Part } from "firebase/ai";
+import type { Procedencia, ProveedorIA } from "../tipos";
+import { esquemaDocumento } from "./esquema";
+
+/** Modelo de la nube por defecto (Flash-Lite vigente en Firebase AI Logic, nov. 2026). */
+export const MODELO_NUBE = "gemini-3.5-flash-lite";
+
+const TIPOS_ADMITIDOS = ["image/jpeg", "image/png"];
+
+/** Opciones de sesión del modelo local; las mismas para availability, create y el SDK. */
+const OPCIONES_LOCALES = {
+  expectedInputs: [{ type: "text" as const, languages: ["en"] }, { type: "image" as const }],
+  expectedOutputs: [{ type: "text" as const, languages: ["en"] }]
+};
+
+const REGLA_MONTOS =
+  "Amounts are whole Chilean pesos written without separators: the dot is a thousands separator, so 3.965 means 3965 and 33.945 means 33945.";
+
+const INSTRUCCION =
+  "This is a Chilean invoice or receipt. " +
+  REGLA_MONTOS +
+  " Extract: document type; the ISSUER (the company that issues the document, NOT the customer) and its RUT; the customer name; the folio (the document number after N°); the date; every row of the product table (one object per row, never repeat or invent rows: code, description, quantity, unit price, subtotal, discount, freight, net of the line, specific tax); and the totals box (net, exempt, deposits, IVA, other taxes such as IABA or ILA as a list with name and amount, and the final total). Only include a tax in the list if its box shows a number; leave out boxes that are empty. Never invent values. If the document is a receipt (boleta) it usually has no net amount and no tax table: leave the net out and use the IVA amount printed at the bottom if there is one. On a receipt the amount next to a line can be the unit price when a quantity is shown.";
+
+// API Prompt de Chrome (global `LanguageModel`), tipada aquí para no depender de la lib DOM.
+interface MonitorDescarga {
+  addEventListener(tipo: "downloadprogress", oyente: (e: { loaded: number }) => void): void;
+}
+interface LanguageModelGlobal {
+  availability(opciones: object): Promise<string>;
+  create(opciones: object & { monitor?: (m: MonitorDescarga) => void }): Promise<{ destroy?: () => void }>;
+}
+
+function languageModel(): LanguageModelGlobal | undefined {
+  return (globalThis as { LanguageModel?: LanguageModelGlobal }).LanguageModel;
+}
+
+function aBase64(bytes: Uint8Array): string {
+  let binario = "";
+  const bloque = 0x8000;
+  for (let i = 0; i < bytes.length; i += bloque) {
+    binario += String.fromCharCode(...bytes.subarray(i, i + bloque));
+  }
+  return btoa(binario);
+}
+
+function parametros(destino: Procedencia, modeloNube: string): HybridParams {
+  if (destino === "dispositivo") {
+    return {
+      mode: InferenceMode.ONLY_ON_DEVICE,
+      onDeviceParams: {
+        createOptions: OPCIONES_LOCALES,
+        promptOptions: { responseConstraint: esquemaDocumento }
+      }
+    };
+  }
+  return {
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    inCloudParams: {
+      model: modeloNube,
+      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquemaDocumento }
+    }
+  };
+}
+
+export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } = {}): ProveedorIA {
+  const modeloNube = config.modeloNube ?? MODELO_NUBE;
+
+  return {
+    async disponibleLocal() {
+      const lm = languageModel();
+      if (!lm) return false;
+      try {
+        return (await lm.availability(OPCIONES_LOCALES)) === "available";
+      } catch {
+        return false;
+      }
+    },
+
+    async extraer(imagen: Blob, destino: Procedencia) {
+      if (!TIPOS_ADMITIDOS.includes(imagen.type)) {
+        throw new Error(`Tipo de imagen no admitido (${imagen.type || "desconocido"}). Usa una imagen JPEG o PNG.`);
+      }
+      // Sin la API local, el SDK no crea el adaptador de Chrome y ONLY_ON_DEVICE
+      // terminaría llamando a la nube: se corta aquí para no salir del equipo.
+      if (destino === "dispositivo" && !languageModel()) {
+        throw new Error("La IA local no está disponible en este navegador.");
+      }
+      const datos = aBase64(new Uint8Array(await imagen.arrayBuffer()));
+      const partes: Part[] = [
+        { type: "text", text: INSTRUCCION },
+        { type: "inlineData", inlineData: { mimeType: imagen.type, data: datos } }
+      ];
+      const modelo = getGenerativeModel(ai, parametros(destino, modeloNube));
+      const resultado = await modelo.generateContent(partes);
+      const texto = resultado.response.text();
+      try {
+        return JSON.parse(texto) as unknown;
+      } catch {
+        throw new Error("La respuesta del modelo no es un JSON válido; no se pudo leer el documento.");
+      }
+    }
+  };
+}
+
+/**
+ * Descarga y prepara el modelo local (Gemini Nano) informando el avance entre 0 y 1.
+ * Chrome exige que se invoque desde una interacción del usuario (por ejemplo, un clic).
+ */
+export async function activarIALocal(onProgreso: (fraccion: number) => void): Promise<void> {
+  const lm = languageModel();
+  if (!lm) {
+    throw new Error("La IA local no está disponible en este navegador.");
+  }
+  if ((await lm.availability(OPCIONES_LOCALES)) === "unavailable") {
+    throw new Error("Este equipo no es compatible con la IA local.");
+  }
+  const sesion = await lm.create({
+    ...OPCIONES_LOCALES,
+    monitor(m) {
+      m.addEventListener("downloadprogress", (e) => onProgreso(e.loaded));
+    }
+  });
+  sesion.destroy?.();
+}
