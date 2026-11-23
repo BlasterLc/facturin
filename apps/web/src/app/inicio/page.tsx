@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { activarIALocal, disponibilidadIALocal } from "@facturin/core/firebase";
-import { inicializarFirebase } from "../lib/firebase";
-import { estadoIALocal } from "../lib/estadoIALocal";
+import { inicializarFirebase } from "../../lib/firebase";
+import { estadoIALocal } from "../../lib/estadoIALocal";
 
 export default function Inicio() {
   const [disponibilidad, setDisponibilidad] = useState<string | undefined>(undefined);

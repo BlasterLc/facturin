@@ -29,7 +29,7 @@ Pendiente de analizar tras las primeras 11 tareas del plan: la [idea de intelige
   source ~/.nvm/nvm.sh && nvm use 22
   npm install
   npm test                      # pruebas del núcleo y de la app web
-  npm run dev -w apps/web       # http://localhost:3000, abrir en Google Chrome
+  npm run dev -w apps/web       # http://localhost:3000 (landing) y http://localhost:3000/inicio (app), abrir en Google Chrome
   npm run build -w apps/web     # exportación estática en apps/web/out
   ```
 
