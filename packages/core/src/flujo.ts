@@ -88,6 +88,8 @@ export function crearControladorFlujo(deps: {
   let generacion = 0;
   let consentimientoPendiente: ((acepta: boolean) => void) | null = null;
   let abandonarLectura: (() => void) | null = null;
+  // Aborta el envío de la lectura en curso (lo que aún no salió del equipo no sale).
+  let abortarLectura: AbortController | null = null;
   // Copia privada del documento con el que se entró en la revisión.
   let documentoOriginal: DocumentoExtraido | null = null;
 
@@ -102,10 +104,13 @@ export function crearControladorFlujo(deps: {
     }
   }
 
-  // Abandona la lectura en curso: invalida su generación, responde "no" al diálogo
-  // pendiente (así leerDocumento nunca llega a la nube) y resuelve la promesa de procesar.
+  // Abandona la lectura en curso: invalida su generación, aborta su señal, responde "no"
+  // al diálogo pendiente (así leerDocumento nunca llega a la nube) y resuelve la promesa de procesar.
   function invalidarLectura(): void {
     generacion++;
+    const abortar = abortarLectura;
+    abortarLectura = null;
+    abortar?.abort();
     const pendiente = consentimientoPendiente;
     consentimientoPendiente = null;
     pendiente?.(false);
@@ -119,11 +124,23 @@ export function crearControladorFlujo(deps: {
     fijar(estado);
   }
 
-  async function leer(imagen: Blob, gen: number): Promise<void> {
+  async function leer(imagen: Blob, gen: number, signal: AbortSignal): Promise<void> {
     const vigente = () => gen === generacion;
+    // Si la lectura dejó de estar vigente (p. ej. "Cancelar" en el mismo tick que "Aceptar"),
+    // la llamada a la nube se rechaza aquí sin llegar al proveedor real.
+    const proveedor: ProveedorIA = {
+      disponibleLocal: () => deps.proveedor.disponibleLocal(),
+      extraer: (img, destino, opciones) => {
+        if (destino === "nube" && (!vigente() || signal.aborted)) {
+          return Promise.reject(new Error("La lectura se canceló antes de enviar el documento a la nube."));
+        }
+        return opciones ? deps.proveedor.extraer(img, destino, opciones) : deps.proveedor.extraer(img, destino);
+      },
+    };
     try {
       const resultado = await leerDocumento(imagen, {
-        proveedor: deps.proveedor,
+        proveedor,
+        signal,
         hoy: deps.hoy?.(),
         pedirConsentimientoNube: (motivo) => {
           if (!vigente()) return Promise.resolve(false);
@@ -174,13 +191,18 @@ export function crearControladorFlujo(deps: {
       }
       invalidarLectura();
       const gen = generacion;
+      const abortador = new AbortController();
+      abortarLectura = abortador;
       documentoOriginal = null;
       const abandonada = new Promise<void>((resolve) => {
         abandonarLectura = resolve;
       });
       fijar({ fase: "leyendo", destino: "dispositivo" });
-      return Promise.race([leer(imagen, gen), abandonada]).finally(() => {
-        if (gen === generacion) abandonarLectura = null;
+      return Promise.race([leer(imagen, gen, abortador.signal), abandonada]).finally(() => {
+        if (gen === generacion) {
+          abandonarLectura = null;
+          abortarLectura = null;
+        }
       });
     },
 

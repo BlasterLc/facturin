@@ -141,13 +141,16 @@ Lo que Nano leyó, con la misma factura: confundió al cliente con el emisor, pe
 ```ts
 interface ProveedorIA {
   disponibleLocal(): Promise<boolean>;
-  extraer(imagen: Blob, destino: "dispositivo" | "nube"): Promise<unknown>;
+  // `signal` es opcional: si llega abortada, el proveedor no envía la imagen;
+  // si se aborta durante el envío, lo corta.
+  extraer(imagen: Blob, destino: "dispositivo" | "nube", opciones?: { signal?: AbortSignal }): Promise<unknown>;
 }
 
 interface OpcionesLectura {
   proveedor: ProveedorIA;
   pedirConsentimientoNube(motivo: MotivoEscalamiento): Promise<boolean>;
   hoy?: Date;
+  signal?: AbortSignal; // se entrega tal cual a `proveedor.extraer`
 }
 
 type MotivoEscalamiento =

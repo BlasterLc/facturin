@@ -69,15 +69,22 @@ export type ResultadoLectura =
   | { estado: "revisar"; documento: DocumentoExtraido; validacion: Validacion; procedencia: Procedencia }
   | { estado: "cancelado" };
 
+export interface OpcionesExtraccion {
+  /** Si se aborta, el proveedor no debe enviar la imagen (o debe cortar el envío en curso). */
+  signal?: AbortSignal;
+}
+
 export interface ProveedorIA {
   disponibleLocal(): Promise<boolean>;
-  extraer(imagen: Blob, destino: "dispositivo" | "nube"): Promise<unknown>;
+  extraer(imagen: Blob, destino: "dispositivo" | "nube", opciones?: OpcionesExtraccion): Promise<unknown>;
 }
 
 export interface OpcionesLectura {
   proveedor: ProveedorIA;
   pedirConsentimientoNube(motivo: MotivoEscalamiento): Promise<boolean>;
   hoy?: Date;
+  /** Señal de cancelación; se entrega tal cual a `proveedor.extraer`. */
+  signal?: AbortSignal;
 }
 
 export type OrigenRegistro = Procedencia | "manual";

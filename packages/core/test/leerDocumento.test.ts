@@ -117,6 +117,26 @@ describe("leerDocumento", () => {
     expect(destinos(extraer)).toEqual(["dispositivo", "nube"]);
   });
 
+  it("con signal en las opciones la entrega tal cual a cada extraer", async () => {
+    const extraer = jest.fn().mockResolvedValueOnce(roto).mockResolvedValueOnce(facturaReal);
+    const { signal } = new AbortController();
+    await leerDocumento(imagen, { proveedor: proveedor(true, extraer), pedirConsentimientoNube: jest.fn().mockResolvedValue(true), hoy, signal });
+    expect(extraer.mock.calls).toEqual([
+      [imagen, "dispositivo", { signal }],
+      [imagen, "nube", { signal }],
+    ]);
+    expect(extraer.mock.calls[0][2].signal).toBe(signal);
+  });
+
+  it("sin signal llama a extraer solo con imagen y destino", async () => {
+    const extraer = jest.fn().mockResolvedValueOnce(roto).mockResolvedValueOnce(facturaReal);
+    await leerDocumento(imagen, { proveedor: proveedor(true, extraer), pedirConsentimientoNube: jest.fn().mockResolvedValue(true), hoy });
+    expect(extraer.mock.calls).toEqual([
+      [imagen, "dispositivo"],
+      [imagen, "nube"],
+    ]);
+  });
+
   it("extraer en la nube lanza: rechaza con ErrorLectura y conserva la causa", async () => {
     const causa = new Error("red caída");
     const extraer = jest.fn().mockResolvedValueOnce(roto).mockRejectedValueOnce(causa);

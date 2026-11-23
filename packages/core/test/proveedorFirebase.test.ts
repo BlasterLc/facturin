@@ -140,6 +140,56 @@ describe("crearProveedorFirebase().extraer", () => {
   });
 });
 
+describe("crearProveedorFirebase().extraer con señal de cancelación", () => {
+  it.each(["dispositivo", "nube"] as const)(
+    "con la señal ya abortada rechaza en %p sin llamar a generateContent",
+    async (destino) => {
+      languageModelFalso();
+      const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+      const controlador = new AbortController();
+      controlador.abort();
+      await expect(
+        crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), destino, { signal: controlador.signal })
+      ).rejects.toThrow("Se canceló la lectura; el documento no se envió.");
+      expect(generateContent).not.toHaveBeenCalled();
+    }
+  );
+
+  it("si la señal se aborta mientras se prepara la imagen, no envía nada", async () => {
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    const controlador = new AbortController();
+    const imagen = new Blob(["x"], { type: "image/png" });
+    const original = imagen.arrayBuffer.bind(imagen);
+    imagen.arrayBuffer = async () => {
+      const bytes = await original();
+      controlador.abort();
+      return bytes;
+    };
+    await expect(
+      crearProveedorFirebase(ai).extraer(imagen, "nube", { signal: controlador.signal })
+    ).rejects.toThrow(/no se envió/);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it("con la señal viva la pasa al SDK en las opciones de la petición", async () => {
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    const { signal } = new AbortController();
+    await expect(
+      crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), "nube", { signal })
+    ).resolves.toEqual(respuesta);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(generateContent.mock.calls[0][1]).toEqual({ signal });
+    expect(generateContent.mock.calls[0][1].signal).toBe(signal);
+    expect(modosUsados()).toEqual([InferenceMode.ONLY_IN_CLOUD]);
+  });
+
+  it("sin señal no pasa opciones de petición al SDK", async () => {
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    expect(generateContent.mock.calls[0]).toHaveLength(1);
+  });
+});
+
 describe("crearProveedorFirebase().disponibleLocal", () => {
   it("es true solo si availability responde \"available\"", async () => {
     const lm = languageModelFalso("available");

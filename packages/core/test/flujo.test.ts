@@ -3,7 +3,7 @@ import type { ControladorFlujo, EstadoFlujo } from "../src/flujo";
 import { ErrorLectura, leerDocumento } from "../src/leerDocumento";
 import { ErrorAlmacenamiento } from "../src/repositorio";
 import type { NuevoRegistro, RepositorioDocumentos } from "../src/repositorio";
-import type { DocumentoExtraido, ProveedorIA, RegistroDocumento, ResultadoLectura } from "../src/tipos";
+import type { DocumentoExtraido, OpcionesExtraccion, ProveedorIA, RegistroDocumento, ResultadoLectura } from "../src/tipos";
 import { boletaEjemplo, facturaReal } from "./fixtures/documentos";
 
 // Envoltura transparente: permite observar qué devolvió leerDocumento (p. ej. tras cancelar).
@@ -37,7 +37,7 @@ async function vaciar(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
 }
 
-type Extraer = jest.Mock<Promise<unknown>, [Blob, "dispositivo" | "nube"]>;
+type Extraer = jest.Mock<Promise<unknown>, [Blob, "dispositivo" | "nube", OpcionesExtraccion?]>;
 
 function proveedor(local: boolean, porDestino: Partial<Record<"dispositivo" | "nube", () => Promise<unknown>>>) {
   const extraer: Extraer = jest.fn((_imagen: Blob, destino: "dispositivo" | "nube") => {
@@ -294,6 +294,91 @@ describe("crearControladorFlujo", () => {
     await vaciar();
     expect(c.estado()).toEqual({ fase: "inicio" });
     expect(destinos(p)).not.toContain("nube");
+  });
+
+  it("aceptar la nube y cancelar en el mismo tick: el proveedor nunca recibe la nube", async () => {
+    const p = proveedor(true, { dispositivo: async () => roto, nube: async () => facturaReal });
+    const { c, historial } = crear(p);
+    const promesa = c.procesar(imagen);
+    await hasta(c, "consentimiento");
+
+    c.responderConsentimiento(true);
+    c.cancelar();
+    expect(c.estado()).toEqual({ fase: "inicio" });
+    await promesa;
+    await vaciar();
+    const notificaciones = historial.length;
+    await vaciar();
+
+    expect(destinos(p)).toEqual(["dispositivo"]);
+    expect(c.estado()).toEqual({ fase: "inicio" });
+    expect(historial.length).toBe(notificaciones);
+  });
+
+  it("sin IA local, aceptar y cancelar en el mismo tick: extraer nunca se llama", async () => {
+    const p = proveedor(false, { nube: async () => facturaReal });
+    const { c } = crear(p);
+    const promesa = c.procesar(imagen);
+    await hasta(c, "consentimiento");
+    c.responderConsentimiento(true);
+    c.cancelar();
+    await promesa;
+    await vaciar();
+    expect(p.extraer).not.toHaveBeenCalled();
+    expect(c.estado()).toEqual({ fase: "inicio" });
+  });
+
+  it("cancelar mientras se lee en la nube aborta la señal entregada al proveedor y el resultado tardío se ignora", async () => {
+    const nube = deferred<unknown>();
+    const p = proveedor(true, { dispositivo: async () => roto, nube: () => nube.promesa });
+    const { c, repo, historial } = crear(p);
+    const promesa = c.procesar(imagen);
+    await hasta(c, "consentimiento");
+    c.responderConsentimiento(true);
+    await vaciar();
+    expect(destinos(p)).toEqual(["dispositivo", "nube"]);
+    const senal = p.extraer.mock.calls[1][2]?.signal;
+    expect(senal).toBeDefined();
+    expect(senal?.aborted).toBe(false);
+
+    c.cancelar();
+    expect(senal?.aborted).toBe(true);
+    expect(c.estado()).toEqual({ fase: "inicio" });
+    await promesa;
+    const notificaciones = historial.length;
+
+    nube.resolver(facturaReal);
+    await vaciar();
+    expect(c.estado()).toEqual({ fase: "inicio" });
+    expect(historial.length).toBe(notificaciones);
+    expect(repo.guardar).not.toHaveBeenCalled();
+  });
+
+  it("reiniciar o iniciarManual también abortan la señal de la lectura en curso", async () => {
+    for (const abandonar of ["reiniciar", "iniciarManual"] as const) {
+      const local = deferred<unknown>();
+      const p = proveedor(true, { dispositivo: () => local.promesa });
+      const { c } = crear(p);
+      const promesa = c.procesar(imagen);
+      await vaciar();
+      const senal = p.extraer.mock.calls[0][2]?.signal;
+      expect(senal?.aborted).toBe(false);
+      c[abandonar]();
+      expect(senal?.aborted).toBe(true);
+      await promesa;
+    }
+  });
+
+  it("cada lectura recibe una señal nueva y sin abortar", async () => {
+    const p = proveedor(true, { dispositivo: async () => facturaReal });
+    const { c } = crear(p);
+    await c.procesar(imagen);
+    await c.procesar(imagen);
+    const [primera, segunda] = p.extraer.mock.calls.map((llamada) => llamada[2]?.signal);
+    expect(primera).toBeDefined();
+    expect(segunda).toBeDefined();
+    expect(primera).not.toBe(segunda);
+    expect(segunda?.aborted).toBe(false);
   });
 
   it("cancelar con el diálogo sin-ia-local abierto: inicio (no manual) y extraer nunca se llama", async () => {

@@ -1,5 +1,5 @@
 import { getGenerativeModel, InferenceMode, type AI, type HybridParams, type Part } from "firebase/ai";
-import type { Procedencia, ProveedorIA } from "../tipos";
+import type { OpcionesExtraccion, Procedencia, ProveedorIA } from "../tipos";
 import { esquemaDocumento } from "./esquema";
 
 /** Modelo de la nube por defecto (Flash-Lite vigente en Firebase AI Logic, nov. 2026). */
@@ -76,7 +76,8 @@ export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } =
       }
     },
 
-    async extraer(imagen: Blob, destino: Procedencia) {
+    async extraer(imagen: Blob, destino: Procedencia, opciones: OpcionesExtraccion = {}) {
+      const { signal } = opciones;
       if (!TIPOS_ADMITIDOS.includes(imagen.type)) {
         throw new Error(`Tipo de imagen no admitido (${imagen.type || "desconocido"}). Usa una imagen JPEG o PNG.`);
       }
@@ -99,8 +100,14 @@ export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } =
         { type: "text", text: INSTRUCCION },
         { type: "inlineData", inlineData: { mimeType: imagen.type, data: datos } }
       ];
+      // Última comprobación antes de enviar: si se canceló mientras se preparaba la imagen, no sale nada.
+      if (signal?.aborted) {
+        throw new Error("Se canceló la lectura; el documento no se envió.");
+      }
       const modelo = getGenerativeModel(ai, parametros(destino, modeloNube));
-      const resultado = await modelo.generateContent(partes);
+      // `signal` en SingleRequestOptions: el SDK lo revisa antes de pedir el token de App Check
+      // y lo combina con la señal del `fetch`, así que abortar corta el envío en curso.
+      const resultado = signal ? await modelo.generateContent(partes, { signal }) : await modelo.generateContent(partes);
       const texto = resultado.response.text();
       try {
         return JSON.parse(texto) as unknown;

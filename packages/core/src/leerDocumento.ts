@@ -22,7 +22,11 @@ async function consiente(opciones: OpcionesLectura, motivo: MotivoEscalamiento):
 }
 
 export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Promise<ResultadoLectura> {
-  const { proveedor, hoy } = opciones;
+  const { proveedor, hoy, signal } = opciones;
+
+  // Con señal se entrega tal cual; sin señal la llamada no cambia.
+  const extraer = (destino: Procedencia): Promise<unknown> =>
+    signal ? proveedor.extraer(imagen, destino, { signal }) : proveedor.extraer(imagen, destino);
 
   const resultado = (crudo: unknown, procedencia: Procedencia): ResultadoLectura => {
     const documento = normalizarDocumento(crudo);
@@ -33,7 +37,7 @@ export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Pr
   const enLaNube = async (): Promise<ResultadoLectura> => {
     let crudo: unknown;
     try {
-      crudo = await proveedor.extraer(imagen, "nube");
+      crudo = await extraer("nube");
     } catch (error) {
       throw new ErrorLectura(undefined, { cause: error });
     }
@@ -46,7 +50,7 @@ export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Pr
 
   let local: ResultadoLectura;
   try {
-    local = resultado(await proveedor.extraer(imagen, "dispositivo"), "dispositivo");
+    local = resultado(await extraer("dispositivo"), "dispositivo");
   } catch {
     return (await consiente(opciones, { tipo: "lectura-fallida" })) ? enLaNube() : { estado: "cancelado" };
   }
