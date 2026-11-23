@@ -1,4 +1,4 @@
-import { MascotaDefs } from "@/components/brand/Mascota";
+import { MascotaDefs } from "../../../components/brand/Mascota";
 import { Encabezado } from "./Encabezado";
 import { Hero } from "./Hero";
 import { LlamadoFinal } from "./LlamadoFinal";

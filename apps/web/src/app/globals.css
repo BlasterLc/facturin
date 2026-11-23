@@ -1,206 +1,28 @@
-@import "tailwindcss";
-
-@theme {
-  --color-canvas: #ffffff;
-  --color-paper: #f6f5f3;
-  --color-border: #e7e5e1;
-  --color-border-strong: #d3d0ca;
-  --color-border-control: #8b867e;
-  --color-ink: #1c1917;
-  --color-ink-hover: #292524;
-  --color-ink2: #57534e;
-  --color-muted: #78716c;
-  --color-accent: #6d28d9;
-  --color-accent-soft: #ede9fe;
-  --color-accent-strong: #4c1d95;
-  --color-urgent: #b91c1c;
-  --color-urgent-soft: #fee2e2;
-  --color-ok: #166534;
-  --color-ok-soft: #dcfce7;
-  --color-attn: #713f12;
-  --color-attn-soft: #fef9c3;
-  --color-sol: #facc15;
-  --color-hoja: #22c55e;
-  --color-scrim: rgb(28 25 23 / 0.4);
-  --color-glass: rgb(255 255 255 / 0.72);
-
-  --shadow-elevado: 0 1px 2px rgb(28 25 23 / 0.06), 0 12px 28px rgb(28 25 23 / 0.1), 0 44px 80px -12px rgb(28 25 23 / 0.14);
-  --shadow-vidrio: 0 8px 24px rgb(28 25 23 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 0 0 1px rgb(28 25 23 / 0.08);
-  --shadow-hoja: 0 12px 32px rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 0 0 1px rgb(0 0 0 / 0.08);
-
-  --animate-subir: subir 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes subir {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
-@theme inline {
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-}
-
-@utility contenedor {
-  max-width: 1160px;
-  margin-inline: auto;
-  box-sizing: border-box;
-  padding-inline: clamp(16px, 4vw, 48px);
-}
-
-@utility puntos {
-  background-image: radial-gradient(var(--color-border-strong) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-
-@utility desvanecer-abajo {
-  mask-image: linear-gradient(#000 0, #000 35%, transparent 80%);
-}
-
-@utility vidrio {
-  background: var(--color-glass);
-  backdrop-filter: blur(20px) saturate(1.6);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
-  background: var(--color-canvas);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  font-family: system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #fafafa;
 }
 
-::selection {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.panel {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #fff;
 }
 
-.mascota-parpadeo {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: mascota-parpadeo 4.2s infinite;
+.error {
+  color: #b00020;
 }
 
-.mascota-salta-cuerpo {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mascota-bote 1.8s ease-in-out infinite;
-}
-
-.mascota-brazo {
-  transform-box: view-box;
-  transform-origin: 70px 62px;
-  animation: mascota-saludo 1.8s ease-in-out infinite;
-}
-
-.mascota-ticket-agita {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mascota-agita 0.9s ease-in-out infinite;
-}
-
-.mascota-sombra {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: mascota-sombra 1.8s ease-in-out infinite;
-}
-
-.mascota-brinca {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mascota-brinco 4s ease-in-out infinite;
-}
-
-.mascota-muestra {
-  transform-box: view-box;
-  transform-origin: 48px 74px;
-  animation: mascota-aparece 4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-}
-
-.mascota-ticket-mece {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mascota-mece 0.8s ease-in-out infinite;
-}
-
-@keyframes mascota-parpadeo {
-  0%, 90%, 100% { transform: scaleY(1); }
-  94% { transform: scaleY(0.1); }
-}
-
-@keyframes mascota-bote {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  50% { transform: translateY(-2.5px) scale(0.98, 1.03); }
-}
-
-@keyframes mascota-saludo {
-  0%, 100% { transform: rotate(-16deg); }
-  50% { transform: rotate(16deg); }
-}
-
-@keyframes mascota-agita {
-  0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(8deg); }
-}
-
-@keyframes mascota-sombra {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(0.92); }
-}
-
-@keyframes mascota-brinco {
-  0%, 14%, 40%, 100% { transform: translateY(0) scale(1, 1); }
-  22% { transform: translateY(-5px) scale(0.97, 1.04); }
-  28% { transform: translateY(0) scale(1.04, 0.95); }
-  34% { transform: translateY(0) scale(1, 1); }
-}
-
-@keyframes mascota-aparece {
-  0%, 14% { transform: translateY(16px) scale(0.1); opacity: 0; }
-  28%, 72% { transform: translateY(0) scale(1); opacity: 1; }
-  86%, 100% { transform: translateY(16px) scale(0.1); opacity: 0; }
-}
-
-@keyframes mascota-mece {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(5deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .animate-subir,
-  .mascota-parpadeo,
-  .mascota-salta-cuerpo,
-  .mascota-brazo,
-  .mascota-ticket-agita,
-  .mascota-sombra,
-  .mascota-brinca,
-  .mascota-muestra,
-  .mascota-ticket-mece {
-    animation: none;
-  }
-
-  .mascota-muestra {
-    opacity: 1;
-    transform: none;
-  }
+progress {
+  width: 100%;
 }

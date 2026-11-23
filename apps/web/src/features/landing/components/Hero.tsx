@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { MascotaSaluda } from "@/components/brand/Mascota";
+import { MascotaSaluda } from "../../../components/brand/Mascota";
 import { BotonEmpezar, NotaSinInstalar } from "./BotonesLlamado";
 import { MaquetaConsentimientoMovil } from "./maquetas/MaquetaConsentimientoMovil";
 import { MaquetaRevisionEscritorio } from "./maquetas/MaquetaRevisionEscritorio";

@@ -36,7 +36,7 @@ interface ItemDocumento {
   descripcion: string;
   cantidad: number | null;
   precioUnitario: number | null;
-  subtotal: number;
+  subtotal: number | null;
   descuento: number | null;
   flete: number | null;
   netoLinea: number | null;
@@ -61,7 +61,7 @@ interface DocumentoExtraido {
   depositoEnvases: number | null;
   iva: number | null;
   impuestosAdicionales: ImpuestoAdicional[];
-  total: number;
+  total: number | null;
   categoria: Categoria;
 }
 ```
@@ -141,18 +141,22 @@ Lo que Nano leyó, con la misma factura: confundió al cliente con el emisor, pe
 ```ts
 interface ProveedorIA {
   disponibleLocal(): Promise<boolean>;
-  extraer(imagen: Blob, destino: "dispositivo" | "nube"): Promise<unknown>;
+  // `signal` es opcional: si llega abortada, el proveedor no envía la imagen;
+  // si se aborta durante el envío, lo corta.
+  extraer(imagen: Blob, destino: "dispositivo" | "nube", opciones?: { signal?: AbortSignal }): Promise<unknown>;
 }
 
 interface OpcionesLectura {
   proveedor: ProveedorIA;
   pedirConsentimientoNube(motivo: MotivoEscalamiento): Promise<boolean>;
   hoy?: Date;
+  signal?: AbortSignal; // se entrega tal cual a `proveedor.extraer`
 }
 
 type MotivoEscalamiento =
   | { tipo: "sin-ia-local" }
-  | { tipo: "lectura-no-cuadra"; validacion: Validacion };
+  | { tipo: "lectura-no-cuadra"; validacion: Validacion }
+  | { tipo: "lectura-fallida" };
 
 type ResultadoLectura =
   | { estado: "ok"; documento: DocumentoExtraido; validacion: Validacion; procedencia: Procedencia }
@@ -162,13 +166,20 @@ type ResultadoLectura =
 type Procedencia = "dispositivo" | "nube";
 
 function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Promise<ResultadoLectura>;
+
+// Se lanza (la promesa se rechaza) solo cuando falla la extracción en la nube,
+// para que la interfaz ofrezca reintentar. El error original queda en `cause`.
+class ErrorLectura extends Error {}
 ```
 
 Flujo:
 1. Si hay IA local: extrae en el dispositivo, normaliza y valida. Si `ok`, devuelve con procedencia `dispositivo`.
 2. Si la validación falla, llama a `pedirConsentimientoNube({ tipo: "lectura-no-cuadra", ... })`. Si el usuario acepta, extrae en la nube y valida.
-3. Si no hay IA local, llama a `pedirConsentimientoNube({ tipo: "sin-ia-local" })`. Si el usuario no acepta, devuelve `cancelado` y la app ofrece captura manual.
-4. Si tras la nube la validación sigue fallando, o el usuario rechazó escalar, devuelve `revisar`: el documento con sus errores para corregir en el formulario.
+3. Si la extracción local lanza un error, llama a `pedirConsentimientoNube({ tipo: "lectura-fallida" })`. Si el usuario acepta, extrae en la nube; si no, devuelve `cancelado` (no hay documento que revisar y la app ofrece captura manual). Solo cuenta el error de la extracción: si lo que lanza es la normalización o la validación del resultado local (un error del propio código), `leerDocumento` rechaza con ese error tal cual, sin pedir consentimiento ni ir a la nube.
+4. Si no hay IA local, llama a `pedirConsentimientoNube({ tipo: "sin-ia-local" })`. Si el usuario no acepta, devuelve `cancelado` y la app ofrece captura manual.
+5. Si tras la nube la validación sigue fallando, o el usuario rechazó escalar, devuelve `revisar`: el documento con sus errores para corregir en el formulario.
+
+Un callback de consentimiento que lanza, rechaza o devuelve algo distinto de `true` cuenta como "no". Si lo que devuelve la extracción local no es un objeto, se trata como `{}`: no valida y sigue el camino de `lectura-no-cuadra`.
 
 **El núcleo nunca llama a la nube sin que `pedirConsentimientoNube` devuelva `true`.** Eso lo prueban los tests.
 

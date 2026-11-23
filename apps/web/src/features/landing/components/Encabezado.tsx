@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Marca } from "@/components/brand/Logo";
-import { RUTA_APP } from "../rutas";
+import { Marca } from "../../../components/brand/Logo";
+import { RUTA_APP, RUTA_LANDING } from "../rutas";
 
 const ENLACES = [
   { href: "#problema", texto: "El problema" },
@@ -11,7 +11,7 @@ export function Encabezado() {
   return (
     <header className="contenedor sticky top-3 z-10">
       <div className="vidrio mx-auto box-border flex h-14 max-w-[760px] items-center justify-between gap-4 rounded-full pr-2 pl-4 shadow-vidrio">
-        <Link href="/" aria-label="Facturín, inicio" className="rounded-full">
+        <Link href={RUTA_LANDING} aria-label="Facturín" className="rounded-full">
           <Marca />
         </Link>
         <nav aria-label="Secciones" className="flex items-center gap-1">

@@ -9,5 +9,3 @@ firebase-debug.log
 *.log
 coverage
 .DS_Store
-*.tsbuildinfo
-next-env.d.ts

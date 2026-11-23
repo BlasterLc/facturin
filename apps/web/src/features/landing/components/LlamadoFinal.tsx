@@ -1,4 +1,4 @@
-import { MascotaMuestra } from "@/components/brand/Mascota";
+import { MascotaMuestra } from "../../../components/brand/Mascota";
 import { BotonEmpezar, NotaSinInstalar } from "./BotonesLlamado";
 
 export function LlamadoFinal() {

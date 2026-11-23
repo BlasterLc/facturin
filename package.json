@@ -1,17 +1,8 @@
 {
   "name": "facturin",
   "private": true,
-  "license": "Apache-2.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
+  "workspaces": ["packages/*", "apps/*"],
   "scripts": {
-    "dev": "npm run dev -w apps/web",
-    "build": "npm run build -w apps/web",
-    "typecheck": "npm run typecheck -w apps/web"
+    "test": "npm test --workspaces --if-present"
   }
 }

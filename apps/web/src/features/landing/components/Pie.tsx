@@ -1,4 +1,4 @@
-import { Marca } from "@/components/brand/Logo";
+import { Marca } from "../../../components/brand/Logo";
 import { URL_REPOSITORIO } from "../rutas";
 
 export function Pie() {
