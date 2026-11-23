@@ -14,6 +14,8 @@ Todo el diseño está en `docs/superpowers/`. Para construir las pantallas, lée
 4. [Contrato del núcleo](docs/superpowers/specs/2026-11-22-facturin-core-contract.md): tipos, reglas de validación y flujo híbrido, con el detalle técnico.
 5. [Plan de implementación](docs/superpowers/plans/2026-11-23-facturin-proyecto-base.md): el orden en que se construye el núcleo y la app base.
 
+Pendiente de analizar tras las primeras 11 tareas del plan: la [idea de inteligencia de costos privada](docs/superpowers/specs/2026-11-22-facturin-inteligencia-de-costos-idea.md), que busca darle más profundidad al producto. No es parte del plan base.
+
 ## Estado
 
 - Diseño y contratos: listos.
