@@ -31,7 +31,7 @@ Decisión: `esquemaDocumento` es JSON Schema plano (el `completaSchema` del spik
 
 ## Comportamientos del SDK que afectan el diseño
 
-1. **`ONLY_ON_DEVICE` sin `LanguageModel` va a la nube.** `getGenerativeModel` solo crea el `ChromeAdapter` si existe el global `LanguageModel` (y si el `AI` viene de la entrada de navegador). Sin adaptador, `callCloudOrDevice` llama directo a la nube sin mirar el modo. Por eso `extraer(..., "dispositivo")` rechaza antes de crear el modelo si `LanguageModel` no existe.
+1. **`ONLY_ON_DEVICE` sin `LanguageModel` va a la nube.** `getGenerativeModel` solo crea el `ChromeAdapter` si existe el global `LanguageModel` (y si el `AI` viene de la entrada de navegador). Sin adaptador, `callCloudOrDevice` llama directo a la nube sin mirar el modo. La entrada de Node (`index.node.mjs`) construye el `AIService` sin `chromeAdapterFactory`, así que con un `AI` de esa entrada pasa lo mismo aunque `LanguageModel` exista. Por eso `extraer(..., "dispositivo")` rechaza antes de crear el modelo si falta `LanguageModel` o si `ai.chromeAdapterFactory` no es una función.
 2. Con `ONLY_ON_DEVICE` y disponibilidad `unavailable`, el SDK lanza `API_NOT_ENABLED`. Con `downloadable`/`downloading`, espera la descarga en curso y luego crea la sesión. No cae a la nube.
 3. Con `ONLY_IN_CLOUD`, el SDK no consulta el modelo local.
 4. `getGenerativeModel` con `mode` ignora (y advierte) cualquier clave que no sea `mode`, `onDeviceParams` o `inCloudParams`: la configuración de la nube va en `inCloudParams`.

@@ -80,10 +80,19 @@ export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } =
       if (!TIPOS_ADMITIDOS.includes(imagen.type)) {
         throw new Error(`Tipo de imagen no admitido (${imagen.type || "desconocido"}). Usa una imagen JPEG o PNG.`);
       }
-      // Sin la API local, el SDK no crea el adaptador de Chrome y ONLY_ON_DEVICE
-      // terminaría llamando a la nube: se corta aquí para no salir del equipo.
-      if (destino === "dispositivo" && !languageModel()) {
-        throw new Error("La IA local no está disponible en este navegador.");
+      // El SDK solo crea el adaptador de Chrome si existe el global `LanguageModel`
+      // y si `ai` viene de la entrada de navegador (que define `chromeAdapterFactory`).
+      // Sin adaptador, ONLY_ON_DEVICE terminaría llamando a la nube: se corta aquí,
+      // antes de crear el modelo, para que la imagen no salga del equipo.
+      if (destino === "dispositivo") {
+        if (!languageModel()) {
+          throw new Error("La IA local no está disponible en este navegador.");
+        }
+        if (typeof (ai as { chromeAdapterFactory?: unknown }).chromeAdapterFactory !== "function") {
+          throw new Error(
+            "La IA local no está disponible: Firebase AI no se inicializó con la versión para navegador."
+          );
+        }
       }
       const datos = aBase64(new Uint8Array(await imagen.arrayBuffer()));
       const partes: Part[] = [

@@ -6,7 +6,9 @@ jest.mock("firebase/ai", () => {
 import { getGenerativeModel, InferenceMode, type AI } from "firebase/ai";
 import { crearProveedorFirebase, activarIALocal, esquemaDocumento, MODELO_NUBE } from "../src/firebase";
 
-const ai = {} as AI;
+// `getAI` en navegador devuelve un AIService con `chromeAdapterFactory`; en Node, sin él.
+const ai = { chromeAdapterFactory: jest.fn() } as unknown as AI;
+const aiNode = {} as AI;
 const getGenerativeModelMock = getGenerativeModel as jest.Mock;
 const respuesta = { tipoDocumento: "factura", total: 11900, items: [] };
 
@@ -117,6 +119,24 @@ describe("crearProveedorFirebase().extraer", () => {
       crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/jpeg" }), "dispositivo")
     ).rejects.toThrow(/IA local/);
     expect(getGenerativeModelMock).not.toHaveBeenCalled();
+  });
+
+  it("con LanguageModel pero sin adaptador de Chrome en el SDK, rechaza sin enviar nada", async () => {
+    languageModelFalso();
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    await expect(
+      crearProveedorFirebase(aiNode).extraer(new Blob(["x"], { type: "image/jpeg" }), "dispositivo")
+    ).rejects.toThrow(/IA local no está disponible.*navegador/);
+    expect(getGenerativeModelMock).not.toHaveBeenCalled();
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it("en la nube no exige el adaptador de Chrome", async () => {
+    modeloQueResponde(JSON.stringify(respuesta));
+    await expect(
+      crearProveedorFirebase(aiNode).extraer(new Blob(["x"], { type: "image/png" }), "nube")
+    ).resolves.toEqual(respuesta);
+    expect(modosUsados()).toEqual([InferenceMode.ONLY_IN_CLOUD]);
   });
 });
 
