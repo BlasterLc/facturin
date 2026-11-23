@@ -29,7 +29,10 @@
   function normalizarRut(valor) {
     if (!valor) return null;
     const r = /(\d[\d.]*)\s*-\s*([\dkK])/.exec(String(valor));
-    if (!r) return null;
+    if (!r) {
+      const limpio = String(valor).replace(/^\s*r\.?\s*u\.?\s*t\.?\s*:?\s*/i, "").trim();
+      return limpio === "" ? null : limpio;
+    }
     return r[1].replace(/\./g, "") + "-" + r[2].toUpperCase();
   }
 
@@ -89,6 +92,8 @@
       iva: aEntero(c.iva),
       impuestosAdicionales: impuestos.map(function (i) {
         return { nombre: texto(i.nombre) || "", monto: aEntero(i.monto) };
+      }).filter(function (i) {
+        return i.monto !== null && i.monto !== 0;
       }),
       total: aEntero(c.total),
       categoria: c.categoria || "otro"
@@ -103,7 +108,14 @@
     const cerca = function (a, b, tol) { return Math.abs(a - b) <= tol; };
     const err = function (codigo, mensaje, extra) { errores.push(Object.assign({ codigo: codigo, mensaje: mensaje }, extra || {})); };
     const adv = function (codigo, mensaje, extra) { advertencias.push(Object.assign({ codigo: codigo, mensaje: mensaje }, extra || {})); };
-    const esFactura = doc.tipoDocumento === "factura";
+    const tieneDatosTributarios = Number.isInteger(doc.neto) && Number.isInteger(doc.iva);
+    const esFactura = doc.tipoDocumento === "factura" || tieneDatosTributarios;
+    if (doc.tipoDocumento !== "factura" && tieneDatosTributarios) {
+      adv("TIPO_INCOHERENTE", "El documento trae neto e IVA pero se leyó como '" + doc.tipoDocumento + "'. Se aplicaron las reglas de factura.", { campo: "tipoDocumento" });
+    }
+    if (doc.folio !== null && /^0+$/.test(doc.folio)) {
+      adv("FOLIO_SOSPECHOSO", "El folio está formado solo por ceros.", { campo: "folio" });
+    }
 
     if (!(doc.total > 0)) err("CAMPO_OBLIGATORIO", "Falta el total.", { campo: "total" });
     if (!doc.tipoDocumento) err("CAMPO_OBLIGATORIO", "Falta el tipo de documento.", { campo: "tipoDocumento" });
@@ -168,7 +180,57 @@
     return { ok: errores.length === 0, errores: errores, advertencias: advertencias };
   }
 
+  function sinTildes(s) {
+    return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9% ]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function claveDeEncabezado(encabezado) {
+    const t = sinTildes(encabezado);
+    if (/TASA/.test(t)) return null;
+    if (/BRUTO/.test(t)) return null;
+    if (/MONTO.*DESC/.test(t)) return "descuento";
+    if (/FLETE/.test(t)) return "flete";
+    if (/IMPTO|IMPUESTO|ESPECIF/.test(t)) return "impuestoEspecifico";
+    if (/SUB ?TOTAL/.test(t)) return "subtotal";
+    if (/NETO/.test(t)) return "netoLinea";
+    if (/^TOTAL/.test(t)) return null;
+    if (/UNIT/.test(t)) return "precioUnitario";
+    if (/CAJ|BOT|CANT/.test(t)) return "cantidad";
+    if (/DESCRIP/.test(t)) return "descripcion";
+    if (/^COD/.test(t)) return "codigo";
+    return null;
+  }
+
+  function tablaAItems(tabla) {
+    const avisos = [];
+    const encabezados = tabla && Array.isArray(tabla.encabezados) ? tabla.encabezados : [];
+    const filas = tabla && Array.isArray(tabla.filas) ? tabla.filas : [];
+    const claves = encabezados.map(claveDeEncabezado);
+    if (claves.every(function (c) { return c === null; })) avisos.push("No se reconoció ningún encabezado de columna.");
+    const items = filas.map(function (fila, n) {
+      const celdas = Array.isArray(fila) ? fila : [];
+      if (celdas.length !== encabezados.length) avisos.push("La fila " + (n + 1) + " tiene " + celdas.length + " celdas y hay " + encabezados.length + " encabezados.");
+      const item = {};
+      claves.forEach(function (clave, i) {
+        if (!clave || celdas[i] === undefined) return;
+        const valor = celdas[i];
+        if (clave === "cantidad") {
+          const antes = String(valor).split("/")[0];
+          item.cantidad = aEntero(antes);
+        } else if (clave === "descripcion" || clave === "codigo") {
+          item[clave] = valor;
+        } else {
+          item[clave] = aEntero(valor);
+        }
+      });
+      return item;
+    });
+    return { items: items, avisos: avisos };
+  }
+
   const api = {
+    tablaAItems: tablaAItems,
+    claveDeEncabezado: claveDeEncabezado,
     aEntero: aEntero,
     normalizarFecha: normalizarFecha,
     normalizarRut: normalizarRut,

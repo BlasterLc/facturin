@@ -60,6 +60,7 @@
     <label>Franjas de ítems: <input type="number" id="itN" value="2" min="1" max="8"></label>
     <label>Totales: de <input type="number" id="totIni" value="74" min="0" max="100">% a <input type="number" id="totFin" value="100" min="0" max="100">%</label>
   </div>
+  <div><label><input type="checkbox" id="porEncabezados"> Leer la tabla por encabezados (el código asigna cada columna por su título)</label></div>
   <p class="hint">Ajusta los porcentajes para que cada recorte contenga solo su zona. Las miniaturas de abajo muestran lo que recibe el modelo.</p>
 </fieldset>
 
@@ -173,13 +174,24 @@ const completaSchema = {
 
 const reglaMontos = "Amounts are whole Chilean pesos written without separators: the dot is a thousands separator, so 3.965 means 3965 and 33.945 means 33945.";
 
-const promptCompleta = "This is a Chilean invoice or receipt. " + reglaMontos + " Extract: document type; the ISSUER (the company that issues the document, NOT the customer) and its RUT; the customer name; the folio (the document number after N°); the date; every row of the product table (one object per row, never repeat or invent rows: code, description, quantity, unit price, subtotal, discount, freight, net of the line, specific tax); and the totals box (net, exempt, deposits, IVA, other taxes such as IABA or ILA as a list with name and amount, and the final total). Use 0 for empty boxes.";
+const promptCompleta = "This is a Chilean invoice or receipt. " + reglaMontos + " Extract: document type; the ISSUER (the company that issues the document, NOT the customer) and its RUT; the customer name; the folio (the document number after N°); the date; every row of the product table (one object per row, never repeat or invent rows: code, description, quantity, unit price, subtotal, discount, freight, net of the line, specific tax); and the totals box (net, exempt, deposits, IVA, other taxes such as IABA or ILA as a list with name and amount, and the final total). Only include a tax in the list if its box shows a number; leave out boxes that are empty. Never invent values.";
 
 const promptCabecera = "This is the top part of a Chilean invoice. Extract: the document type; the ISSUER (the company that issues the invoice, NOT the customer) and its RUT; the customer name; the folio (the number after N°); the date.";
 
-const promptItems = "This image shows part of the product table of a Chilean invoice. Each table row is one product. Columns can include code, description, quantity, unit price, subtotal, discount, freight, net, specific tax, total. " + reglaMontos + " Return one object per row you can see. Do not repeat rows and do not invent rows. Copy the product names exactly as written.";
+const promptItems = "This image shows part of the product table of a Chilean invoice. Each table row is one product. Columns can include code, description, quantity, unit price, subtotal, discount, freight, net, specific tax, total. " + reglaMontos + " The columns from left to right are usually: code, description, boxes/bottles (quantity is the number before the slash), unit price, subtotal, discount percentage, discount amount, freight, net, specific tax, total. Map them like this: descuento is the discount AMOUNT, never the percentage; flete is the freight column; netoLinea is the NET column; impuestoEspecifico is the specific tax column. Return one object per row you can see. Do not repeat rows and do not invent rows. Copy the product names exactly as written.";
 
-const promptTotales = "This image shows the totals box at the bottom of a Chilean invoice. " + reglaMontos + " Extract net, exempt amount, deposits, IVA 19%, every other tax (such as IABA 10%, IABA 18%, ILA) as a list with name and amount, and the final TOTAL. Use 0 for empty boxes.";
+const tablaSchema = {
+  type: "object",
+  properties: {
+    encabezados: { type: "array", items: str },
+    filas: { type: "array", items: { type: "array", items: str } }
+  },
+  required: ["encabezados", "filas"]
+};
+
+const promptTabla = "This image shows the product table of a Chilean invoice. First return the column headers exactly as they are printed, from left to right. Then return one array per product row with the cell values as text, in the same left-to-right order as the headers, exactly as printed (keep the dots and commas). Every row must have one value per header. Do not skip columns, do not repeat rows and do not invent rows.";
+
+const promptTotales ="This image shows the totals box at the bottom of a Chilean invoice. " + reglaMontos + " Extract net, exempt amount, deposits, IVA 19%, every other tax (such as IABA 10%, IABA 18%, ILA) as a list with name and amount, and the final TOTAL. Only include a tax in the list if its box shows a number; leave out boxes that are empty. Never invent values.";
 
 let base = null;
 
@@ -377,9 +389,19 @@ runBtn.addEventListener("click", async () => {
         const franja = recortar(bitmap, ini + paso * i, ini + paso * (i + 1));
         mostrarMiniatura(franja, "Ítems, franja " + (i + 1) + " de " + n);
         runStatus.textContent = "Leyendo ítems, franja " + (i + 1) + " de " + n + "...";
-        const ri = await preguntar(await createImageBitmap(franja), promptItems, itemsSchema, "items " + (i + 1));
-        crudos.push(ri);
-        if (ri.datos && Array.isArray(ri.datos.items)) items.push.apply(items, ri.datos.items);
+        if (document.getElementById("porEncabezados").checked) {
+          const rt2 = await preguntar(await createImageBitmap(franja), promptTabla, tablaSchema, "tabla " + (i + 1));
+          crudos.push(rt2);
+          if (rt2.datos) {
+            const conv = FacturinLogic.tablaAItems(rt2.datos);
+            items.push.apply(items, conv.items);
+            conv.avisos.forEach(function (a) { crudos.push({ etiqueta: "aviso", segs: "-", crudo: a }); });
+          }
+        } else {
+          const ri = await preguntar(await createImageBitmap(franja), promptItems, itemsSchema, "items " + (i + 1));
+          crudos.push(ri);
+          if (ri.datos && Array.isArray(ri.datos.items)) items.push.apply(items, ri.datos.items);
+        }
       }
 
       const tot = recortar(bitmap, num("totIni"), num("totFin"));
