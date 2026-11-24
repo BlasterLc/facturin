@@ -86,6 +86,33 @@ describe("validarDocumento", () => {
     expect(v.errores.find((h) => h.codigo === "IVA_NO_CUADRA")?.campo).toBe("iva");
   });
 
+  it("IVA en cero en una boleta con total positivo es advertencia, no error", () => {
+    const v = validar({ ...boletaEjemplo, iva: 0 });
+    expect(codigos(v.errores)).not.toContain("IVA_NO_CUADRA");
+    expect(v.ok).toBe(true);
+    const a = v.advertencias.find((h) => h.codigo === "IVA_EN_CERO");
+    expect(a?.campo).toBe("iva");
+    expect(a?.obtenido).toBe(0);
+  });
+
+  it("IVA en cero con total en cero no genera avisos de IVA", () => {
+    const v = validar({ ...boletaEjemplo, iva: 0, total: 0, items: [] });
+    expect(codigos(v.errores)).not.toContain("IVA_NO_CUADRA");
+    expect(codigos(v.advertencias)).not.toContain("IVA_EN_CERO");
+  });
+
+  it("IVA de boleta distinto de cero y equivocado sigue siendo error", () => {
+    const v = validar({ ...boletaEjemplo, iva: 100 });
+    expect(codigos(v.errores)).toContain("IVA_NO_CUADRA");
+    expect(codigos(v.advertencias)).not.toContain("IVA_EN_CERO");
+  });
+
+  it("IVA en cero en una factura sigue siendo error", () => {
+    const v = validar({ ...facturaReal, iva: 0 });
+    expect(codigos(v.errores)).toContain("IVA_NO_CUADRA");
+    expect(codigos(v.advertencias)).not.toContain("IVA_EN_CERO");
+  });
+
   it("suma de ítems de boleta apunta a total", () => {
     const d = clon(boletaEjemplo);
     d.items[0].subtotal = 20000;

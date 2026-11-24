@@ -128,7 +128,10 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
 
   if (!esFactura && esEntero(doc.iva) && esEntero(doc.total)) {
     const ivaBoleta = Math.round((doc.total * 19) / 119);
-    if (!cerca(doc.iva, ivaBoleta, 1)) {
+    // Un IVA en 0 puede ser una boleta exenta o un dato que la boleta no trae y el modelo rellenó con 0: no se puede distinguir, así que lo decide la revisión humana.
+    if (doc.iva === 0 && doc.total > 0) {
+      adv("IVA_EN_CERO", "El IVA está en 0. Revisa si la boleta es exenta o si simplemente no trae IVA.", { campo: "iva", esperado: ivaBoleta, obtenido: 0 });
+    } else if (!cerca(doc.iva, ivaBoleta, 1)) {
       err("IVA_NO_CUADRA", `El IVA (${doc.iva}) no corresponde al total (${doc.total}): debería ser ${ivaBoleta}.`, { campo: "iva", esperado: ivaBoleta, obtenido: doc.iva });
     }
   }
