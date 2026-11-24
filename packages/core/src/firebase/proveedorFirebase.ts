@@ -1,9 +1,10 @@
 import { getGenerativeModel, InferenceMode, type AI, type HybridParams, type Part } from "firebase/ai";
 import type { OpcionesExtraccion, Procedencia, ProveedorIA } from "../tipos";
 import { esquemaDocumento } from "./esquema";
+import { MODELO_NUBE } from "../modeloNube";
 
 /** Modelo de la nube por defecto (Flash-Lite vigente en Firebase AI Logic, nov. 2026). */
-export const MODELO_NUBE = "gemini-3.5-flash-lite";
+export { MODELO_NUBE };
 
 const TIPOS_ADMITIDOS = ["image/jpeg", "image/png"];
 
@@ -79,8 +80,10 @@ export async function disponibilidadIALocal(): Promise<string | undefined> {
   }
 }
 
-export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } = {}): ProveedorIA {
-  const modeloNube = config.modeloNube ?? MODELO_NUBE;
+/** `modeloNube` puede ser una función: se evalúa en cada lectura, para que un cambio de configuración remota aplique sin recrear el proveedor. */
+export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string | (() => string) } = {}): ProveedorIA {
+  const resolverModelo = (): string =>
+    (typeof config.modeloNube === "function" ? config.modeloNube() : config.modeloNube) || MODELO_NUBE;
 
   return {
     async disponibleLocal() {
@@ -115,7 +118,7 @@ export function crearProveedorFirebase(ai: AI, config: { modeloNube?: string } =
       if (signal?.aborted) {
         throw new Error("Se canceló la lectura; el documento no se envió.");
       }
-      const modelo = getGenerativeModel(ai, parametros(destino, modeloNube));
+      const modelo = getGenerativeModel(ai, parametros(destino, resolverModelo()));
       // `signal` en SingleRequestOptions: el SDK lo revisa antes de pedir el token de App Check
       // y lo combina con la señal del `fetch`, así que abortar corta el envío en curso.
       const resultado = signal ? await modelo.generateContent(partes, { signal }) : await modelo.generateContent(partes);

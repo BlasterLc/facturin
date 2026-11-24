@@ -293,3 +293,85 @@ Valores inventados, sin datos reales.
 ```
 
 **Estado del historial:** 7 documentos en total; contador `{ "dispositivo": 4, "nube": 2, "manual": 1 }`.
+
+## 9. Análisis de costos, idioma y configuración remota
+
+Todo lo de esta sección es código de `@facturin/core` (puro, sin IA) o módulos pequeños de `apps/web/src/lib`. Los números los calcula código; la IA solo lee.
+
+### 9.1 Qué se muestra y cuándo
+
+Después de **guardar** un registro (la revisión humana sigue siendo obligatoria):
+
+```ts
+const { repositorio, precios } = obtenerControlador();
+const historial = await repositorio.listar();
+const lista = await precios.listarPrecios();
+const preciosVenta = Object.fromEntries(lista.map((p) => [p.clave, p.precioVenta]));
+const config = configRemotaActual(); // umbralAlzaPct, margenObjetivoPct, modeloNube
+
+const alertas = analizarCostos(registro.documento, historial, preciosVenta, {
+  umbralAlzaPct: config.umbralAlzaPct,
+  margenObjetivoPct: (await precios.obtenerMargenObjetivo()) ?? config.margenObjetivoPct,
+});
+const repetida = detectarRepetida(registro.documento, historial, { excluirId: registro.id });
+```
+
+| Función | Firma | Devuelve |
+|---|---|---|
+| `analizarCostos` | `(documento, historial, preciosVenta: Record<clave, number>, config?)` | `AlertaAlza[]`, de mayor a menor variación |
+| `detectarRepetida` | `(documento, historial, { excluirId? })` | `Repetida \| null` (`regla`: `"mismo-folio"` o `"mismo-total-y-fecha"`) |
+| `claveProducto` | `(rutEmisor, item)` | clave estable del producto, o `null` |
+| `margenPct` / `sugerirPrecioVenta` | `(costo, precioVentaConIva)` / `(costo, margenObjetivoPct)` | porcentaje con 1 decimal / precio redondeado hacia arriba a múltiplos de $10 |
+
+`AlertaAlza`: `clave`, `descripcion`, `costoAnterior`, `costoNuevo`, `diferencia` (pesos), `variacionPct`, `documentoAnteriorId` y `margen` (`null` si no hay precio de venta; si hay: `precioVenta`, `margenAntes`, `margenAhora`, `precioSugerido`, que es `null` cuando el margen ya alcanza el objetivo).
+
+Reglas que la pantalla debe respetar:
+- El **costo** incluye el impuesto específico (IABA, ILA). El **precio de venta** se ingresa **con IVA**.
+- Solo se compara contra facturas anteriores del mismo emisor **sin errores de validación**; con datos incompletos no hay alerta (no se muestra "sin datos").
+- La app **sugiere**, nunca aplica un precio.
+- Una factura repetida es un **aviso**, no bloquea guardar.
+- Tono: pesos y acciones ("subió $80, vendiendo a $1.690 recuperas tu margen"). Si la pantalla parece un dashboard, falla.
+
+### 9.2 Libro de precios (`RepositorioPrecios`)
+
+```ts
+guardarPrecio(clave, precioVenta): Promise<PrecioVenta>   // entero > 0, con IVA; rechaza si no
+obtenerPrecio(clave): Promise<PrecioVenta | null>
+listarPrecios(): Promise<PrecioVenta[]>
+obtenerMargenObjetivo(): Promise<number | null>           // null = nunca fijado
+fijarMargenObjetivo(pct): Promise<void>                   // 0 a 95; rechaza si no
+```
+
+La clave sale de `claveProducto(rutEmisor, item)`. Flujo sugerido: al tocar una alza sin margen, preguntar "¿a cuánto lo vendes?" una vez y llamar a `guardarPrecio`. Todo queda en el equipo (IndexedDB, almacenes `precios` y `ajustes`).
+
+### 9.3 Textos y idioma
+
+- **Los textos al usuario salen de `mensajeDe`, no de `Hallazgo.mensaje`** (que sigue en español solo por compatibilidad): `mensajeDe(hallazgo, idioma)`, con `hallazgo = { codigo, datos? }`. Cada `Hallazgo` de la validación ya trae `datos`.
+- Para las sugerencias de neto: `mensajeDe({ codigo: "SUGERENCIA_NETO", datos: { sugerido, actual } }, idioma)`.
+- Para las alertas: `ALZA_COSTO` con `datos: { descripcion, diferencia, variacionPct, costoAnterior, costoNuevo }`; para la repetida, `FACTURA_REPETIDA` con `datos: { folio, fecha }` (pasar texto, no `null`).
+- Idioma: `obtenerIdioma()` (por defecto `"en"`) y `fijarIdioma("es" | "en")` en `apps/web/src/lib/idioma.ts`; la preferencia queda en `localStorage`. Los textos propios de cada pantalla deben vivir en un solo módulo por idioma; el catálogo del núcleo cubre solo validación, alertas y sugerencias.
+
+### 9.4 Configuración remota
+
+`cargarConfigRemota()` (en `apps/web/src/lib/configRemota.ts`) carga una sola vez y nunca rechaza: sin conexión o pasados 3 s usa los valores por defecto. Llámala al abrir la app (no bloquees la pantalla esperándola). `configRemotaActual()` es síncrona. Parámetros en Firebase: `umbral_alza_pct` (3), `margen_objetivo_pct` (25) y `modelo_nube`. El modelo de la nube se lee en cada lectura, así que un cambio aplica sin recrear el controlador. Remote Config no recibe datos del usuario.
+
+### 9.5 Boceto de la tarjeta de alza
+
+Los datos son inventados, solo para maquetar:
+
+```
+┌─────────────────────────────────────────┐
+│ ⚠ 3 productos subieron desde la última  │
+│   factura de este proveedor             │
+│                                         │
+│ Coca-Cola 1,5 L    $980 → $1.060  +8 %  │
+│   Vendes a $1.490 · margen 22 % → 15 %  │
+│   [Sugerir $1.690]  [Ignorar]           │
+│                                         │
+│ Leche entera 1 L   $790 → $830    +5 %  │
+│   ¿A cuánto la vendes?  [ $ ____ ]      │
+├─────────────────────────────────────────┤
+│ ⚠ Parece repetida: igual a la factura   │
+│   48213 del 12 de noviembre             │
+└─────────────────────────────────────────┘
+```

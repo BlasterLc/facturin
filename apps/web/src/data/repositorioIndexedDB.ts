@@ -1,4 +1,5 @@
 import { ErrorAlmacenamiento } from "@facturin/core";
+import { crearConexion, ejecutarTransaccion, pedir } from "./abrirBase";
 import type {
   FiltroDocumentos,
   NuevoRegistro,
@@ -8,51 +9,10 @@ import type {
 } from "@facturin/core";
 
 const ALMACEN = "documentos";
-const MENSAJE_ACCESO = "No se pudo acceder al almacenamiento del navegador.";
-const MENSAJE_OPERACION = "No se pudo completar la operación en el almacenamiento del navegador.";
-
 type RegistroGuardado = Omit<RegistroDocumento, "imagen"> & {
   orden: number;
   imagen?: { tipo: string; datos: ArrayBuffer };
 };
-
-function envolver(error: unknown, mensaje: string): ErrorAlmacenamiento {
-  return error instanceof ErrorAlmacenamiento ? error : new ErrorAlmacenamiento(mensaje, { cause: error });
-}
-
-function abrir(nombreBd: string): Promise<IDBDatabase> {
-  return new Promise((resolver, rechazar) => {
-    try {
-      if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("indexedDB no disponible");
-      const peticion = indexedDB.open(nombreBd, 1);
-      peticion.onupgradeneeded = () => {
-        const almacen = peticion.result.createObjectStore(ALMACEN, { keyPath: "id" });
-        almacen.createIndex("creadoEn", "creadoEn");
-        almacen.createIndex("orden", "orden");
-      };
-      let bloqueada = false;
-      peticion.onsuccess = () => {
-        // Si ya se rechazó por bloqueo, nadie usará esta conexión: se cierra para no retener la base.
-        if (bloqueada) peticion.result.close();
-        else resolver(peticion.result);
-      };
-      peticion.onerror = () => rechazar(envolver(peticion.error, MENSAJE_ACCESO));
-      peticion.onblocked = () => {
-        bloqueada = true;
-        rechazar(envolver(new Error("apertura bloqueada"), MENSAJE_ACCESO));
-      };
-    } catch (e) {
-      rechazar(envolver(e, MENSAJE_ACCESO));
-    }
-  });
-}
-
-function pedir<T>(peticion: IDBRequest<T>): Promise<T> {
-  return new Promise((resolver, rechazar) => {
-    peticion.onsuccess = () => resolver(peticion.result);
-    peticion.onerror = () => rechazar(peticion.error);
-  });
-}
 
 async function aGuardado(registro: RegistroDocumento, orden: number): Promise<RegistroGuardado> {
   const { imagen, ...resto } = registro;
@@ -84,51 +44,9 @@ function coincide(registro: RegistroGuardado, filtro: FiltroDocumentos): boolean
 }
 
 export function crearRepositorioIndexedDB(nombreBd = "facturin"): RepositorioDocumentos {
-  let conexion: Promise<IDBDatabase> | null = null;
-
-  function bd(): Promise<IDBDatabase> {
-    if (!conexion) {
-      const abriendo: Promise<IDBDatabase> = abrir(nombreBd).then((db) => {
-        const olvidar = () => {
-          if (conexion === abriendo) conexion = null;
-        };
-        // El navegador cerró la conexión (p. ej. se borraron los datos del sitio): la próxima llamada reabre.
-        db.onclose = olvidar;
-        // Otra pestaña quiere borrar o actualizar la base: se cierra para no bloquearla y se reabre después.
-        db.onversionchange = () => {
-          db.close();
-          olvidar();
-        };
-        return db;
-      });
-      conexion = abriendo;
-      abriendo.catch(() => {
-        if (conexion === abriendo) conexion = null;
-      });
-    }
-    return conexion;
-  }
-
-  async function transaccion<T>(
-    modo: IDBTransactionMode,
-    operacion: (almacen: IDBObjectStore) => Promise<T>,
-  ): Promise<T> {
-    const db = await bd();
-    try {
-      const tx = db.transaction(ALMACEN, modo);
-      const terminada = new Promise<void>((resolver, rechazar) => {
-        tx.oncomplete = () => resolver();
-        tx.onerror = () => rechazar(tx.error);
-        tx.onabort = () => rechazar(tx.error ?? new Error("transacción abortada"));
-      });
-      terminada.catch(() => undefined);
-      const resultado = await operacion(tx.objectStore(ALMACEN));
-      await terminada;
-      return resultado;
-    } catch (e) {
-      throw envolver(e, MENSAJE_OPERACION);
-    }
-  }
+  const bd = crearConexion(nombreBd);
+  const transaccion = <T>(modo: IDBTransactionMode, operacion: (almacen: IDBObjectStore) => Promise<T>) =>
+    ejecutarTransaccion(bd, ALMACEN, modo, operacion);
 
   async function todos(): Promise<RegistroGuardado[]> {
     return transaccion("readonly", (a) => pedir(a.getAll() as IDBRequest<RegistroGuardado[]>));

@@ -39,17 +39,17 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
   const adicionales = doc.impuestosAdicionales.reduce((acc, i) => acc + cero(i.monto), 0);
 
   if (doc.tipoDocumento !== "factura" && tieneDatosTributarios) {
-    adv("TIPO_INCOHERENTE", `El documento trae neto e IVA pero se leyó como '${doc.tipoDocumento}'. Se aplicaron las reglas de factura.`, { campo: "tipoDocumento" });
+    adv("TIPO_INCOHERENTE", `El documento trae neto e IVA pero se leyó como '${doc.tipoDocumento}'. Se aplicaron las reglas de factura.`, { campo: "tipoDocumento", datos: { tipo: doc.tipoDocumento } });
   }
   if (doc.folio !== null && /^0+$/.test(doc.folio)) {
     adv("FOLIO_SOSPECHOSO", "El folio está formado solo por ceros.", { campo: "folio" });
   }
 
-  if (!((doc.total ?? 0) > 0)) err("CAMPO_OBLIGATORIO", "Falta el total.", { campo: "total" });
-  if (!doc.tipoDocumento) err("CAMPO_OBLIGATORIO", "Falta el tipo de documento.", { campo: "tipoDocumento" });
+  if (!((doc.total ?? 0) > 0)) err("CAMPO_OBLIGATORIO", "Falta el total.", { campo: "total", datos: { campo: "total" } });
+  if (!doc.tipoDocumento) err("CAMPO_OBLIGATORIO", "Falta el tipo de documento.", { campo: "tipoDocumento", datos: { campo: "tipoDocumento" } });
   if (esFactura) {
     for (const campo of ["rutEmisor", "folio", "neto", "iva"] as const) {
-      if (doc[campo] === null || doc[campo] === undefined) err("CAMPO_OBLIGATORIO", `Falta ${campo} en la factura.`, { campo });
+      if (doc[campo] === null || doc[campo] === undefined) err("CAMPO_OBLIGATORIO", `Falta ${campo} en la factura.`, { campo, datos: { campo } });
     }
   }
 
@@ -73,7 +73,7 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
   doc.impuestosAdicionales.forEach((imp, i) => montos.push([`impuestosAdicionales[${i}].monto`, imp.monto]));
   for (const [campo, valor] of montos) {
     if (valor !== null && valor !== undefined && !Number.isInteger(valor)) {
-      err("MONTO_NO_ENTERO", `El monto ${campo} no es un entero (${valor}).`, { campo, obtenido: valor });
+      err("MONTO_NO_ENTERO", `El monto ${campo} no es un entero (${valor}).`, { campo, obtenido: valor, datos: { campo, valor } });
     }
   }
 
@@ -86,7 +86,7 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
     if (objetivo !== null) {
       const tol = Math.max(1, doc.items.length);
       if (!cerca(suma, objetivo, tol)) {
-        err("SUMA_ITEMS", `La suma de los ítems (${suma}) no coincide con ${esFactura ? "el neto" : "el total"} (${objetivo}).`, { campo: esFactura ? "neto" : "total", esperado: objetivo, obtenido: suma });
+        err("SUMA_ITEMS", `La suma de los ítems (${suma}) no coincide con ${esFactura ? "el neto" : "el total"} (${objetivo}).`, { campo: esFactura ? "neto" : "total", esperado: objetivo, obtenido: suma, datos: { suma, objetivo } });
       }
     }
     doc.items.forEach((it, i) => {
@@ -94,7 +94,7 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
         const esperado = it.cantidad * it.precioUnitario;
         // Según el formato, el valor de la línea viene antes o después del descuento de línea.
         if (!cerca(esperado, it.subtotal, 1) && !cerca(esperado - cero(it.descuento), it.subtotal, 1)) {
-          adv("LINEA_NO_CUADRA", `Línea ${i + 1}: ${it.cantidad} × ${it.precioUnitario} no es ${it.subtotal}.`, { campo: `items[${i}].subtotal`, esperado, obtenido: it.subtotal });
+          adv("LINEA_NO_CUADRA", `Línea ${i + 1}: ${it.cantidad} × ${it.precioUnitario} no es ${it.subtotal}.`, { campo: `items[${i}].subtotal`, esperado, obtenido: it.subtotal, datos: { linea: i + 1, cantidad: it.cantidad, precio: it.precioUnitario, subtotal: it.subtotal } });
         }
       }
       if (esEntero(it.subtotal) && esEntero(it.netoLinea)) {
@@ -102,7 +102,7 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
         // Si el subtotal ya viene con el descuento aplicado, el neto es subtotal + flete.
         const sinRestarDescuento = it.subtotal + cero(it.flete);
         if (!cerca(esperado, it.netoLinea, 1) && !cerca(sinRestarDescuento, it.netoLinea, 1)) {
-          adv("NETO_LINEA_NO_CUADRA", `Línea ${i + 1}: subtotal − descuento + flete da ${esperado} y el neto de línea dice ${it.netoLinea}.`, { campo: `items[${i}].netoLinea`, esperado, obtenido: it.netoLinea });
+          adv("NETO_LINEA_NO_CUADRA", `Línea ${i + 1}: subtotal − descuento + flete da ${esperado} y el neto de línea dice ${it.netoLinea}.`, { campo: `items[${i}].netoLinea`, esperado, obtenido: it.netoLinea, datos: { linea: i + 1, esperado, obtenido: it.netoLinea } });
         }
       }
     });
@@ -111,7 +111,7 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
     if (esFactura && doc.items.every((it) => esEntero(it.impuestoEspecifico))) {
       const sumaLineas = doc.items.reduce((acc, it) => acc + cero(it.impuestoEspecifico), 0);
       if (!cerca(sumaLineas, adicionales, Math.max(1, doc.items.length))) {
-        adv("IMPUESTO_ESPECIFICO_NO_CUADRA", `La suma de los impuestos específicos de las líneas (${sumaLineas}) no coincide con los impuestos adicionales del documento (${adicionales}).`, { campo: "impuestosAdicionales", esperado: adicionales, obtenido: sumaLineas });
+        adv("IMPUESTO_ESPECIFICO_NO_CUADRA", `La suma de los impuestos específicos de las líneas (${sumaLineas}) no coincide con los impuestos adicionales del documento (${adicionales}).`, { campo: "impuestosAdicionales", esperado: adicionales, obtenido: sumaLineas, datos: { sumaLineas, adicionales } });
       }
     }
   }
@@ -119,12 +119,12 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
   if (esFactura && esEntero(doc.neto) && esEntero(doc.iva)) {
     const ivaEsperado = Math.round(doc.neto * 0.19);
     if (!cerca(doc.iva, ivaEsperado, 1)) {
-      err("IVA_NO_CUADRA", `El IVA (${doc.iva}) no es el 19% del neto (${ivaEsperado}).`, { campo: "iva", esperado: ivaEsperado, obtenido: doc.iva });
+      err("IVA_NO_CUADRA", `El IVA (${doc.iva}) no es el 19% del neto (${ivaEsperado}).`, { campo: "iva", esperado: ivaEsperado, obtenido: doc.iva, datos: { esperado: ivaEsperado, obtenido: doc.iva } });
     }
     if (esEntero(doc.total)) {
       const totalEsperado = doc.neto + cero(doc.exento) + cero(doc.depositoEnvases) + doc.iva + adicionales;
       if (!cerca(doc.total, totalEsperado, 1)) {
-        err("TOTAL_NO_CUADRA", `El total (${doc.total}) no coincide con neto + exento + envases + IVA + otros impuestos (${totalEsperado}).`, { campo: "total", esperado: totalEsperado, obtenido: doc.total });
+        err("TOTAL_NO_CUADRA", `El total (${doc.total}) no coincide con neto + exento + envases + IVA + otros impuestos (${totalEsperado}).`, { campo: "total", esperado: totalEsperado, obtenido: doc.total, datos: { esperado: totalEsperado, obtenido: doc.total } });
       }
     }
   }
@@ -135,7 +135,7 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
     if (doc.iva === 0 && doc.total > 0) {
       adv("IVA_EN_CERO", "El IVA está en 0. Revisa si la boleta es exenta o si simplemente no trae IVA.", { campo: "iva", esperado: ivaBoleta, obtenido: 0 });
     } else if (!cerca(doc.iva, ivaBoleta, 1)) {
-      err("IVA_NO_CUADRA", `El IVA (${doc.iva}) no corresponde al total (${doc.total}): debería ser ${ivaBoleta}.`, { campo: "iva", esperado: ivaBoleta, obtenido: doc.iva });
+      err("IVA_NO_CUADRA", `El IVA (${doc.iva}) no corresponde al total (${doc.total}): debería ser ${ivaBoleta}.`, { campo: "iva", esperado: ivaBoleta, obtenido: doc.iva, datos: { esperado: ivaBoleta, obtenido: doc.iva } });
     }
   }
 

@@ -41,6 +41,8 @@ export interface Hallazgo {
   mensaje: string;
   esperado?: number;
   obtenido?: number;
+  /** Valores para interpolar en el mensaje del catálogo (`mensajeDe`). */
+  datos?: Record<string, string | number>;
 }
 
 export interface Sugerencia {
