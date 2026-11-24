@@ -19,3 +19,4 @@ export type { Repetida } from "./costos/repetida";
 export { mensajeDe } from "./mensajes";
 export type { Idioma } from "./mensajes";
 export type { PrecioVenta, RepositorioPrecios } from "./costos/repositorioPrecios";
+export { MODELO_NUBE } from "./modeloNube";

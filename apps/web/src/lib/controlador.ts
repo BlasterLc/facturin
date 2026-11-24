@@ -7,6 +7,7 @@ import {
 import { crearProveedorFirebase } from "@facturin/core/firebase";
 import { crearRepositorioIndexedDB } from "../data/repositorioIndexedDB";
 import { crearRepositorioPrecios } from "../data/repositorioPrecios";
+import { configRemotaActual } from "./configRemota";
 import { inicializarFirebase } from "./firebase";
 
 interface Instancia {
@@ -25,7 +26,7 @@ export function obtenerControlador(): Instancia {
   if (instancia) return instancia;
   const repositorio = crearRepositorioIndexedDB();
   const controlador = crearControladorFlujo({
-    proveedor: crearProveedorFirebase(inicializarFirebase().ai),
+    proveedor: crearProveedorFirebase(inicializarFirebase().ai, { modeloNube: () => configRemotaActual().modeloNube }),
     repositorio
   });
   instancia = { controlador, repositorio, precios: crearRepositorioPrecios() };

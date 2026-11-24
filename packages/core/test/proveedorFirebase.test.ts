@@ -80,6 +80,16 @@ describe("crearProveedorFirebase().extraer", () => {
     expect(modosUsados()).toEqual([InferenceMode.ONLY_IN_CLOUD]);
   });
 
+  it("si el modelo configurado es una función, se resuelve en cada lectura", async () => {
+    modeloQueResponde(JSON.stringify(respuesta));
+    let actual = "modelo-1";
+    const proveedor = crearProveedorFirebase(ai, { modeloNube: () => actual });
+    await proveedor.extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    actual = "modelo-2";
+    await proveedor.extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    expect(getGenerativeModelMock.mock.calls.map((c) => c[1].inCloudParams.model)).toEqual(["modelo-1", "modelo-2"]);
+  });
+
   it("devuelve el JSON ya parseado de la respuesta", async () => {
     languageModelFalso();
     modeloQueResponde(JSON.stringify(respuesta));
