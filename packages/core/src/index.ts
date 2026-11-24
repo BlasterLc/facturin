@@ -14,3 +14,5 @@ export { claveProducto, costoUnitario, normalizarDescripcion } from "./costos/pr
 export { margenPct, sugerirPrecioVenta } from "./costos/margen";
 export { analizarCostos, CONFIG_COSTOS_POR_DEFECTO } from "./costos/analizar";
 export type { AlertaAlza, ConfigCostos } from "./costos/analizar";
+export { detectarRepetida } from "./costos/repetida";
+export type { Repetida } from "./costos/repetida";
