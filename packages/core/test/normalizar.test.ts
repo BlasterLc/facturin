@@ -25,6 +25,23 @@ describe("normalizarFecha", () => {
     expect(normalizarFecha("31/02/2024")).toBeNull();
     expect(normalizarFecha("abc")).toBeNull();
   });
+  it("entiende fechas escritas con el mes en español", () => {
+    expect(normalizarFecha("4 de marzo del 2020")).toBe("2020-03-04");
+    expect(normalizarFecha("4 de marzo de 2020")).toBe("2020-03-04");
+    expect(normalizarFecha("Emisión: 4 de Marzo del 2020")).toBe("2020-03-04");
+    expect(normalizarFecha("29 de julio de 2024")).toBe("2024-07-29");
+    expect(normalizarFecha("04 mar 2020")).toBe("2020-03-04");
+    expect(normalizarFecha("4-mar-2020")).toBe("2020-03-04");
+    expect(normalizarFecha("15 SEPT 2023")).toBe("2023-09-15");
+    expect(normalizarFecha("1 de setiembre de 2023")).toBe("2023-09-01");
+    expect(normalizarFecha("31 de diciembre de 2024")).toBe("2024-12-31");
+  });
+  it("rechaza fechas en texto incompletas o imposibles", () => {
+    expect(normalizarFecha("31 de febrero de 2024")).toBeNull();
+    expect(normalizarFecha("4 de marzo")).toBeNull();
+    expect(normalizarFecha("4 de foo del 2020")).toBeNull();
+    expect(normalizarFecha("4 de ma del 2020")).toBeNull();
+  });
 });
 
 describe("normalizarRut", () => {

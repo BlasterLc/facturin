@@ -9,6 +9,29 @@ export function aEntero(valor: unknown): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "setiembre", "octubre", "noviembre", "diciembre"];
+
+// Acepta el nombre completo o una abreviatura de al menos 3 letras ("mar", "sept"). Devuelve 1 a 12.
+function numeroDeMes(palabra: string): number | null {
+  if (palabra.length < 3) return null;
+  const i = MESES.findIndex((mes) => mes.startsWith(palabra));
+  if (i === -1) return null;
+  return i >= 9 ? i : i + 1;
+}
+
+// Fechas con el mes escrito: "4 de marzo del 2020", "04 mar 2020", "4-mar-2020".
+function partesDeFechaEnTexto(s: string): [number, number, number] | null {
+  const limpio = s
+    .toLowerCase()
+    .replace(/[-/.,]/g, " ")
+    .replace(/\b(?:de|del)\b/g, " ")
+    .replace(/\s+/g, " ");
+  const r = /(\d{1,2}) ([a-z]{3,10}) (\d{4})/.exec(limpio);
+  if (!r) return null;
+  const m = numeroDeMes(r[2]);
+  return m === null ? null : [+r[3], m, +r[1]];
+}
+
 export function normalizarFecha(valor: unknown): string | null {
   if (!valor) return null;
   const s = String(valor).trim();
@@ -22,10 +45,15 @@ export function normalizarFecha(valor: unknown): string | null {
     a = +r[3];
   } else {
     r = /(\d{4})-(\d{2})-(\d{2})/.exec(s);
-    if (!r) return null;
-    a = +r[1];
-    m = +r[2];
-    d = +r[3];
+    if (r) {
+      a = +r[1];
+      m = +r[2];
+      d = +r[3];
+    } else {
+      const partes = partesDeFechaEnTexto(s);
+      if (!partes) return null;
+      [a, m, d] = partes;
+    }
   }
   const f = new Date(Date.UTC(a, m - 1, d));
   if (f.getUTCFullYear() !== a || f.getUTCMonth() !== m - 1 || f.getUTCDate() !== d) return null;
