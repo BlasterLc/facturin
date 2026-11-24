@@ -2,6 +2,10 @@
 
 Lista de lo que quedó sin hacer al terminar el plan del proyecto base. Salió de las revisiones por tarea y de la revisión final de la rama. Lo que **sí** se arregló (ola final) no aparece aquí.
 
+## Actualización 24-nov: inteligencia de costos
+
+Hecho en el núcleo y la app (plan `docs/superpowers/plans/2026-11-24-facturin-inteligencia-de-costos.md`): alertas de alza con margen y precio sugerido, facturas repetidas, libro de precios local (IndexedDB v2), catálogo de mensajes en inglés y español, Remote Config e idioma por defecto en inglés. La API para las pantallas está en la sección 9 de la guía de pantallas. **Quedan fuera de ese plan:** las pantallas (Augusto), crear los parámetros en la consola de Remote Config, PWA y cámara, validar HEIC/WEBP, facturas exentas, aviso de baja resolución, documentos reales, despliegue en Hosting con App Check obligatorio, limpieza del historial y del token de depuración antes de hacer público el repo, README y Devpost en inglés, y el video al final. El punto 4 de "Antes de la demo" (cableado) ya está resuelto en `apps/web/src/lib/controlador.ts`.
+
 ## Antes de la demo (verificaciones que solo se pueden hacer con Chrome y Firebase reales)
 
 1. **Paso 5 de la Tarea 8 (manual, en Google Chrome):** abrir la app (`npm run dev -w apps/web`, con `apps/web/.env.local` copiado desde `.env.example`), confirmar el estado real de Gemini Nano, que la consola imprime el debug token de App Check y que el botón "Activar IA local" crea la sesión. Registrar el debug token en la consola de Firebase (App Check → Administrar tokens de depuración).
