@@ -59,5 +59,5 @@ export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Pr
   const local = resultado(crudoLocal, "dispositivo");
   if (local.estado === "ok") return local;
 
-  return (await consiente(opciones, { tipo: "lectura-no-cuadra", validacion: local.validacion })) ? enLaNube() : local;
+  return (await consiente(opciones, { tipo: "lectura-no-cuadra", validacion: local.validacion, documento: local.documento })) ? enLaNube() : local;
 }

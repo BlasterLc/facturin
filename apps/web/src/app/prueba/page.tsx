@@ -85,11 +85,16 @@ export default function Prueba() {
             Motivo: <strong>{estado.motivo.tipo}</strong>. ¿Enviar la imagen a la nube (Google, mediante Gemini)?
           </p>
           {estado.motivo.tipo === "lectura-no-cuadra" && (
-            <ul>
-              {estado.motivo.validacion.errores.map((h, i) => (
-                <li key={i}>{h.mensaje}</li>
-              ))}
-            </ul>
+            <>
+              <h3>Lo que leyó el dispositivo</h3>
+              <pre>{JSON.stringify(estado.motivo.documento, null, 2)}</pre>
+              <h3>Por qué no cuadra</h3>
+              <ul>
+                {estado.motivo.validacion.errores.map((h, i) => (
+                  <li key={i}>{h.mensaje}</li>
+                ))}
+              </ul>
+            </>
           )}
           <button type="button" onClick={() => controlador?.responderConsentimiento(true)}>Enviar a la nube</button>{" "}
           <button type="button" onClick={() => controlador?.responderConsentimiento(false)}>No enviar</button>

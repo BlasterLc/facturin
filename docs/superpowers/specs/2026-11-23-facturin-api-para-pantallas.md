@@ -53,7 +53,7 @@ type EstadoFlujo =
 
 type MotivoEscalamiento =
   | { tipo: "sin-ia-local" }
-  | { tipo: "lectura-no-cuadra"; validacion: Validacion }
+  | { tipo: "lectura-no-cuadra"; validacion: Validacion; documento: DocumentoExtraido }
   | { tipo: "lectura-fallida" }
 ```
 
@@ -272,7 +272,7 @@ Valores inventados, sin datos reales.
 
 **Documento escalado a la nube:** el mismo de la factura, pero con `procedencia: "nube"` y `validacion.ok: true`.
 
-**Diálogo de consentimiento por lectura que no cuadra:**
+**Diálogo de consentimiento por lectura que no cuadra** (el motivo trae además `documento`, lo que leyó el dispositivo, para mostrarlo en el diálogo; en el ejemplo se omite por extensión):
 
 ```json
 {

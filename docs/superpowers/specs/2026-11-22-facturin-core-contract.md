@@ -155,7 +155,7 @@ interface OpcionesLectura {
 
 type MotivoEscalamiento =
   | { tipo: "sin-ia-local" }
-  | { tipo: "lectura-no-cuadra"; validacion: Validacion }
+  | { tipo: "lectura-no-cuadra"; validacion: Validacion; documento: DocumentoExtraido }
   | { tipo: "lectura-fallida" };
 
 type ResultadoLectura =

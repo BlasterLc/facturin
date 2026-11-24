@@ -34,6 +34,7 @@ describe("leerDocumento", () => {
     const motivo = consentimiento.mock.calls[0][0] as MotivoEscalamiento;
     expect(motivo.tipo).toBe("lectura-no-cuadra");
     expect(motivo.tipo === "lectura-no-cuadra" && motivo.validacion.ok).toBe(false);
+    expect(motivo.tipo === "lectura-no-cuadra" && motivo.documento.neto).toBe(roto.neto);
     expect(destinos(extraer)).toEqual(["dispositivo", "nube"]);
   });
 
