@@ -92,13 +92,16 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
     doc.items.forEach((it, i) => {
       if (esEntero(it.cantidad) && esEntero(it.precioUnitario) && esEntero(it.subtotal)) {
         const esperado = it.cantidad * it.precioUnitario;
-        if (!cerca(esperado, it.subtotal, 1)) {
+        // Según el formato, el valor de la línea viene antes o después del descuento de línea.
+        if (!cerca(esperado, it.subtotal, 1) && !cerca(esperado - cero(it.descuento), it.subtotal, 1)) {
           adv("LINEA_NO_CUADRA", `Línea ${i + 1}: ${it.cantidad} × ${it.precioUnitario} no es ${it.subtotal}.`, { campo: `items[${i}].subtotal`, esperado, obtenido: it.subtotal });
         }
       }
       if (esEntero(it.subtotal) && esEntero(it.netoLinea)) {
         const esperado = it.subtotal - cero(it.descuento) + cero(it.flete);
-        if (!cerca(esperado, it.netoLinea, 1)) {
+        // Si el subtotal ya viene con el descuento aplicado, el neto es subtotal + flete.
+        const sinRestarDescuento = it.subtotal + cero(it.flete);
+        if (!cerca(esperado, it.netoLinea, 1) && !cerca(sinRestarDescuento, it.netoLinea, 1)) {
           adv("NETO_LINEA_NO_CUADRA", `Línea ${i + 1}: subtotal − descuento + flete da ${esperado} y el neto de línea dice ${it.netoLinea}.`, { campo: `items[${i}].netoLinea`, esperado, obtenido: it.netoLinea });
         }
       }

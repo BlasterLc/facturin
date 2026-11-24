@@ -138,6 +138,59 @@ describe("validarDocumento", () => {
     expect(a?.campo).toBe("folio");
   });
 
+  describe("cantidad por precio contra el valor de la línea", () => {
+    const conLinea = (cantidad: number, precioUnitario: number, subtotal: number, descuento: number | null) => {
+      const f = clon(facturaReal);
+      f.items[0] = { ...f.items[0], cantidad, precioUnitario, subtotal, descuento };
+      return validar(f).advertencias.find((h) => h.codigo === "LINEA_NO_CUADRA");
+    };
+
+    it("acepta el valor de la línea antes del descuento", () => {
+      expect(conLinea(50, 480, 24000, 1920)).toBeUndefined();
+    });
+
+    it("acepta el valor de la línea después del descuento", () => {
+      expect(conLinea(50, 480, 22080, 1920)).toBeUndefined();
+      expect(conLinea(551, 7659, 4218609, 1500)).toBeUndefined();
+    });
+
+    it("sigue avisando si no coincide con ninguna de las dos formas", () => {
+      const a = conLinea(50, 480, 22000, 1920);
+      expect(a?.campo).toBe("items[0].subtotal");
+      expect(a?.esperado).toBe(24000);
+      expect(a?.obtenido).toBe(22000);
+    });
+
+    it("sin descuento sigue avisando", () => {
+      expect(conLinea(50, 480, 22080, null)?.campo).toBe("items[0].subtotal");
+    });
+  });
+
+  describe("neto de línea contra subtotal, descuento y flete", () => {
+    const conNeto = (subtotal: number, descuento: number | null, flete: number | null, netoLinea: number) => {
+      const f = clon(facturaReal);
+      f.items[0] = { ...f.items[0], subtotal, descuento, flete, netoLinea };
+      return validar(f).advertencias.find((h) => h.codigo === "NETO_LINEA_NO_CUADRA" && h.campo === "items[0].netoLinea");
+    };
+
+    it("acepta subtotal antes del descuento", () => {
+      expect(conNeto(24000, 1920, 0, 22080)).toBeUndefined();
+      expect(conNeto(11895, 2807, 591, 9679)).toBeUndefined();
+    });
+
+    it("acepta subtotal que ya viene con el descuento aplicado", () => {
+      expect(conNeto(22080, 1920, null, 22080)).toBeUndefined();
+      expect(conNeto(22080, 1920, 300, 22380)).toBeUndefined();
+    });
+
+    it("sigue avisando cuando no coincide con ninguna de las dos formas", () => {
+      const a = conNeto(5182, 1036, 278, 4422);
+      expect(a?.esperado).toBe(4424);
+      expect(a?.obtenido).toBe(4422);
+      expect(conNeto(1000, null, null, 900)?.campo).toBe("items[0].netoLinea");
+    });
+  });
+
   describe("impuestos específicos por línea", () => {
     const conImpuestos = (montos: Array<number | null>) => {
       const f = clon(facturaReal);
