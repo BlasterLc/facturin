@@ -17,7 +17,7 @@ export const OPCIONES_IA_LOCAL = {
 };
 
 const REGLA_MONTOS =
-  "Amounts are whole Chilean pesos written without separators: the dot is a thousands separator, so 3.965 means 3965 and 33.945 means 33945.";
+  "Amounts are whole Chilean pesos written without separators: the dot is a thousands separator, so 1.250 means 1250 and 87.430 means 87430.";
 
 const INSTRUCCION =
   "This is a Chilean invoice or receipt. " +
