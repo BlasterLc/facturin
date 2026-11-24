@@ -110,6 +110,47 @@ describe("validarDocumento", () => {
     const a = validar({ ...facturaReal, folio: "0000000" }).advertencias.find((h) => h.codigo === "FOLIO_SOSPECHOSO");
     expect(a?.campo).toBe("folio");
   });
+
+  describe("impuestos específicos por línea", () => {
+    const conImpuestos = (montos: Array<number | null>) => {
+      const f = clon(facturaReal);
+      f.items.forEach((it, i) => { it.impuestoEspecifico = montos[i]; });
+      return f;
+    };
+    const buscar = (d: DocumentoExtraido) => validar(d).advertencias.find((h) => h.codigo === "IMPUESTO_ESPECIFICO_NO_CUADRA");
+
+    it("no avisa cuando la suma de las líneas coincide con los impuestos adicionales", () => {
+      expect(buscar(conImpuestos([1800, 320, 320, 700, 163, 163]))).toBeUndefined();
+    });
+
+    it("avisa cuando la suma de las líneas difiere de los impuestos adicionales", () => {
+      const a = buscar(conImpuestos([1836, 322, 322, 748, 220, 220]));
+      expect(a?.campo).toBe("impuestosAdicionales");
+      expect(a?.esperado).toBe(3466);
+      expect(a?.obtenido).toBe(3668);
+    });
+
+    it("tolera una diferencia de redondeo de hasta un peso por línea", () => {
+      expect(buscar(conImpuestos([1801, 321, 320, 701, 163, 164]))).toBeUndefined();
+    });
+
+    it("no avisa si alguna línea no trae impuesto específico", () => {
+      expect(buscar(conImpuestos([1836, 322, null, 748, 220, 220]))).toBeUndefined();
+      expect(buscar(conImpuestos([null, null, null, null, null, null]))).toBeUndefined();
+    });
+
+    it("avisa si las líneas traen impuestos y el encabezado no", () => {
+      const f = conImpuestos([1800, 320, 320, 700, 163, 163]);
+      f.impuestosAdicionales = [];
+      expect(buscar(f)?.esperado).toBe(0);
+    });
+
+    it("no se aplica a boletas", () => {
+      const b = clon(boletaEjemplo);
+      b.items.forEach((it) => { it.impuestoEspecifico = 500; });
+      expect(buscar(b)).toBeUndefined();
+    });
+  });
 });
 
 describe("sugerencias de neto", () => {

@@ -103,6 +103,14 @@ export function validarDocumento(doc: DocumentoExtraido, opciones?: { hoy?: Date
         }
       }
     });
+
+    // Solo se compara cuando todas las líneas traen el dato: con líneas faltantes la suma sería incompleta y daría falsas alarmas.
+    if (esFactura && doc.items.every((it) => esEntero(it.impuestoEspecifico))) {
+      const sumaLineas = doc.items.reduce((acc, it) => acc + cero(it.impuestoEspecifico), 0);
+      if (!cerca(sumaLineas, adicionales, Math.max(1, doc.items.length))) {
+        adv("IMPUESTO_ESPECIFICO_NO_CUADRA", `La suma de los impuestos específicos de las líneas (${sumaLineas}) no coincide con los impuestos adicionales del documento (${adicionales}).`, { campo: "impuestosAdicionales", esperado: adicionales, obtenido: sumaLineas });
+      }
+    }
   }
 
   if (esFactura && esEntero(doc.neto) && esEntero(doc.iva)) {
