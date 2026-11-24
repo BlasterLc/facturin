@@ -1,0 +1,42 @@
+import type { OrigenRegistro, RegistroDocumento } from "@facturin/core";
+
+export type FiltroOrigen = "todos" | OrigenRegistro;
+
+export const FILTROS_ORIGEN: Array<{ valor: FiltroOrigen; texto: string }> = [
+  { valor: "todos", texto: "Todos" },
+  { valor: "dispositivo", texto: "En tu equipo" },
+  { valor: "nube", texto: "En la nube" },
+  { valor: "manual", texto: "A mano" },
+];
+
+function normalizar(texto: string): string {
+  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
+/**
+ * Filtra el historial por proveedor o folio (sin importar tildes ni mayúsculas), por el
+ * mes del documento (`AAAA-MM`; si no tiene fecha, cuenta el día en que se guardó) y por origen.
+ */
+export function filtrarRegistros(
+  registros: RegistroDocumento[],
+  { texto, mes, origen }: { texto: string; mes: string; origen: FiltroOrigen },
+): RegistroDocumento[] {
+  const buscado = normalizar(texto.trim());
+  return registros.filter((r) => {
+    if (origen !== "todos" && r.procedencia !== origen) return false;
+    if (mes && !(r.documento.fecha ?? r.creadoEn).startsWith(mes)) return false;
+    if (!buscado) return true;
+    return normalizar(r.documento.emisor ?? "").includes(buscado) || (r.documento.folio ?? "").includes(buscado);
+  });
+}
+
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+/** Meses (`AAAA-MM`) que tienen documentos, del más reciente al más antiguo, con su nombre ("Noviembre 2026"). */
+export function mesesConDocumentos(registros: RegistroDocumento[]): Array<{ valor: string; texto: string }> {
+  const meses = new Set(registros.map((r) => (r.documento.fecha ?? r.creadoEn).slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)));
+  return [...meses]
+    .sort()
+    .reverse()
+    .map((valor) => ({ valor, texto: `${MESES[Number(valor.slice(5)) - 1] ?? valor.slice(5)} ${valor.slice(0, 4)}` }));
+}

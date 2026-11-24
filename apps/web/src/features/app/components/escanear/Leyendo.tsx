@@ -1,0 +1,157 @@
+"use client";
+
+import type { MotivoEscalamiento } from "@facturin/core";
+import { OctagonAlert, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { textoHallazgo } from "../../lib/formato";
+import { textosConsentimiento } from "../../lib/textos";
+import { HojaDeEjemplo } from "../FotoDocumento";
+import { Contenido, Titulo } from "../Marco";
+import { Boton, IconoEquipo, IconoNube, PuntoOrigen } from "../ui";
+
+export function PantallaLeyendo({
+  destino,
+  urlImagen,
+  onCancelar,
+  enPausa = false,
+}: {
+  destino: "dispositivo" | "nube";
+  urlImagen: string | null;
+  onCancelar?: () => void;
+  enPausa?: boolean;
+}) {
+  return (
+    <Contenido className="gap-6">
+      <Titulo>Leyendo documento</Titulo>
+      <div className="flex flex-col gap-6 md:flex-row md:gap-8">
+        <div className="flex justify-center rounded-xl border border-border bg-paper p-4 md:w-[360px] md:p-6">
+          {urlImagen ? (
+            <img
+              src={urlImagen}
+              alt="Foto del documento que se está leyendo"
+              className={`h-[300px] w-full rounded-md border border-border bg-canvas object-contain md:h-[400px] ${enPausa ? "" : "animate-pulse"}`}
+            />
+          ) : (
+            <HojaDeEjemplo className="h-[300px] w-[220px] md:h-[400px] md:w-full" />
+          )}
+        </div>
+        <div className="flex flex-col gap-3 md:pt-2" aria-live="polite">
+          <span className="flex items-center gap-2 text-sm text-ink2">
+            <PuntoOrigen origen={destino} />
+            {destino === "dispositivo" ? "Leyendo en tu equipo" : "Leyendo en la nube"}
+          </span>
+          <span className="text-[13px] text-ink2">
+            {destino === "dispositivo" ? "Esto puede tardar unos 20 segundos." : "La foto se está leyendo con Gemini, de Google."}
+          </span>
+          {onCancelar && !enPausa && (
+            <Boton onClick={onCancelar} className="self-start">
+              Cancelar
+            </Boton>
+          )}
+        </div>
+      </div>
+    </Contenido>
+  );
+}
+
+/**
+ * Permiso para enviar la foto a la nube. Ningún botón es el predeterminado: al abrir,
+ * el foco queda en el título. Cerrar (Escape, la X o tocar fuera) no envía nada.
+ */
+export function DialogoNube({
+  motivo,
+  onResponder,
+  onCerrar,
+}: {
+  motivo: MotivoEscalamiento;
+  onResponder: (acepta: boolean) => void;
+  onCerrar: () => void;
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const textos = textosConsentimiento(motivo);
+
+  useEffect(() => {
+    const d = dialogo.current;
+    if (!d) return;
+    if (!d.open) d.showModal();
+    titulo.current?.focus();
+    return () => d.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogo}
+      aria-labelledby="titulo-permiso"
+      onCancel={(e) => {
+        e.preventDefault();
+        onCerrar();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCerrar();
+      }}
+      className="vidrio fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl shadow-hoja backdrop:bg-scrim md:inset-0 md:m-auto md:h-fit md:max-w-[520px] md:rounded-2xl"
+    >
+      <div className="flex flex-col gap-4 px-4 pt-3 pb-6 md:gap-5 md:p-6">
+        <div aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-border-strong md:hidden" />
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            <h2
+              id="titulo-permiso"
+              ref={titulo}
+              tabIndex={-1}
+              className="text-xl leading-tight font-medium tracking-[-0.005em] outline-none md:text-2xl"
+            >
+              {textos.titulo}
+            </h2>
+            <p className="text-base text-pretty text-ink2 md:text-sm">{textos.cuerpo}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Cerrar sin enviar"
+            onClick={onCerrar}
+            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink2 hover:bg-paper"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        {motivo.tipo === "lectura-no-cuadra" && motivo.validacion.errores.length > 0 && (
+          <ul className="flex flex-col rounded-xl border border-border bg-canvas">
+            {motivo.validacion.errores.map((h, i) => (
+              <li key={i} className="flex items-start gap-2 border-b border-border px-4 py-3 text-sm text-urgent last:border-b-0">
+                <OctagonAlert size={16} aria-hidden="true" className="mt-[3px]" />
+                {textoHallazgo(h)}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <dl className="flex flex-col rounded-xl border border-border bg-canvas md:grid md:grid-cols-2 md:gap-4 md:border-0 md:bg-transparent">
+          <div className="flex gap-3 border-b border-border px-4 py-3 md:flex-col md:gap-0.5 md:border-0 md:p-0">
+            <dt className="w-[92px] shrink-0 text-[13px] text-ink2 md:w-auto">Qué se envía</dt>
+            <dd className="text-sm">La foto del documento</dd>
+          </div>
+          <div className="flex gap-3 px-4 py-3 md:flex-col md:gap-0.5 md:p-0">
+            <dt className="w-[92px] shrink-0 text-[13px] text-ink2 md:w-auto">A quién</dt>
+            <dd className="text-sm">A Google, que la lee con Gemini</dd>
+          </div>
+        </dl>
+
+        <div className="flex flex-col gap-3">
+          <div className="grid gap-3 md:grid-cols-2">
+            <Boton tamano="grande" className="md:!h-11" onClick={() => onResponder(true)}>
+              <IconoNube />
+              Analizar en la nube
+            </Boton>
+            <Boton tamano="grande" className="md:!h-11" onClick={() => onResponder(false)}>
+              <IconoEquipo />
+              Dejarlo en mi equipo
+            </Boton>
+          </div>
+          <p className="text-center text-xs tracking-[0.01em] text-ink2 md:text-left">{textos.pie}</p>
+        </div>
+      </div>
+    </dialog>
+  );
+}

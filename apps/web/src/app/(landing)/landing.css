@@ -1,56 +1,9 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "../../styles/tema.css";
 @source "../../features/landing";
 @source "../../components/brand";
-
-@theme {
-  --color-canvas: #ffffff;
-  --color-paper: #f6f5f3;
-  --color-border: #e7e5e1;
-  --color-border-strong: #d3d0ca;
-  --color-border-control: #8b867e;
-  --color-ink: #1c1917;
-  --color-ink-hover: #292524;
-  --color-ink2: #57534e;
-  --color-muted: #78716c;
-  --color-accent: #6d28d9;
-  --color-accent-soft: #ede9fe;
-  --color-accent-strong: #4c1d95;
-  --color-urgent: #b91c1c;
-  --color-urgent-soft: #fee2e2;
-  --color-ok: #166534;
-  --color-ok-soft: #dcfce7;
-  --color-attn: #713f12;
-  --color-attn-soft: #fef9c3;
-  --color-sol: #facc15;
-  --color-hoja: #22c55e;
-  --color-scrim: rgb(28 25 23 / 0.4);
-  --color-glass: rgb(255 255 255 / 0.72);
-
-  --shadow-elevado: 0 1px 2px rgb(28 25 23 / 0.06), 0 12px 28px rgb(28 25 23 / 0.1), 0 44px 80px -12px rgb(28 25 23 / 0.14);
-  --shadow-vidrio: 0 8px 24px rgb(28 25 23 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 0 0 1px rgb(28 25 23 / 0.08);
-  --shadow-hoja: 0 12px 32px rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 0 0 1px rgb(0 0 0 / 0.08);
-
-  --animate-subir: subir 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes subir {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
-@theme inline {
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-}
 
 @utility contenedor {
   max-width: 1160px;
