@@ -16,7 +16,17 @@ interface Instancia {
   precios: RepositorioPrecios;
 }
 
+let repositorio: RepositorioDocumentos | undefined;
 let instancia: Instancia | undefined;
+
+/**
+ * El historial en IndexedDB, compartido con el controlador. No necesita Firebase, así que
+ * el historial y el detalle funcionan aunque falte la configuración de la lectura.
+ */
+export function obtenerRepositorio(): RepositorioDocumentos {
+  repositorio ??= crearRepositorioIndexedDB();
+  return repositorio;
+}
 
 /**
  * Crea una sola vez el controlador del flujo con el proveedor de Firebase y el historial
@@ -24,11 +34,11 @@ let instancia: Instancia | undefined;
  */
 export function obtenerControlador(): Instancia {
   if (instancia) return instancia;
-  const repositorio = crearRepositorioIndexedDB();
+  const repo = obtenerRepositorio();
   const controlador = crearControladorFlujo({
     proveedor: crearProveedorFirebase(inicializarFirebase().ai, { modeloNube: () => configRemotaActual().modeloNube }),
-    repositorio
+    repositorio: repo
   });
-  instancia = { controlador, repositorio, precios: crearRepositorioPrecios() };
+  instancia = { controlador, repositorio: repo, precios: crearRepositorioPrecios() };
   return instancia;
 }

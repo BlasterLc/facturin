@@ -1,0 +1,97 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../../styles/tema.css";
+@source "../../features/app";
+@source "../../components/brand";
+@source ".";
+
+.app main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+@layer base {
+  @media (width < 48rem) {
+    html:has(.app) {
+      scroll-padding-bottom: 9rem;
+    }
+  }
+
+  .app {
+    min-height: 100dvh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .app *,
+  .app ::before,
+  .app ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  .app h1,
+  .app h2,
+  .app h3,
+  .app p,
+  .app ul,
+  .app dl,
+  .app dd {
+    margin: 0;
+  }
+
+  .app ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .app a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  .app svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .app button,
+  .app input,
+  .app select {
+    font: inherit;
+    color: inherit;
+  }
+
+  .app button {
+    background-color: transparent;
+    padding: 0;
+  }
+
+  .app button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .app ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+  }
+
+  .app :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .app dialog {
+    padding: 0;
+    color: inherit;
+  }
+}
+
+.app .num {
+  font-variant-numeric: tabular-nums;
+}

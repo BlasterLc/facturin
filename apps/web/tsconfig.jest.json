@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM"],
     "types": ["node", "jest"]
   },
-  "include": ["src/lib", "src/data", "test"]
+  "include": ["src/lib", "src/data", "src/features/app/lib", "test"]
 }

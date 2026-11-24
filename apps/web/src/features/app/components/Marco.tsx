@@ -1,0 +1,96 @@
+import { History, ScanLine } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Marca } from "../../../components/brand/Logo";
+import { RUTA_ESCANEAR, RUTA_HISTORIAL } from "../rutas";
+
+export type Seccion = "escanear" | "historial";
+
+const SECCIONES = [
+  { clave: "escanear", href: RUTA_ESCANEAR, texto: "Escanear", Icono: ScanLine },
+  { clave: "historial", href: RUTA_HISTORIAL, texto: "Historial", Icono: History },
+] as const;
+
+/**
+ * Marco de las pantallas de gestión. En escritorio, una barra superior con la marca y
+ * la navegación; en el celular, la navegación va abajo, en una barra de vidrio.
+ * `navegacion: "marca"` deja solo la marca (lecturas en curso) y `"ninguna"` la quita
+ * (revisión, que tiene sus propias acciones).
+ */
+export function Marco({
+  seccion,
+  navegacion = "completa",
+  children,
+}: {
+  seccion: Seccion;
+  navegacion?: "completa" | "marca" | "ninguna";
+  children: ReactNode;
+}) {
+  const conNavegacion = navegacion === "completa";
+  return (
+    <div className="flex min-h-dvh flex-col">
+      {navegacion !== "ninguna" && (
+        <header className="hidden h-16 shrink-0 items-center gap-8 border-b border-border bg-canvas px-12 md:flex">
+          <Link href="/" aria-label="Facturín, ir a la portada" className="rounded-lg">
+            <Marca tamanoTexto="text-xl" />
+          </Link>
+          {conNavegacion && (
+            <nav aria-label="Principal" className="flex items-center gap-1">
+              {SECCIONES.map((s) => (
+                <Link
+                  key={s.clave}
+                  href={s.href}
+                  aria-current={s.clave === seccion ? "page" : undefined}
+                  className={`flex h-10 items-center rounded-lg px-3 text-sm font-medium ${
+                    s.clave === seccion ? "bg-accent-soft text-accent-strong" : "text-ink2 hover:bg-paper"
+                  }`}
+                >
+                  {s.texto}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </header>
+      )}
+
+      <main className="flex-1">
+        <div className={conNavegacion ? "pb-28 md:pb-0" : undefined}>{children}</div>
+      </main>
+
+      {conNavegacion && (
+        <nav
+          aria-label="Principal"
+          className="vidrio fixed inset-x-4 bottom-4 z-20 grid grid-cols-2 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"
+        >
+          {SECCIONES.map(({ clave, href, texto, Icono }) => (
+            <Link
+              key={clave}
+              href={href}
+              aria-current={clave === seccion ? "page" : undefined}
+              className={`flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-medium ${
+                clave === seccion ? "bg-accent-soft text-accent-strong" : "text-ink2"
+              }`}
+            >
+              <Icono size={20} aria-hidden="true" />
+              {texto}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+export function Contenido({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`mx-auto flex w-full max-w-[1200px] flex-col px-4 pt-4 md:px-12 md:pt-12 md:pb-12 ${className}`}>{children}</div>
+  );
+}
+
+export function Titulo({ children }: { children: ReactNode }) {
+  return (
+    <h1 className="font-display text-[36px] leading-[1.08] font-medium tracking-[-0.02em] text-balance md:text-[40px] md:leading-[1.05]">
+      {children}
+    </h1>
+  );
+}
