@@ -18,12 +18,15 @@ export function claveProducto(rutEmisor: string | null, item: ItemDocumento): st
 }
 
 export function costoUnitario(item: ItemDocumento): number | null {
+  const impuesto = item.impuestoEspecifico ?? 0;
   let costo: number | null = null;
   if (item.cantidad !== null && item.netoLinea !== null) {
-    if (item.cantidad <= 0) return null;
-    costo = (item.netoLinea + (item.impuestoEspecifico ?? 0)) / item.cantidad;
+    if (item.cantidad <= 0 || item.netoLinea <= 0) return null;
+    costo = (item.netoLinea + impuesto) / item.cantidad;
   } else if (item.precioUnitario !== null) {
-    costo = item.precioUnitario;
+    if (impuesto === 0) costo = item.precioUnitario;
+    // El impuesto específico es del total de la línea: sin cantidad no se puede repartir por unidad.
+    else if (item.cantidad !== null && item.cantidad > 0) costo = item.precioUnitario + impuesto / item.cantidad;
   }
   if (costo === null || !Number.isFinite(costo)) return null;
   const redondeado = Math.round(costo);

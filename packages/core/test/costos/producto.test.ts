@@ -50,6 +50,15 @@ describe("costoUnitario", () => {
   it("cae al precio unitario si no hay cantidad", () => {
     expect(costoUnitario(item({ cantidad: null, precioUnitario: 980 }))).toBe(980);
   });
+  it("el respaldo por precio unitario también suma el impuesto específico por unidad", () => {
+    expect(costoUnitario(item({ cantidad: 6, netoLinea: null, precioUnitario: 980, impuestoEspecifico: 1080 }))).toBe(1160);
+  });
+  it("sin cantidad no puede repartir el impuesto específico: no calcula", () => {
+    expect(costoUnitario(item({ cantidad: null, netoLinea: null, precioUnitario: 980, impuestoEspecifico: 1080 }))).toBeNull();
+  });
+  it("un neto negativo con impuesto específico positivo no da un costo", () => {
+    expect(costoUnitario(item({ cantidad: 1, netoLinea: -100, impuestoEspecifico: 500 }))).toBeNull();
+  });
   it("no calcula con cantidad 0, neto negativo o sin datos", () => {
     expect(costoUnitario(item({ cantidad: 0, netoLinea: 5880 }))).toBeNull();
     expect(costoUnitario(item({ cantidad: 2, netoLinea: -500 }))).toBeNull();
