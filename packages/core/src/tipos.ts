@@ -33,6 +33,10 @@ export interface DocumentoExtraido {
   impuestosAdicionales: ImpuestoAdicional[];
   total: number | null;
   categoria: Categoria;
+  /** Plazo leído de la condición de pago; 0 = contado. Ausente si no se pudo interpretar. */
+  plazoDias?: number | null;
+  /** Fecha ISO, solo si la factura la imprime. */
+  fechaVencimiento?: string | null;
 }
 
 export interface Hallazgo {
@@ -99,4 +103,32 @@ export interface RegistroDocumento {
   procedencia: OrigenRegistro;
   editadoPorUsuario: boolean;
   imagen?: Blob;
+  /** Ausente: la factura está por recibir. */
+  recepcion?: Recepcion;
+  pago?: Pago;
+}
+
+export type MotivoDiferencia = "falta" | "danado";
+
+export interface Diferencia {
+  /** Posición del ítem al momento de contar. */
+  indice: number;
+  descripcion: string;
+  facturado: number | null;
+  /** Unidades que llegaron bien. */
+  recibido: number;
+  motivo: MotivoDiferencia;
+  /** Pesos, aproximado; `null` si la línea no tiene base para calcularlo. */
+  montoAproximado: number | null;
+}
+
+export interface Recepcion {
+  revisadaEn: string;
+  diferencias: Diferencia[];
+}
+
+export interface Pago {
+  plazoDias: number | null;
+  vencimiento: string;
+  pagadoEn: string | null;
 }

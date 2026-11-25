@@ -375,3 +375,67 @@ Los datos son inventados, solo para maquetar:
 │   48213 del 12 de noviembre             │
 └─────────────────────────────────────────┘
 ```
+
+## 10. Recepción y pagos
+
+Contexto: [diseño de recepción y pagos](2026-11-25-facturin-recepcion-y-pagos-design.md) y su [mockup](2026-11-25-facturin-recepcion-y-pagos-mockup.html). El front es de Augusto; el núcleo, el almacenamiento y la lectura se construyen con el [plan del núcleo](../plans/2026-11-25-facturin-recepcion-y-pagos-nucleo.md).
+
+**Qué está en `main` hoy:** la tarea 1 (tipos, `montoFaltante`, `crearDiferencia`). Las firmas de las tareas 2 a 7 son el contrato acordado: sirven para maquetar y se van sumando; esta línea se actualiza al terminar.
+
+### 10.1 Tipos (tarea 1)
+
+```ts
+type MotivoDiferencia = "falta" | "danado"
+interface Diferencia {
+  indice: number; descripcion: string; facturado: number | null; recibido: number
+  motivo: MotivoDiferencia; montoAproximado: number | null
+}
+interface Recepcion { revisadaEn: string; diferencias: Diferencia[] }
+interface Pago { plazoDias: number | null; vencimiento: string; pagadoEn: string | null }
+
+// RegistroDocumento suma:     recepcion?: Recepcion;  pago?: Pago
+// DocumentoExtraido suma:     plazoDias?: number | null;  fechaVencimiento?: string | null
+```
+
+Sin `recepcion`, una factura está **por recibir**; con `diferencias: []`, **recibida**; con elementos, **con faltantes**. `revisadaEn` y `pagadoEn` son `new Date().toISOString()`.
+
+### 10.2 Funciones por pantalla
+
+| Pantalla | Función | Tarea |
+|---|---|---|
+| Antes de firmar | `crearDiferencia(items, indice, recibido, motivo): Diferencia \| null` | 1 |
+| Antes de firmar | `montoFaltante(item, recibido): number \| null` (para mostrar el monto mientras se cuenta) | 1 |
+| Antes de firmar | `detectarRepetida(...)` (sección 9) | ya existe |
+| Antes de firmar, Pagos | `repositorio.actualizar(id, { recepcion?, pago? })` | 2 |
+| Pago y precios | `sugerirPago(documento, plazoRecordado): { origen: "factura" \| "condicion" \| "proveedor" \| "ninguno"; plazoDias: number \| null; vencimiento: string \| null }` | 3 |
+| Pago y precios | `calcularVencimiento(fecha, plazoDias): string \| null` | 3 |
+| Pagos, avisos | `fechaLocal(new Date()): string` (la fecha de hoy del equipo; sirve también para "Guardado") | 3 |
+| Pago y precios | `obtenerPlazos().obtenerPlazo(rutEmisor)` y `.guardarPlazo(rutEmisor, dias)` en `lib/controlador.ts` | 4 |
+| Pago y precios | `obtenerPrecios()` en `lib/controlador.ts` (libro de precios sin Firebase) | 4 |
+| Pagos, avisos | `resumenPagos(registros, hoy): ResumenPagos` | 5 |
+| Mensaje | `mensajeProveedor(documento, recepcion, idioma): string` (`""` sin diferencias) | 6 |
+
+```ts
+interface PagoListado { registro: RegistroDocumento; repetida: boolean }
+interface ResumenPagos {
+  vencidas: PagoListado[]; proximas: PagoListado[]; posteriores: PagoListado[]
+  sinPlazo: PagoListado[]; pagadas: PagoListado[]
+  totalPorPagar: number; totalVencido: number; totalProximas: number
+}
+```
+
+### 10.3 Reglas que las pantallas deben respetar
+
+- `crearDiferencia` devuelve `null` si la línea llegó completa, y **lanza** `RangeError` si `recibido` es negativo, mayor que lo facturado o no es un número: la pantalla limita la entrada.
+- Línea sin cantidad: solo "llegó" (no se llama) o "no llegó" (`recibido: 0`). Factura sin ítems: solo "Llegó todo" y "Revisar después".
+- "Llegó todo" guarda `{ revisadaEn, diferencias: [] }`. "Revisar después" no guarda nada.
+- El monto faltante se muestra como **aproximado** y no cambia el total de la factura.
+- Con diferencias: "Anótalo en la factura antes de firmar". Quien ya firmó puede continuar.
+- Si después se editan los ítems, la recepción no se recalcula; se puede volver a contar.
+- Lo que devuelve `sugerirPago` es una preselección que la persona confirma. Opciones: contado, 30, 60 u otro (fecha). Con `vencimiento: null`, se pide la fecha. Solo contado, 30 y 60 se recuerdan con `guardarPlazo`. Contado muestra "Ya la pagué", marcado: entonces `pagadoEn` es ahora. Salir sin confirmar deja la factura sin `pago`.
+- Boletas y "otro" no pasan por recepción ni aparecen en Pagos.
+- "Marcar pagada" guarda `pago` con `pagadoEn`; deshacer guarda el mismo `pago` con `pagadoEn: null`.
+- Junto a un pago con diferencias: pedir la nota de crédito antes de pagar el total.
+- En el mensaje al proveedor: advertir que no reemplaza el reclamo formal, que tiene 8 días corridos desde que el SII recibe la factura. No calcular la fecha límite. "Compartir" si el navegador lo permite; "Copiar" siempre.
+- El texto no afirma el efecto legal de la firma.
+- Si el almacenamiento falla, la pantalla conserva lo marcado y permite reintentar.
