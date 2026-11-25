@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facturín · Mockup de recepción y pagos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500&family=Geist+Mono&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f6f5f3;color:#1c1917;font-family:Inter,system-ui,sans-serif;line-height:1.5;padding:32px 24px 64px}
+h1{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:500;font-size:32px;letter-spacing:-.02em}
+.intro{color:#57534e;margin-top:4px;max-width:760px}
+.fila{display:flex;flex-wrap:wrap;gap:32px;margin-top:32px;align-items:flex-start}
+.paso{width:360px}
+.paso h2{font-size:16px;font-weight:600}
+.paso>p{font-size:13px;color:#57534e;min-height:40px;margin-bottom:12px}
+.cel{width:360px;height:740px;background:#fff;border:8px solid #1c1917;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.vista{flex:1;overflow-y:auto;padding:24px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.titulo{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:500;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.sub{font-size:13px;color:#57534e}
+.mono{font-family:'Geist Mono',monospace;font-size:12px}
+.tarjeta{border:1px solid #e7e5e1;border-radius:12px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #e7e5e1}
+.item:last-child{border-bottom:0}
+.caja{width:28px;height:28px;border-radius:8px;border:2px solid #8b867e;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.caja.si{background:#166534;border-color:#166534;color:#fff}
+.caja.no{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
+.cant{font-size:22px;font-weight:600;width:34px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+.nombre{font-size:15px;flex:1;line-height:1.3}
+.nombre small{display:block;font-size:12px;color:#57534e}
+.etiqueta{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;align-self:flex-start;white-space:nowrap}
+.ok{background:#dcfce7;color:#166534}
+.mal{background:#fee2e2;color:#b91c1c}
+.ojo{background:#fef9c3;color:#713f12}
+.aviso{border-radius:12px;padding:12px;font-size:14px}
+.boton{height:52px;border-radius:10px;border:1px solid #d3d0ca;background:#fff;font:500 16px Inter,sans-serif;color:#1c1917;display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.boton.p{background:#1c1917;border-color:#1c1917;color:#fff}
+.boton.f{border-color:transparent;color:#57534e;height:40px;font-size:14px}
+.boton.c{height:36px;font-size:13px;padding:0 14px}
+.abajo{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.paso-n{display:flex;align-items:center;gap:8px;border:1px solid #d3d0ca;border-radius:10px;padding:4px;width:max-content}
+.paso-n span{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;border-radius:8px;background:#f6f5f3}
+.paso-n b{width:28px;text-align:center;font-size:18px}
+.opciones{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.opciones span{border:1px solid #d3d0ca;border-radius:10px;height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+.opciones span.on{background:#ede9fe;border-color:#6d28d9;color:#4c1d95}
+.precio{padding:12px;border-bottom:1px solid #e7e5e1;display:flex;flex-direction:column;gap:8px}
+.precio:last-child{border-bottom:0}
+.linea{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.cifra{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 12px 12px;padding:6px;border-radius:18px;box-shadow:0 8px 24px rgb(28 25 23/.1),0 0 0 1px rgb(28 25 23/.08)}
+.nav span{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:#57534e}
+.nav span.on{background:#ede9fe;color:#4c1d95}
+.velo{position:absolute;inset:0;background:rgb(28 25 23/.4);display:flex;align-items:flex-end}
+.hoja{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:10px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.tirador{width:36px;height:4px;border-radius:2px;background:#d3d0ca;align-self:center}
+.mensaje{background:#f6f5f3;border:1px solid #e7e5e1;border-radius:12px;padding:12px;font-size:14px}
+.grupo{font-size:13px;font-weight:600;color:#57534e;margin-bottom:-6px}
+.pago{padding:12px;border-bottom:1px solid #e7e5e1;display:flex;flex-direction:column;gap:8px}
+.pago:last-child{border-bottom:0}
+.total{background:#f6f5f3;border-radius:12px;padding:16px}
+.total b{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em}
+.escritorio{margin-top:48px;max-width:1144px}
+.escritorio h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.ventana{background:#fff;border:1px solid #d3d0ca;border-radius:14px;overflow:hidden;box-shadow:0 12px 28px rgb(28 25 23/.1)}
+.barra{height:60px;border-bottom:1px solid #e7e5e1;display:flex;align-items:center;gap:24px;padding:0 32px}
+.barra nav{display:flex;gap:4px}
+.barra nav span{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:#57534e}
+.barra nav span.on{background:#ede9fe;color:#4c1d95}
+.marca{display:flex;align-items:center;gap:8px;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:20px;font-weight:500}
+.cuerpo{padding:32px;display:flex;flex-direction:column;gap:20px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tres div{border:1px solid #e7e5e1;border-radius:12px;padding:16px 20px;font-size:13px;color:#57534e}
+.tres b{display:block;font-size:30px;font-weight:600;color:#1c1917}
+.ancho{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th{text-align:left;font-weight:500;font-size:13px;color:#57534e;padding:10px 14px;border-bottom:1px solid #e7e5e1}
+td{padding:12px 14px;border-bottom:1px solid #e7e5e1;vertical-align:middle}
+.der{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<h1>Recepción y pagos</h1>
+<p class="intro">Recorrido en el celular después de leer y revisar la factura. Todos los proveedores, montos y fechas son inventados. No incluye el timbre SII, que sigue pendiente de prueba.</p>
+
+<div class="fila">
+
+<section class="paso">
+<h2>1. Antes de firmar</h2>
+<p>Aparece al guardar la revisión. Se cuenta marcando cada producto.</p>
+<div class="cel">
+<div class="vista">
+<div><div class="titulo">Antes de firmar</div><div class="sub">Distribuidora Ejemplo · <span class="mono">N° 1024</span> · $78.350</div></div>
+<span class="etiqueta ok">✓ Las cuentas cuadran</span>
+<div class="sub">Cuenta lo que llegó y marca cada producto.</div>
+<div class="tarjeta">
+<div class="item"><span class="caja si">✓</span><span class="cant">24</span><span class="nombre">Leche entera 1 L<small>unidades</small></span></div>
+<div class="item"><span class="caja si">✓</span><span class="cant">20</span><span class="nombre">Arroz grado 1, 1 kg<small>unidades</small></span></div>
+<div class="item"><span class="caja"></span><span class="cant">12</span><span class="nombre">Aceite vegetal 900 ml<small>unidades</small></span></div>
+</div>
+<div class="abajo">
+<div class="boton p">Llegó todo</div>
+<div class="boton">Falta algo o viene dañado</div>
+<div class="boton f">Revisar después</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="paso">
+<h2>2. Falta algo</h2>
+<p>Se anota cuánto llegó. El aviso sale antes de la firma.</p>
+<div class="cel">
+<div class="vista">
+<div><div class="titulo">Antes de firmar</div><div class="sub">Distribuidora Ejemplo · <span class="mono">N° 1024</span></div></div>
+<div class="tarjeta">
+<div class="item"><span class="caja si">✓</span><span class="cant">24</span><span class="nombre">Leche entera 1 L</span></div>
+<div class="item"><span class="caja si">✓</span><span class="cant">20</span><span class="nombre">Arroz grado 1, 1 kg</span></div>
+<div class="item" style="align-items:flex-start"><span class="caja no">!</span><span class="cant">12</span><span class="nombre">Aceite vegetal 900 ml<small style="margin:6px 0 4px">¿Cuántas llegaron?</small><span class="paso-n"><span>−</span><b>10</b><span>+</span></span></span></div>
+</div>
+<div class="aviso mal"><b>Faltan 2 unidades · $4.784 con IVA</b><br>Anótalo en la factura antes de firmar.</div>
+<div class="abajo">
+<div class="boton p">Armar mensaje al proveedor</div>
+<div class="boton">Ya lo anoté, continuar</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="paso">
+<h2>3. Mensaje al proveedor</h2>
+<p>Borrador editable. Se envía desde WhatsApp o correo, no desde Facturín.</p>
+<div class="cel">
+<div class="vista">
+<div><div class="titulo">Antes de firmar</div><div class="sub">Distribuidora Ejemplo · <span class="mono">N° 1024</span></div></div>
+<div class="tarjeta"><div class="item"><span class="caja no">!</span><span class="cant">12</span><span class="nombre">Aceite vegetal 900 ml<small>llegaron 10</small></span></div></div>
+</div>
+<div class="velo">
+<div class="hoja">
+<span class="tirador"></span>
+<div style="font-size:20px;font-weight:500">Mensaje al proveedor</div>
+<div class="mensaje">Hola. Recibimos la factura N° 1024 del 24-11-2026. De Aceite vegetal 900 ml facturaron 12 y llegaron 10: faltan 2 unidades ($4.784 con IVA). ¿Pueden reponerlas o enviar la nota de crédito? Gracias.</div>
+<div class="aviso ojo">Para reclamar formalmente hay 8 días corridos desde que el SII recibió la factura. Este mensaje no reemplaza ese reclamo.</div>
+<div class="boton p">Compartir</div>
+<div class="boton">Copiar texto</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="paso">
+<h2>4. Pago y precios</h2>
+<p>Cierra la recepción: cuándo se paga y qué precios conviene cambiar.</p>
+<div class="cel">
+<div class="vista">
+<span class="etiqueta ok">✓ Factura guardada</span>
+<div class="titulo" style="font-size:22px">¿Cómo se paga?</div>
+<div class="opciones"><span>Contado</span><span class="on">30 días</span><span>60 días</span><span>Otro</span></div>
+<div class="sub">Vence el <b>24-12-2026</b>. Se recordará para este proveedor.</div>
+<div class="titulo" style="font-size:22px;margin-top:6px">2 productos subieron</div>
+<div class="tarjeta">
+<div class="precio">
+<div class="linea"><span>Aceite vegetal 900 ml</span><span class="cifra">+$160</span></div>
+<div class="sub">Costo $1.850 → $2.010. Vendes a $2.690: tu margen baja de 18 % a 11 %.</div>
+<div style="display:flex;gap:8px"><span class="boton c p">Vender a $3.190</span><span class="boton c f">Ignorar</span></div>
+</div>
+<div class="precio">
+<div class="linea"><span>Leche entera 1 L</span><span class="cifra">+$40</span></div>
+<div class="sub">Costo $790 → $830. ¿A cuánto la vendes?</div>
+<div style="display:flex;gap:8px"><span class="boton c" style="width:120px;justify-content:flex-start;color:#78716c">$</span><span class="boton c">Guardar</span></div>
+</div>
+</div>
+<div class="abajo"><div class="boton p">Terminar</div></div>
+</div>
+</div>
+</section>
+
+<section class="paso">
+<h2>5. Pestaña Pagos</h2>
+<p>Lo que se debe, ordenado por vencimiento. Aquí reaparece lo que faltó.</p>
+<div class="cel">
+<div class="vista">
+<div class="titulo">Pagos</div>
+<div class="total"><span class="sub">Por pagar</span><b>$695.650</b><span class="sub" style="color:#b91c1c">$98.400 vencido</span></div>
+<div class="grupo">Vencidas</div>
+<div class="tarjeta"><div class="pago"><div class="linea"><span>Lácteos Ejemplo</span><span class="cifra">$98.400</span></div><div class="linea"><span class="etiqueta mal">Venció hace 2 días</span><span class="boton c">Marcar pagada</span></div></div></div>
+<div class="grupo">Próximos 7 días</div>
+<div class="tarjeta"><div class="pago"><div class="linea"><span>Distribuidora Sur Ejemplo</span><span class="cifra">$313.900</span></div><div class="linea"><span class="etiqueta ojo">Vence el viernes</span><span class="boton c">Marcar pagada</span></div></div></div>
+<div class="grupo">Más adelante</div>
+<div class="tarjeta">
+<div class="pago"><div class="linea"><span>Distribuidora Ejemplo</span><span class="cifra">$78.350</span></div><div class="linea"><span class="sub">Vence el 24-12-2026</span><span class="boton c">Marcar pagada</span></div><div class="aviso ojo" style="font-size:13px">Faltaron 2 unidades ($4.784). Pide la nota de crédito antes de pagar el total.</div></div>
+<div class="pago"><div class="linea"><span>Bebidas Ejemplo</span><span class="cifra">$205.000</span></div><div class="linea"><span class="sub">Vence el 23-01-2027</span><span class="boton c">Marcar pagada</span></div></div>
+</div>
+</div>
+<div class="nav"><span>Escanear</span><span>Historial</span><span class="on">Pagos</span></div>
+</div>
+</section>
+
+</div>
+
+<section class="escritorio">
+<h2>La pestaña Pagos en escritorio</h2>
+<div class="ventana">
+<div class="barra">
+<span class="marca"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="35" width="40" height="6" rx="3" fill="#facc15"/><path d="M10 36V22a14 14 0 0 1 28 0v14z" fill="#6d28d9"/><circle cx="19" cy="23" r="4.2" fill="#fff"/><circle cx="29" cy="23" r="4.2" fill="#fff"/><circle cx="19.8" cy="23.4" r="1.9" fill="#1c1917"/><circle cx="29.8" cy="23.4" r="1.9" fill="#1c1917"/><ellipse cx="11" cy="35" rx="4.5" ry="3.2" fill="#22c55e"/><ellipse cx="37" cy="35" rx="4.5" ry="3.2" fill="#22c55e"/></svg>Facturín</span>
+<nav><span>Escanear</span><span>Historial</span><span class="on">Pagos</span></nav>
+</div>
+<div class="cuerpo">
+<div><div class="titulo" style="font-size:40px">Pagos</div><div class="sub">4 facturas pendientes en este equipo.</div></div>
+<div class="tres">
+<div><b style="color:#b91c1c">$98.400</b>Vencido</div>
+<div><b>$313.900</b>Próximos 7 días</div>
+<div><b>$695.650</b>Por pagar en total</div>
+</div>
+<div class="tarjeta ancho">
+<table>
+<thead><tr><th>Vence</th><th>Proveedor</th><th>Plazo</th><th>Estado</th><th class="der">Monto</th><th></th></tr></thead>
+<tbody>
+<tr><td>23-11-2026</td><td>Lácteos Ejemplo</td><td>30 días</td><td><span class="etiqueta mal">Vencida</span></td><td class="der">$98.400</td><td class="der"><span class="boton c" style="display:inline-flex">Marcar pagada</span></td></tr>
+<tr><td>27-11-2026</td><td>Distribuidora Sur Ejemplo</td><td>60 días</td><td><span class="etiqueta ojo">Esta semana</span></td><td class="der">$313.900</td><td class="der"><span class="boton c" style="display:inline-flex">Marcar pagada</span></td></tr>
+<tr><td>24-12-2026</td><td>Distribuidora Ejemplo<div class="sub">Faltaron 2 unidades ($4.784): pide la nota de crédito.</div></td><td>30 días</td><td><span class="etiqueta ojo">Con diferencia</span></td><td class="der">$78.350</td><td class="der"><span class="boton c" style="display:inline-flex">Marcar pagada</span></td></tr>
+<tr><td>23-01-2027</td><td>Bebidas Ejemplo</td><td>60 días</td><td><span class="sub">Pendiente</span></td><td class="der">$205.000</td><td class="der"><span class="boton c" style="display:inline-flex">Marcar pagada</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</body>
+</html>
