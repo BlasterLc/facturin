@@ -141,7 +141,7 @@ Se usa `analizarCostos` tal como está. "Vender a $X" guarda ese precio en el li
 - Grupos: vencidas (vencimiento anterior a hoy), próximos 7 días (de hoy a hoy + 7), más adelante, sin plazo definido, y pagadas.
 - "Hoy" es la fecha local del equipo.
 - "Por pagar" suma el total de las facturas con plazo y sin pagar. Las sin plazo se muestran aparte y no suman. **(decisión de Claude)**
-- Una factura que repite el folio de otra del mismo proveedor se marca "posible repetida"; de cada grupo repetido solo la primera guardada entra en las sumas. **(decisión de Claude)**
+- Las facturas con el mismo folio del mismo proveedor (sin contar ceros a la izquierda) son copias: entra en las sumas la primera guardada que tenga plazo, o la primera si ninguna lo tiene, y las demás se marcan "posible repetida". **(decisión de Claude, ajustada al armar el plan)**
 - Las diferencias de la recepción aparecen junto al pago con el aviso de pedir la nota de crédito. El monto a pagar mostrado sigue siendo el total.
 - "Marcar pagada" guarda la fecha y se puede deshacer.
 
