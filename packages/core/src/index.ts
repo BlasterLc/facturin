@@ -23,3 +23,4 @@ export { MODELO_NUBE } from "./modeloNube";
 export { crearDiferencia, montoFaltante } from "./recepcion/faltante";
 export { calcularVencimiento, fechaLocal, sugerirPago } from "./pagos/vencimiento";
 export type { SugerenciaPago } from "./pagos/vencimiento";
+export type { RepositorioPlazos } from "./pagos/repositorioPlazos";

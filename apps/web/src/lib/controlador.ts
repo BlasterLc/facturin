@@ -2,10 +2,12 @@ import {
   crearControladorFlujo,
   type ControladorFlujo,
   type RepositorioDocumentos,
+  type RepositorioPlazos,
   type RepositorioPrecios
 } from "@facturin/core";
 import { crearProveedorFirebase } from "@facturin/core/firebase";
 import { crearRepositorioIndexedDB } from "../data/repositorioIndexedDB";
+import { crearRepositorioPlazos } from "../data/repositorioPlazos";
 import { crearRepositorioPrecios } from "../data/repositorioPrecios";
 import { configRemotaActual } from "./configRemota";
 import { inicializarFirebase } from "./firebase";
@@ -17,6 +19,8 @@ interface Instancia {
 }
 
 let repositorio: RepositorioDocumentos | undefined;
+let precios: RepositorioPrecios | undefined;
+let plazos: RepositorioPlazos | undefined;
 let instancia: Instancia | undefined;
 
 /**
@@ -26,6 +30,18 @@ let instancia: Instancia | undefined;
 export function obtenerRepositorio(): RepositorioDocumentos {
   repositorio ??= crearRepositorioIndexedDB();
   return repositorio;
+}
+
+/** El libro de precios de venta y el margen objetivo. No necesita Firebase. */
+export function obtenerPrecios(): RepositorioPrecios {
+  precios ??= crearRepositorioPrecios();
+  return precios;
+}
+
+/** El plazo de pago recordado por proveedor. No necesita Firebase. */
+export function obtenerPlazos(): RepositorioPlazos {
+  plazos ??= crearRepositorioPlazos();
+  return plazos;
 }
 
 /**
@@ -39,6 +55,6 @@ export function obtenerControlador(): Instancia {
     proveedor: crearProveedorFirebase(inicializarFirebase().ai, { modeloNube: () => configRemotaActual().modeloNube }),
     repositorio: repo
   });
-  instancia = { controlador, repositorio: repo, precios: crearRepositorioPrecios() };
+  instancia = { controlador, repositorio: repo, precios: obtenerPrecios() };
   return instancia;
 }
