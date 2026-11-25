@@ -68,3 +68,10 @@ describe("detectarRepetida", () => {
     expect(detectarRepetida(doc(), [porTotal, folioViejo, folioNuevo])?.registroId).toBe("f2");
   });
 });
+
+describe("folio con ceros a la izquierda", () => {
+  test("0048213 y 48213 del mismo emisor son la misma factura", () => {
+    const resultado = detectarRepetida(doc({ folio: "48213", total: 1 }), [reg("a", doc({ folio: "0048213" }))]);
+    expect(resultado?.regla).toBe("mismo-folio");
+  });
+});

@@ -1,4 +1,5 @@
 import type { DocumentoExtraido, RegistroDocumento } from "../tipos";
+import { claveFolio } from "./folio";
 
 export interface Repetida {
   regla: "mismo-folio" | "mismo-total-y-fecha";
@@ -6,8 +7,6 @@ export interface Repetida {
   folio: string | null;
   fecha: string | null;
 }
-
-const folioUtil = (folio: string | null): folio is string => !!folio && !/^0+$/.test(folio.trim()) && folio.trim() !== "";
 
 function masReciente(candidatos: RegistroDocumento[]): RegistroDocumento | undefined {
   return [...candidatos].sort((a, b) => (a.creadoEn < b.creadoEn ? 1 : -1))[0];
@@ -25,8 +24,9 @@ export function detectarRepetida(
   if (!documento.rutEmisor) return null;
   const mismoEmisor = historial.filter((r) => r.id !== opciones.excluirId && r.documento.rutEmisor === documento.rutEmisor);
 
-  if (folioUtil(documento.folio)) {
-    const porFolio = masReciente(mismoEmisor.filter((r) => r.documento.folio?.trim() === documento.folio!.trim()));
+  const folio = claveFolio(documento.folio);
+  if (folio !== null) {
+    const porFolio = masReciente(mismoEmisor.filter((r) => claveFolio(r.documento.folio) === folio));
     if (porFolio) return aRepetida("mismo-folio", porFolio);
   }
   if (documento.total && documento.total > 0 && documento.fecha) {

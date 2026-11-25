@@ -24,3 +24,6 @@ export { crearDiferencia, montoFaltante } from "./recepcion/faltante";
 export { calcularVencimiento, fechaLocal, sugerirPago } from "./pagos/vencimiento";
 export type { SugerenciaPago } from "./pagos/vencimiento";
 export type { RepositorioPlazos } from "./pagos/repositorioPlazos";
+export { claveFolio } from "./costos/folio";
+export { resumenPagos } from "./pagos/resumen";
+export type { PagoListado, ResumenPagos } from "./pagos/resumen";
