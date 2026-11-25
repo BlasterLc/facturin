@@ -27,3 +27,4 @@ export type { RepositorioPlazos } from "./pagos/repositorioPlazos";
 export { claveFolio } from "./costos/folio";
 export { resumenPagos } from "./pagos/resumen";
 export type { PagoListado, ResumenPagos } from "./pagos/resumen";
+export { mensajeProveedor } from "./recepcion/mensaje";
