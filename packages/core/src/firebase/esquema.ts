@@ -43,7 +43,9 @@ export const esquemaDocumento = {
         required: ["nombre", "monto"]
       }
     },
-    total: entero
+    total: entero,
+    condicionPago: texto,
+    fechaVencimiento: texto
   },
   required: ["tipoDocumento", "emisor", "rutEmisor", "fecha", "items", "total"]
 };

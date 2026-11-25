@@ -1,4 +1,5 @@
 import { aEntero, normalizarFecha, normalizarRut } from "./normalizar";
+import { plazoDesdeCondicion } from "./pagos/condicion";
 import type { Categoria, DocumentoExtraido, ImpuestoAdicional, ItemDocumento, TipoDocumento } from "./tipos";
 
 const TIPOS_DOCUMENTO: readonly TipoDocumento[] = ["factura", "boleta", "otro"];
@@ -25,7 +26,12 @@ export function normalizarDocumento(crudo: unknown): DocumentoExtraido {
   const c = objeto(crudo);
   const items = Array.isArray(c.items) ? c.items : [];
   const impuestos = Array.isArray(c.impuestosAdicionales) ? c.impuestosAdicionales : [];
+  const plazoDias = plazoDesdeCondicion(c.condicionPago);
+  const fechaVencimiento = normalizarFecha(c.fechaVencimiento);
   return {
+    // Solo se agregan si se pudieron interpretar.
+    ...(plazoDias !== null && { plazoDias }),
+    ...(fechaVencimiento !== null && { fechaVencimiento }),
     tipoDocumento: deLista(c.tipoDocumento, TIPOS_DOCUMENTO, "otro"),
     emisor: texto(c.emisor),
     rutEmisor: normalizarRut(c.rutEmisor),
