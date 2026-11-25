@@ -6,7 +6,11 @@ Licencia: Apache 2.0.
 
 ## Por dónde empezar
 
-Todo el diseño está en `docs/superpowers/`. Para construir las pantallas, léelo en este orden:
+Todo el diseño está en `docs/superpowers/`.
+
+**Lo que sigue (25-nov):** recepción de facturas y pagos. Lee el [diseño](docs/superpowers/specs/2026-11-25-facturin-recepcion-y-pagos-design.md), abre el [mockup](docs/superpowers/specs/2026-11-25-facturin-recepcion-y-pagos-mockup.html) en el navegador y sigue las [tareas del front](docs/superpowers/specs/2026-11-23-facturin-api-para-pantallas.md#104-qué-falta-en-el-front-en-orden) (guía de pantallas, secciones 9 y 10).
+
+Para el resto del contexto, en este orden:
 
 1. [Diseño general](docs/superpowers/specs/2026-11-22-facturin-design.md): qué es, para quién, el flujo híbrido y el alcance.
 2. [Funcionamiento general y pantallas](docs/superpowers/specs/2026-11-22-facturin-funcionamiento-general.md): las pantallas, sus reglas y los textos propuestos.
@@ -22,7 +26,10 @@ Pendiente de analizar tras las primeras 11 tareas del plan: la [idea de intelige
 - Plan del proyecto base: implementado.
   - Núcleo (`packages/core`): tipos, normalización, validación, lectura híbrida con consentimiento (`leerDocumento`), controlador del flujo para las pantallas, exportación CSV y el adaptador de Firebase AI Logic (`@facturin/core/firebase`).
   - App web base (`apps/web`, Next.js con exportación estática): inicialización de Firebase AI Logic y App Check, el historial en IndexedDB (`crearRepositorioIndexedDB`) y una página de inicio que muestra el estado de la IA local y permite activarla.
-  - Falta: el cableado (la app todavía no crea el controlador con el proveedor y el repositorio) y las pantallas (captura, lectura, consentimiento, revisión, historial y exportación). El contador 🔒/☁️ de la página de inicio está fijo en 0.
+- Cableado y pantallas de escaneo, revisión, historial y detalle: listos.
+- Inteligencia de costos (alzas, margen, repetidas, libro de precios, mensajes en inglés y español, Remote Config): núcleo listo, falta mostrarla en las pantallas.
+- Recepción y pagos: núcleo, almacenamiento y lectura listos; faltan las pantallas.
+- Falta además: inglés en la interfaz, PWA, despliegue en Hosting con App Check obligatorio, README en inglés y video.
 - Comandos, desde la raíz del repo:
 
   ```bash

@@ -443,3 +443,29 @@ interface ResumenPagos {
 - En el mensaje al proveedor: advertir que no reemplaza el reclamo formal, que tiene 8 días corridos desde que el SII recibe la factura. No calcular la fecha límite. "Compartir" si el navegador lo permite; "Copiar" siempre.
 - El texto no afirma el efecto legal de la firma.
 - Si el almacenamiento falla, la pantalla conserva lo marcado y permite reintentar.
+
+### 10.4 Qué falta en el front, en orden
+
+Si hay que recortar, se quita desde el final.
+
+1. **Resultado al guardar:** factura repetida y alzas con margen y precio sugerido (sección 9; diseño 7.5). Llamar a `cargarConfigRemota()` al abrir la app.
+2. **Antes de firmar:** conteo, faltantes o daños, "Llegó todo" y "Revisar después" (diseño 7.1 y pantallas 1 y 2 del mockup).
+3. **Pago y precios** (diseño 7.4, pantalla 4).
+4. **Pestaña Pagos** (`/pagos`, tercera en la navegación; diseño 7.6, pantalla 5 y vista de escritorio).
+5. **Historial, Detalle y entrada de Escanear:** marcas de recepción, acciones para contar o pagar más tarde y avisos (diseño, sección 5).
+6. **Mensaje al proveedor** (diseño 7.3, pantalla 3).
+7. **Idioma:** las pantallas están solo en español; el video va en inglés (sección 9.3).
+
+Fallos vistos el 24-nov, todos del front:
+- La revisión desborda a lo ancho en escritorio (1280 px).
+- El detalle no muestra el flete ni el impuesto específico.
+- El detalle dice que neto más IVA da el total aunque haya impuestos adicionales.
+- "Guardado" muestra la fecha en UTC: usar `fechaLocal(new Date(registro.creadoEn))`.
+
+### 10.5 Casos que la pantalla debe cubrir
+
+- En facturas repetidas, las diferencias de la recepción pueden estar en una copia y el pago en otra: Pagos las muestra igual.
+- Una factura sin total suma 0 en Pagos: márcala como "sin total".
+- No ofrezcas contar una línea con cantidad negativa: `crearDiferencia` lanza error.
+- Corregir la fecha de emisión no recalcula `pago.vencimiento`: ofrece revisar el plazo.
+- Un pago guardado se puede reemplazar, pero no borrar.
