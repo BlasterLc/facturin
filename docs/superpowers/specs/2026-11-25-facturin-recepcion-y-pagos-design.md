@@ -129,6 +129,8 @@ Qué se preselecciona, en orden:
 3. El plazo recordado del proveedor.
 4. Nada: el usuario elige.
 
+Con vencimiento impreso, el plazo sale de la diferencia con la fecha de emisión, para que nunca se contradigan; un vencimiento anterior a la emisión o a más de 365 días se considera mala lectura y se ignora. **(ajustado en la revisión final)**
+
 Opciones: contado, 30, 60 u otro (se elige la fecha). Sin fecha de emisión, solo se puede elegir la fecha de vencimiento. Lo leído por la IA es siempre una sugerencia que el usuario confirma. Al confirmar un plazo de contado, 30 o 60 días se recuerda para ese proveedor; una fecha elegida a mano no se recuerda. Contado muestra además "Ya la pagué", marcado por defecto. **(decisión de Claude)** Salir sin confirmar deja la factura sin `pago`.
 
 ### 7.5 Alzas
@@ -141,7 +143,7 @@ Se usa `analizarCostos` tal como está. "Vender a $X" guarda ese precio en el li
 - Grupos: vencidas (vencimiento anterior a hoy), próximos 7 días (de hoy a hoy + 7), más adelante, sin plazo definido, y pagadas.
 - "Hoy" es la fecha local del equipo.
 - "Por pagar" suma el total de las facturas con plazo y sin pagar. Las sin plazo se muestran aparte y no suman. **(decisión de Claude)**
-- Las facturas con el mismo folio del mismo proveedor (sin contar ceros a la izquierda) son copias: entra en las sumas la primera guardada que tenga plazo, o la primera si ninguna lo tiene, y las demás se marcan "posible repetida". **(decisión de Claude, ajustada al armar el plan)**
+- Las facturas con el mismo folio del mismo proveedor (sin contar ceros a la izquierda) son copias: cuenta una pagada antes que una con plazo, y esta antes que una sin plazo (entre iguales, la primera guardada); las demás se marcan "posible repetida". **(decisión de Claude, ajustada en la revisión final)**
 - Las diferencias de la recepción aparecen junto al pago con el aviso de pedir la nota de crédito. El monto a pagar mostrado sigue siendo el total.
 - "Marcar pagada" guarda la fecha y se puede deshacer.
 

@@ -21,9 +21,15 @@ export interface ResumenPagos {
 
 const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
+/** Qué copia representa la deuda: una pagada antes que una con plazo, y esta antes que una sin plazo. */
+function preferencia({ pago }: RegistroDocumento): number {
+  if (!pago) return 0;
+  return pago.pagadoEn === null ? 1 : 2;
+}
+
 /**
- * Las facturas con el mismo RUT y folio son copias: cuenta la primera guardada que tenga pago,
- * o la primera guardada si ninguna lo tiene. Devuelve los id de las demás.
+ * Las facturas con el mismo RUT y folio son copias: cuenta la de mayor preferencia y, entre
+ * iguales, la primera guardada. Devuelve los id de las demás.
  */
 function idsRepetidos(facturas: RegistroDocumento[]): Set<string> {
   const cuentan = new Map<string, RegistroDocumento>();
@@ -36,7 +42,7 @@ function idsRepetidos(facturas: RegistroDocumento[]): Set<string> {
     const actual = cuentan.get(clave);
     if (!actual) {
       cuentan.set(clave, registro);
-    } else if (!actual.pago && registro.pago) {
+    } else if (preferencia(registro) > preferencia(actual)) {
       repetidos.add(actual.id);
       cuentan.set(clave, registro);
     } else {

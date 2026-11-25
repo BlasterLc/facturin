@@ -111,6 +111,32 @@ describe("resumen de pagos", () => {
     expect(repetidas(r.proximas)).toEqual([true]);
   });
 
+  test("si se paga la segunda copia, la deuda deja de estar por pagar", () => {
+    const r = resumenPagos(
+      [
+        reg("1", vence("2026-12-01"), { folio: "48" }),
+        reg("2", pagado("2026-12-01", "2026-11-20T00:00:00.000Z"), { folio: "48" }),
+      ],
+      hoy,
+    );
+    expect(r.totalPorPagar).toBe(0);
+    expect(repetidas(r.proximas)).toEqual([true]);
+    expect(repetidas(r.pagadas)).toEqual([false]);
+  });
+
+  test("una copia pagada gana a las anteriores sin plazo y pendientes", () => {
+    const r = resumenPagos(
+      [
+        reg("1", undefined, { folio: "48" }),
+        reg("2", vence("2026-12-01"), { folio: "48" }),
+        reg("3", pagado("2026-12-01", "2026-11-20T00:00:00.000Z"), { folio: "48" }),
+      ],
+      hoy,
+    );
+    expect(r.totalPorPagar).toBe(0);
+    expect([repetidas(r.sinPlazo), repetidas(r.proximas), repetidas(r.pagadas)]).toEqual([[true], [true], [false]]);
+  });
+
   test("mismo folio de otro proveedor no es repetida", () => {
     const r = resumenPagos(
       [

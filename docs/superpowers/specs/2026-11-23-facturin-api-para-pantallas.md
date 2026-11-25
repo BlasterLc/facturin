@@ -382,7 +382,9 @@ Contexto: [diseño de recepción y pagos](2026-11-25-facturin-recepcion-y-pagos-
 
 **Qué está en `main` hoy (25-nov):** las siete tareas. Todo lo de esta sección se puede importar y usar. La lectura de la condición de pago no siempre viene (en la prueba, la misma factura la trajo a 768 px de ancho y no a 656 px), así que la pantalla debe funcionar sin sugerencia.
 
-Facturas repetidas en Pagos: las que comparten RUT y folio (sin contar ceros a la izquierda) son copias; cuenta la primera guardada que tenga pago y las demás llegan con `repetida: true`, fuera de las sumas.
+Facturas repetidas en Pagos: las que comparten RUT y folio (sin contar ceros a la izquierda) son copias. Cuenta una pagada antes que una con plazo, y esta antes que una sin plazo (entre iguales, la primera guardada); las demás llegan con `repetida: true`, fuera de las sumas. Así, marcar pagada cualquiera de las copias salda la deuda.
+
+Vencimiento impreso: cuando `sugerirPago` devuelve `origen: "factura"`, preselecciona esa fecha. Su `plazoDias` sale de la diferencia con la emisión (puede ser, por ejemplo, 42, que va en "otro" y no se recuerda) y es `null` sin fecha de emisión. "Contado" y "Ya la pagué" solo corresponden con `plazoDias === 0`. Un vencimiento anterior a la emisión o a más de 365 días se ignora.
 
 ### 10.1 Tipos (tarea 1)
 

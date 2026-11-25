@@ -31,9 +31,39 @@ describe("vencimiento", () => {
 });
 
 describe("plazo sugerido", () => {
-  test("el vencimiento impreso manda", () => {
+  test("el vencimiento impreso manda y el plazo sale de las fechas", () => {
     expect(sugerirPago(doc({ fechaVencimiento: "2027-01-05", plazoDias: 30 }), 60)).toEqual({
-      origen: "factura", plazoDias: 30, vencimiento: "2027-01-05",
+      origen: "factura", plazoDias: 42, vencimiento: "2027-01-05",
+    });
+  });
+
+  test("nunca sugiere contado con un vencimiento posterior a la emisión", () => {
+    expect(sugerirPago(doc({ fechaVencimiento: "2026-12-24", plazoDias: 0 }), null)).toEqual({
+      origen: "factura", plazoDias: 30, vencimiento: "2026-12-24",
+    });
+  });
+
+  test("vencimiento igual a la emisión es contado", () => {
+    expect(sugerirPago(doc({ fechaVencimiento: "2026-11-24" }), 30)).toEqual({
+      origen: "factura", plazoDias: 0, vencimiento: "2026-11-24",
+    });
+  });
+
+  test("sin fecha de emisión el vencimiento impreso no trae plazo", () => {
+    expect(sugerirPago(doc({ fecha: null, fechaVencimiento: "2026-12-24", plazoDias: 0 }), 30)).toEqual({
+      origen: "factura", plazoDias: null, vencimiento: "2026-12-24",
+    });
+  });
+
+  test("acepta un vencimiento impreso a 365 días", () => {
+    expect(sugerirPago(doc({ fechaVencimiento: "2027-11-24" }), null)).toEqual({
+      origen: "factura", plazoDias: 365, vencimiento: "2027-11-24",
+    });
+  });
+
+  test.each(["2027-11-25", "2062-12-01"])("ignora un vencimiento a más de un año (%s)", (fechaVencimiento) => {
+    expect(sugerirPago(doc({ fechaVencimiento, plazoDias: 30 }), null)).toEqual({
+      origen: "condicion", plazoDias: 30, vencimiento: "2026-12-24",
     });
   });
 

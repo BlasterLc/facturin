@@ -24,6 +24,12 @@ export function calcularVencimiento(fecha: string, plazoDias: number): string | 
   return fin.toISOString().slice(0, 10);
 }
 
+const MAXIMO_PLAZO = 365;
+
+const esFechaIso = (fecha: string) => calcularVencimiento(fecha, 0) !== null;
+
+const diasEntre = (desde: string, hasta: string) => (Date.parse(hasta) - Date.parse(desde)) / 86_400_000;
+
 /**
  * Lo que se preselecciona al elegir el pago, en orden: vencimiento impreso, condición leída,
  * plazo recordado del proveedor, nada. La persona siempre confirma.
@@ -32,9 +38,13 @@ export function sugerirPago(documento: DocumentoExtraido, plazoRecordado: number
   const { fecha } = documento;
   const impreso = documento.fechaVencimiento ?? null;
   const leido = documento.plazoDias ?? null;
-  // Un vencimiento anterior a la emisión es una mala lectura.
-  if (impreso !== null && calcularVencimiento(impreso, 0) !== null && (fecha === null || impreso >= fecha)) {
-    return { origen: "factura", plazoDias: leido, vencimiento: impreso };
+  if (impreso !== null && esFechaIso(impreso)) {
+    // El plazo sale de las dos fechas, para que nunca contradiga el vencimiento impreso.
+    const dias = fecha !== null && esFechaIso(fecha) ? diasEntre(fecha, impreso) : null;
+    // Un vencimiento anterior a la emisión, o a más de un año, es una mala lectura.
+    if (dias === null || (dias >= 0 && dias <= MAXIMO_PLAZO)) {
+      return { origen: "factura", plazoDias: dias, vencimiento: impreso };
+    }
   }
   const plazoDias = leido ?? plazoRecordado;
   if (plazoDias === null) return { origen: "ninguno", plazoDias: null, vencimiento: null };
