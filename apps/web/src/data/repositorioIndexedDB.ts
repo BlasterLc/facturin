@@ -90,6 +90,8 @@ export function crearRepositorioIndexedDB(nombreBd = "facturin"): RepositorioDoc
         if (cambios.documento !== undefined) nuevo.documento = cambios.documento;
         if (cambios.validacion !== undefined) nuevo.validacion = cambios.validacion;
         if (cambios.editadoPorUsuario !== undefined) nuevo.editadoPorUsuario = cambios.editadoPorUsuario;
+        if (cambios.recepcion !== undefined) nuevo.recepcion = cambios.recepcion;
+        if (cambios.pago !== undefined) nuevo.pago = cambios.pago;
         await pedir(almacen.put(nuevo));
         return aPublico(nuevo);
       });

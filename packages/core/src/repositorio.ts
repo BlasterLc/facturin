@@ -15,7 +15,7 @@ export interface RepositorioDocumentos {
   listar(filtro?: FiltroDocumentos): Promise<RegistroDocumento[]>;
   actualizar(
     id: string,
-    cambios: Partial<Pick<RegistroDocumento, "documento" | "validacion" | "editadoPorUsuario">>,
+    cambios: Partial<Pick<RegistroDocumento, "documento" | "validacion" | "editadoPorUsuario" | "recepcion" | "pago">>,
   ): Promise<RegistroDocumento>;
   eliminar(id: string): Promise<void>;
   contarPorProcedencia(): Promise<Record<OrigenRegistro, number>>;

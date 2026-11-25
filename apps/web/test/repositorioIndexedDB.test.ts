@@ -21,6 +21,35 @@ describe("repositorio IndexedDB", () => {
     jest.useRealTimers();
   });
 
+  describe("recepción y pago", () => {
+    const recepcion = { revisadaEn: "2026-11-25T12:00:00.000Z", diferencias: [] };
+    const pago = { plazoDias: 30, vencimiento: "2026-12-24", pagadoEn: null };
+
+    test("actualizar guarda recepción y pago", async () => {
+      const repo = crear();
+      const { id } = await repo.guardar(nuevo());
+      await repo.actualizar(id, { recepcion, pago });
+      expect(await repo.obtener(id)).toMatchObject({ recepcion, pago });
+    });
+
+    test("editar el documento conserva recepción y pago", async () => {
+      const repo = crear();
+      const { id, documento } = await repo.guardar(nuevo());
+      await repo.actualizar(id, { recepcion, pago });
+      await repo.actualizar(id, { documento: { ...documento, folio: "2" } });
+      expect(await repo.obtener(id)).toMatchObject({ recepcion, pago, documento: { folio: "2" } });
+    });
+
+    test("marcar pagada y deshacer", async () => {
+      const repo = crear();
+      const { id } = await repo.guardar(nuevo());
+      await repo.actualizar(id, { pago: { ...pago, pagadoEn: "2026-11-26T10:00:00.000Z" } });
+      expect((await repo.obtener(id))?.pago?.pagadoEn).toBe("2026-11-26T10:00:00.000Z");
+      await repo.actualizar(id, { pago });
+      expect((await repo.obtener(id))?.pago?.pagadoEn).toBeNull();
+    });
+  });
+
   test("guardar devuelve id UUID y creadoEn ISO; obtener lo devuelve igual", async () => {
     const repo = crear();
     const r = await repo.guardar(nuevo());
