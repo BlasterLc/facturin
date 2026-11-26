@@ -8,7 +8,7 @@ Licencia: Apache 2.0.
 
 Todo el diseño está en `docs/superpowers/`.
 
-**Lo que sigue (25-nov):** recepción de facturas y pagos. Lee el [diseño](docs/superpowers/specs/2026-11-25-facturin-recepcion-y-pagos-design.md), abre el [mockup](docs/superpowers/specs/2026-11-25-facturin-recepcion-y-pagos-mockup.html) en el navegador y sigue las [tareas del front](docs/superpowers/specs/2026-11-23-facturin-api-para-pantallas.md#104-qué-falta-en-el-front-en-orden) (guía de pantallas, secciones 9 y 10).
+**Lo que sigue (26-nov):** las pantallas. La lógica ya está conectada en [hooks listos para usar](docs/superpowers/specs/2026-11-23-facturin-api-para-pantallas.md#11-hooks-listos-para-las-pantallas) y la app debe poder usarse en inglés. Para el contexto de recepción y pagos, lee el [diseño](docs/superpowers/specs/2026-11-25-facturin-recepcion-y-pagos-design.md), abre el [mockup](docs/superpowers/specs/2026-11-25-facturin-recepcion-y-pagos-mockup.html) en el navegador y sigue las [tareas del front](docs/superpowers/specs/2026-11-23-facturin-api-para-pantallas.md#104-qué-falta-en-el-front-en-orden) (guía de pantallas, secciones 9 y 10).
 
 Para el resto del contexto, en este orden:
 
@@ -27,9 +27,9 @@ Pendiente de analizar tras las primeras 11 tareas del plan: la [idea de intelige
   - Núcleo (`packages/core`): tipos, normalización, validación, lectura híbrida con consentimiento (`leerDocumento`), controlador del flujo para las pantallas, exportación CSV y el adaptador de Firebase AI Logic (`@facturin/core/firebase`).
   - App web base (`apps/web`, Next.js con exportación estática): inicialización de Firebase AI Logic y App Check, el historial en IndexedDB (`crearRepositorioIndexedDB`) y una página de inicio que muestra el estado de la IA local y permite activarla.
 - Cableado y pantallas de escaneo, revisión, historial y detalle: listos.
-- Inteligencia de costos (alzas, margen, repetidas, libro de precios, mensajes en inglés y español, Remote Config): núcleo listo, falta mostrarla en las pantallas.
-- Recepción y pagos: núcleo, almacenamiento y lectura listos; faltan las pantallas.
-- Falta además: inglés en la interfaz, PWA, despliegue en Hosting con App Check obligatorio, README en inglés y video.
+- Inteligencia de costos (alzas, margen, repetidas, libro de precios, Remote Config), recepción, pagos y exportación a Excel: lógica y hooks listos; faltan las pantallas.
+- Publicado en https://facturin-b6e95.web.app.
+- Falta además: inglés en las pantallas, PWA, README en inglés y video.
 - Comandos, desde la raíz del repo:
 
   ```bash

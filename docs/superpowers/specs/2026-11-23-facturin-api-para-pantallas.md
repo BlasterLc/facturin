@@ -446,6 +446,8 @@ interface ResumenPagos {
 
 ### 10.4 Qué falta en el front, en orden
 
+**La lógica ya está conectada: cada pantalla usa un hook de la [sección 11](#11-hooks-listos-para-las-pantallas) y solo dibuja.**
+
 Si hay que recortar, se quita desde el final.
 
 1. **Resultado al guardar:** factura repetida y alzas con margen y precio sugerido (sección 9; diseño 7.5). Llamar a `cargarConfigRemota()` al abrir la app.
@@ -469,3 +471,101 @@ Fallos vistos el 24-nov, todos del front:
 - No ofrezcas contar una línea con cantidad negativa: `crearDiferencia` lanza error.
 - Corregir la fecha de emisión no recalcula `pago.vencimiento`: ofrece revisar el plazo.
 - Un pago guardado se puede reemplazar, pero no borrar.
+
+## 11. Hooks listos para las pantallas
+
+Viven en `apps/web/src/features/app/hooks/` (la lógica, con pruebas, en `../logica/`). Las secciones 9 y 10 explican las reglas; los hooks ya llaman a las funciones y guardan, así que la pantalla no necesita importar repositorios ni cálculos.
+
+### 11.1 Lo común
+
+`useResultadoGuardado`, `useRecepcion`, `usePago` y `usePagos` entregan:
+
+| Campo | Significado | Qué mostrar |
+|---|---|---|
+| `cargando` | Leyendo el historial | `t.comun.cargando` |
+| `noEncontrado` | No hay un documento con ese id (no en `usePagos`) | `t.comun.noEncontrado` |
+| `falloCargar` y `recargar()` | No se pudo leer | `t.comun.errorCargar` y botón de reintento |
+| `guardando` | Hay un guardado en curso; las llamadas repetidas se ignoran | Botón desactivado |
+| `falloGuardar` | El último guardado falló; lo marcado se conserva | `t.comun.errorGuardar` |
+
+Las acciones que guardan devuelven `Promise<boolean>` (`true` si quedó guardado) y no lanzan. Los hooks con `id` aceptan `null` mientras no haya documento.
+
+### 11.2 Textos e idioma
+
+```tsx
+const { t, idioma, cambiar } = useTextos();
+<h1>{t.pagos.titulo}</h1>
+<button onClick={() => cambiar(idioma === "en" ? "es" : "en")}>{idioma === "en" ? "ES" : "EN"}</button>
+```
+
+Inglés es el idioma por defecto. Los textos están en `features/app/idiomas/es.ts` y `en.ts`; si falta una clave en inglés, no compila. Ahí van también los textos de las pantallas actuales cuando se traduzcan. Los hallazgos de validación y las alertas salen de `mensajeDe(hallazgo, idioma)` (sección 9.3).
+
+### 11.3 Resultado al guardar
+
+El id es el de la fase `guardado` (`estado.id`).
+
+```tsx
+const { resultado, guardarPrecio } = useResultadoGuardado(id);
+resultado?.repetida;                     // Repetida | null
+resultado?.alertas.map((a) => a.margen); // null: preguntar el precio de venta
+await guardarPrecio(alerta.clave, 1690); // entero, con IVA; recalcula los márgenes
+```
+
+"Ignorar" es estado de la pantalla. Boceto en la sección 9.5.
+
+### 11.4 Antes de firmar
+
+```tsx
+const r = useRecepcion(id);
+r.aplica;                      // false en boletas y "otro": no mostrar la recepción
+r.lineas;                      // l.contable false: no ofrecer contar
+r.marcar(l.indice, 8, "falta"); // cuánto llegó bien; se ajusta al rango
+                                // sin cantidad (l.sinCantidad): 0 no llegó, 1 llegó
+r.totalAproximado;             // y l.montoAproximado por línea
+await r.llegoTodo();           // o await r.guardar()
+r.mensaje;                     // "" sin diferencias; sigue el idioma
+r.repetida;                    // aviso
+```
+
+"Revisar después" no llama a nada. Compartir y copiar el mensaje son de la pantalla (reglas en 10.3). Una factura sin ítems solo ofrece "Llegó todo" y "Revisar después".
+
+### 11.5 Pago
+
+```tsx
+const p = usePago(id);
+p.aplica;                      // false en boletas y "otro"
+p.opcion;                      // 0 | 30 | 60 | "otro" | null, ya preseleccionada
+p.sugerencia?.origen;          // "factura" | "condicion" | "proveedor" | "ninguno"
+p.elegir(30);
+p.resuelto?.vencimiento;       // fecha resultante
+p.resuelto?.pideFecha;         // campo de fecha: p.fecha y p.cambiarFecha
+p.resuelto?.ofreceYaPagada;    // casilla: p.yaPagada y p.cambiarYaPagada
+await p.confirmar();           // habilitar solo si p.puedeConfirmar
+```
+
+Los precios de venta se guardan con `useResultadoGuardado().guardarPrecio`.
+
+### 11.6 Pagos
+
+```tsx
+const { pagos, marcarPagada, deshacer } = usePagos();
+pagos?.vencidas;               // también proximas, posteriores, sinPlazo, pagadas
+pagos?.totalPorPagar;          // y totalVencido, totalProximas
+// cada fila: fila.registro, fila.repetida (copia: no suma),
+// fila.sinTotal y fila.diferencias (pedir nota de crédito antes de pagar)
+await marcarPagada(fila.registro.id);
+```
+
+### 11.7 Excel
+
+```tsx
+const { exportar, generando, fallo } = useExportarExcel();
+await exportar(visibles);                                   // historial
+await exportar([registro], `facturin-${registro.documento.folio ?? registro.id.slice(0, 8)}`);
+```
+
+Excel es el botón principal y CSV el secundario; si `fallo`, mostrar `t.excel.error`.
+
+### 11.8 Pendiente, fuera de los hooks
+
+Los mensajes de error de la lectura (fase `error`) y los encabezados del Excel están solo en español.

@@ -9,7 +9,7 @@ import { crearProveedorFirebase } from "@facturin/core/firebase";
 import { crearRepositorioIndexedDB } from "../data/repositorioIndexedDB";
 import { crearRepositorioPlazos } from "../data/repositorioPlazos";
 import { crearRepositorioPrecios } from "../data/repositorioPrecios";
-import { configRemotaActual } from "./configRemota";
+import { cargarConfigRemota, configRemotaActual } from "./configRemota";
 import { inicializarFirebase } from "./firebase";
 
 interface Instancia {
@@ -56,5 +56,7 @@ export function obtenerControlador(): Instancia {
     repositorio: repo
   });
   instancia = { controlador, repositorio: repo, precios: obtenerPrecios() };
+  // Se pide al abrir la app, sin esperarla; nunca rechaza.
+  void cargarConfigRemota();
   return instancia;
 }
