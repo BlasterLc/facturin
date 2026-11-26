@@ -1,7 +1,11 @@
+"use client";
+
 import { MascotaMuestra } from "../../../components/brand/Mascota";
+import { useTextosPortada } from "../hooks/useTextosPortada";
 import { BotonEmpezar, NotaSinInstalar } from "./BotonesLlamado";
 
 export function LlamadoFinal() {
+  const { t } = useTextosPortada();
   return (
     <section aria-labelledby="llamado-titulo" className="overflow-hidden border-t border-border bg-paper">
       <div aria-hidden="true" className="flex h-2">
@@ -15,9 +19,10 @@ export function LlamadoFinal() {
             id="llamado-titulo"
             className="m-0 font-display text-[clamp(2.25rem,5.4vw,4rem)] leading-[1.03] font-medium tracking-[-0.035em] text-balance"
           >
-            Empieza con tu <span className="text-accent">próxima factura</span>
+            {t.llamado.titulo1}
+            <span className="text-accent">{t.llamado.titulo2}</span>
           </h2>
-          <p className="m-0 max-w-[480px] text-lg leading-normal text-ink2">Sácale una foto, revisa los datos y guarda.</p>
+          <p className="m-0 max-w-[480px] text-lg leading-normal text-ink2">{t.llamado.texto}</p>
           <BotonEmpezar />
           <NotaSinInstalar />
         </div>

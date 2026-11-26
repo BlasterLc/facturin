@@ -1,5 +1,6 @@
 import { MascotaDefs } from "../../../components/brand/Mascota";
 import { Encabezado } from "./Encabezado";
+import { Gestion } from "./Gestion";
 import { Hero } from "./Hero";
 import { LlamadoFinal } from "./LlamadoFinal";
 import { Pie } from "./Pie";
@@ -17,6 +18,7 @@ export function Landing() {
         <Principios />
         <Problema />
         <Solucion />
+        <Gestion />
         <LlamadoFinal />
       </main>
       <Pie />

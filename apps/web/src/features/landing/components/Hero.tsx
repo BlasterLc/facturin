@@ -1,10 +1,14 @@
+"use client";
+
 import { Check } from "lucide-react";
 import { MascotaSaluda } from "../../../components/brand/Mascota";
+import { useTextosPortada } from "../hooks/useTextosPortada";
 import { BotonEmpezar, NotaSinInstalar } from "./BotonesLlamado";
 import { MaquetaConsentimientoMovil } from "./maquetas/MaquetaConsentimientoMovil";
 import { MaquetaRevisionEscritorio } from "./maquetas/MaquetaRevisionEscritorio";
 
 export function Hero() {
+  const { t } = useTextosPortada();
   return (
     <section aria-labelledby="hero-titulo" className="relative -mt-[68px] overflow-hidden pt-[68px]">
       <div aria-hidden="true" className="puntos desvanecer-abajo absolute inset-0" />
@@ -13,11 +17,12 @@ export function Hero() {
           id="hero-titulo"
           className="m-0 max-w-[880px] animate-subir font-display text-[clamp(2.5rem,6.4vw,4.75rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance"
         >
-          Saca una foto a la factura. Facturín deja los <span className="text-accent">datos listos</span>.
+          {t.hero.titulo1}
+          <span className="text-accent">{t.hero.titulo2}</span>
+          {t.hero.titulo3}
         </h1>
         <p className="m-0 max-w-[600px] animate-subir text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-normal text-pretty text-ink2 [animation-delay:.12s]">
-          Lee facturas y boletas desde el celular o el computador, revisa que los montos cuadren y guarda. Se lee en tu
-          equipo cuando se puede, y en la nube solo con tu permiso.
+          {t.hero.texto}
         </p>
         <div className="flex animate-subir flex-wrap justify-center gap-3 [animation-delay:.24s]">
           <BotonEmpezar />
@@ -25,7 +30,7 @@ export function Hero() {
             href="#solucion"
             className="box-border flex h-16 items-center justify-center rounded-lg border border-border-strong bg-canvas px-7 text-[17px] font-medium hover:bg-paper"
           >
-            Ver cómo funciona
+            {t.hero.verComoFunciona}
           </a>
         </div>
         <NotaSinInstalar />
@@ -47,7 +52,7 @@ export function Hero() {
             <span className="flex size-6 items-center justify-center rounded-full bg-ok-soft text-ok">
               <Check size={14} />
             </span>
-            Leído en tu equipo
+            {t.hero.leidoEnEquipo}
           </div>
         </div>
       </div>

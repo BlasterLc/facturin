@@ -4,9 +4,9 @@ import { CLASES_FUENTES } from "../fuentes";
 import "./landing.css";
 
 export const metadata: Metadata = {
-  title: "Facturín: lee tus facturas y boletas con una foto",
+  title: "Facturín: read your invoices and receipts from a photo",
   description:
-    "Saca una foto a la factura y Facturín deja los datos listos. Se lee en tu equipo cuando se puede, y en la nube solo con tu permiso.",
+    "Take a photo of the invoice and Facturín leaves the data ready. It reads on your device when it can, and in the cloud only with your permission.",
 };
 
 export default function LandingLayout({ children }: { children: ReactNode }) {
