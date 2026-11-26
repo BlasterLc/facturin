@@ -109,8 +109,8 @@ export const es = {
     avisoReclamoTitulo: "Reclamo formal ante el SII",
     ayudaCompartir: "«Compartir» abre WhatsApp, correo u otra app si tu navegador lo permite. «Copiar» funciona siempre.",
     errorCopiar: "No se pudo copiar. Selecciona el texto y cópialo a mano.",
+    errorCompartir: "No se pudo compartir. Prueba con Copiar.",
     seguirPago: "Seguir: pago",
-    volverFaltaAlgo: "Volver a falta algo",
   },
   pago: {
     titulo: "Pago",

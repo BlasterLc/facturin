@@ -10,9 +10,10 @@ import { RUTA_HISTORIAL } from "../../rutas";
 import { Contenido, Titulo } from "../Marco";
 import { clasesBoton } from "../ui";
 import { FaltaAlgo } from "./FaltaAlgo";
+import { MensajeProveedor } from "./MensajeProveedor";
 import { EstadoLecturaDocumento, Fallo, Vacio, llenar } from "./Piezas";
 
-type Vista = "conteo" | "falta";
+type Vista = "conteo" | "falta" | "mensaje";
 
 /**
  * Antes de firmar: ayuda para contar lo que llegó. "Llegó todo" guarda una recepción sin diferencias;
@@ -51,11 +52,15 @@ export function AntesDeFirmar({
         r={r}
         paso={paso}
         onVolver={() => setVista("conteo")}
-        // El mensaje al proveedor se monta en la Tarea 6; por ahora se sigue al pago.
-        onMensaje={() => onTerminar("recibida")}
+        onMensaje={() => setVista("mensaje")}
         onGuardado={() => onTerminar("recibida")}
       />
     );
+  }
+
+  // Sin diferencias no hay mensaje que ofrecer.
+  if (vista === "mensaje" && listo && r.aplica && r.mensaje !== "") {
+    return <MensajeProveedor mensaje={r.mensaje} onVolver={() => setVista("falta")} onSeguir={() => onTerminar("recibida")} />;
   }
 
   const botonLlegoTodo = (clases: string) => (

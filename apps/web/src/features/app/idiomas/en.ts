@@ -110,8 +110,8 @@ export const en: Textos = {
     avisoReclamoTitulo: "Formal claim with the SII",
     ayudaCompartir: "\"Share\" opens WhatsApp, email or another app if your browser allows it. \"Copy\" always works.",
     errorCopiar: "Could not copy. Select the text and copy it by hand.",
+    errorCompartir: "Could not share. Try Copy instead.",
     seguirPago: "Next: payment",
-    volverFaltaAlgo: "Back to something is missing",
   },
   pago: {
     titulo: "Payment",
