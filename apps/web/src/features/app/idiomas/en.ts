@@ -221,7 +221,6 @@ export const en: Textos = {
     verPrecios: "See suggested prices",
     flete: "Freight",
     fleteBase: "Included in the net amount",
-    impuestoEspecifico: "Specific tax",
     base: "Base {monto}",
     cuadra: "Everything adds up: the items add up to the net amount, and net plus VAT gives the total.",
     cuadraConEspecifico: "Everything adds up: the items add up to the net amount, and net, VAT and specific tax ({nombres}) give the total.",

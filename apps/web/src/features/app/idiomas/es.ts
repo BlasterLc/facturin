@@ -221,7 +221,6 @@ export const es = {
     verPrecios: "Ver precios sugeridos",
     flete: "Flete",
     fleteBase: "Incluido en el neto",
-    impuestoEspecifico: "Impuesto específico",
     base: "Base {monto}",
     cuadra: "Todo cuadra: los ítems suman el neto, y neto más IVA da el total.",
     cuadraConEspecifico: "Todo cuadra: los ítems suman el neto, y neto, IVA e impuesto específico ({nombres}) dan el total.",

@@ -89,7 +89,7 @@ export function Detalle({ id }: { id: string | null }) {
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 md:px-12 md:pt-8">
           <button
             type="button"
-            onClick={() => setVista(null)}
+            onClick={cerrar}
             className="-ml-1 inline-flex h-11 items-center gap-1 rounded-lg text-sm font-medium text-ink2 hover:text-ink md:h-auto"
           >
             <ChevronLeft size={20} aria-hidden="true" />
@@ -419,10 +419,11 @@ function fleteTotal(d: DocumentoExtraido): number | null {
   return con.length === 0 ? null : con.reduce((acc, it) => acc + (it.flete ?? 0), 0);
 }
 
-/** Base del impuesto específico: neto de las líneas que lo llevan; si ninguna lo declara, el neto del documento. */
+/** Base del impuesto específico: solo se puede derivar con un único impuesto adicional y líneas que lo lleven. */
 function baseEspecifico(d: DocumentoExtraido): number | null {
+  if (d.impuestosAdicionales.length !== 1) return null;
   const con = d.items.filter((it) => (it.impuestoEspecifico ?? 0) > 0);
-  if (con.length === 0) return d.neto;
+  if (con.length === 0) return null;
   return con.reduce((acc, it) => acc + (it.netoLinea ?? it.subtotal ?? 0), 0);
 }
 
