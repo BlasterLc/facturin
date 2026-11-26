@@ -22,18 +22,27 @@ export function Vacio({ icono, titulo, children }: { icono: ReactNode; titulo: s
 }
 
 /** Aviso de error con reintento opcional. */
-export function Fallo({ texto, onReintentar }: { texto: string; onReintentar?: () => void }) {
+export function Fallo({ texto, onReintentar, onSalir }: { texto: string; onReintentar?: () => void; onSalir?: () => void }) {
   const { t } = useTextos();
   return (
     <div role="alert" className="flex gap-3 rounded-xl border border-urgent-line/40 bg-urgent-soft p-4 text-urgent">
       <OctagonAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
       <div className="flex flex-col gap-2">
         <span className="text-sm leading-normal">{texto}</span>
-        {onReintentar && (
-          <Boton variante="secundario" className="self-start border-urgent bg-canvas text-urgent" onClick={onReintentar}>
-            <RefreshCw size={18} aria-hidden="true" />
-            {t.comun.reintentar}
-          </Boton>
+        {(onReintentar || onSalir) && (
+          <div className="flex flex-wrap gap-2">
+            {onReintentar && (
+              <Boton variante="secundario" className="self-start border-urgent bg-canvas text-urgent" onClick={onReintentar}>
+                <RefreshCw size={18} aria-hidden="true" />
+                {t.comun.reintentar}
+              </Boton>
+            )}
+            {onSalir && (
+              <Boton variante="secundario" className="self-start bg-canvas" onClick={onSalir}>
+                {t.comun.seguirSinEsto}
+              </Boton>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -71,6 +80,7 @@ export function EstadoLecturaDocumento({
   textoCargando,
   altoBloque,
   bloques,
+  onSalir,
 }: {
   cargando: boolean;
   falloCargar: boolean;
@@ -79,10 +89,12 @@ export function EstadoLecturaDocumento({
   textoCargando: string;
   altoBloque?: number;
   bloques?: number;
+  /** Salida a la etapa siguiente: sin ella, un fallo persistente deja a la persona atrapada. */
+  onSalir?: () => void;
 }) {
   const { t } = useTextos();
-  if (falloCargar) return <Fallo texto={t.comun.errorCargar} onReintentar={recargar} />;
+  if (falloCargar) return <Fallo texto={t.comun.errorCargar} onReintentar={recargar} onSalir={onSalir} />;
   if (cargando) return <Cargando texto={textoCargando} altoBloque={altoBloque} bloques={bloques} />;
-  if (noEncontrado) return <Fallo texto={t.comun.noEncontrado} />;
+  if (noEncontrado) return <Fallo texto={t.comun.noEncontrado} onSalir={onSalir} />;
   return null;
 }

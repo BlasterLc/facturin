@@ -9,6 +9,7 @@ export const es = {
     errorGuardar: "No se pudo guardar. Lo que marcaste sigue aquí: inténtalo de nuevo.",
     errorCargar: "No se pudieron leer los datos guardados en este equipo.",
     noEncontrado: "Este documento ya no está en el historial.",
+    seguirSinEsto: "Seguir sin esto",
   },
   guardado: {
     titulo: "Documento guardado",

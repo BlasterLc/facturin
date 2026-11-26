@@ -10,6 +10,7 @@ export const en: Textos = {
     errorGuardar: "Could not save. What you marked is still here: try again.",
     errorCargar: "Could not read the data stored on this device.",
     noEncontrado: "This document is no longer in the history.",
+    seguirSinEsto: "Continue without this",
   },
   guardado: {
     titulo: "Document saved",

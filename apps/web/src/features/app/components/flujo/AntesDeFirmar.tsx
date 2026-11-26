@@ -130,6 +130,7 @@ export function AntesDeFirmar({
           recargar={r.recargar}
           textoCargando={t.recepcion.cargandoProductos}
           altoBloque={240}
+          onSalir={() => onTerminar("despues")}
         />
       )}
 

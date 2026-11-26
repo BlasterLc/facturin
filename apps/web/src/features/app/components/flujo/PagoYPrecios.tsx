@@ -163,6 +163,7 @@ export function PagoYPrecios({
           textoCargando={t.pago.cargando}
           altoBloque={50}
           bloques={2}
+          onSalir={onTerminar}
         />
       )}
 

@@ -82,7 +82,7 @@ export function ResultadoGuardado({
         </div>
       )}
 
-      {falloCargar && <Fallo texto={t.comun.errorCargar} onReintentar={recargar} />}
+      {falloCargar && <Fallo texto={t.comun.errorCargar} onReintentar={recargar} onSalir={onSeguir} />}
 
       {!falloCargar && cargando && (
         <div aria-busy="true" className="flex flex-col gap-3">
@@ -100,7 +100,7 @@ export function ResultadoGuardado({
         </div>
       )}
 
-      {!falloCargar && !cargando && noEncontrado && <Fallo texto={t.comun.noEncontrado} />}
+      {!falloCargar && !cargando && noEncontrado && <Fallo texto={t.comun.noEncontrado} onSalir={onSeguir} />}
 
       {resultado && !falloCargar && (
         <>
