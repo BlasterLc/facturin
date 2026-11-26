@@ -259,7 +259,7 @@ function Lectura({
               </Bloque>
             )}
 
-            <Bloque titulo={t.detalle.datos}>
+            <Bloque titulo={t.formulario.datos}>
               <dl className="flex flex-col rounded-xl border border-border md:grid md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:gap-x-6 md:gap-y-5 md:p-5">
                 <Dato etiqueta={t.campos.proveedor} className="max-md:hidden">
                   {d.emisor ?? "—"}
@@ -285,7 +285,7 @@ function Lectura({
               </dl>
             </Bloque>
 
-            <Bloque titulo={t.detalle.items}>
+            <Bloque titulo={t.formulario.items}>
               {d.items.length === 0 ? (
                 <p className="rounded-xl border border-border px-4 py-6 text-center text-sm text-ink2">{t.detalle.sinItemsDoc}</p>
               ) : (
@@ -293,7 +293,7 @@ function Lectura({
               )}
             </Bloque>
 
-            <Bloque titulo={t.detalle.montos}>
+            <Bloque titulo={t.formulario.montos}>
               <MontosLectura documento={d} />
               {estado === "cuadra" ? (
                 <p className="text-[13px] text-ink2">{textoCuadra(d, t)}</p>

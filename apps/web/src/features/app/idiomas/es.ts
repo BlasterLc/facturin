@@ -1,6 +1,6 @@
 /** Textos de las pantallas en español. `en.ts` debe tener las mismas claves: si falta una, no compila. */
 export const es = {
-  navegacion: { escanear: "Escanear", historial: "Historial", pagos: "Pagos" },
+  navegacion: { escanear: "Escanear", historial: "Historial", pagos: "Pagos", portada: "Facturín, ir a la portada", principal: "Principal" },
   idioma: { etiqueta: "Idioma", es: "Español", en: "English" },
   comun: {
     cargando: "Cargando…",
@@ -15,7 +15,6 @@ export const es = {
     volverInicio: "Volver al inicio",
     escribirAMano: "Escribir los datos a mano",
     guardando: "Guardando…",
-    ignorar: "Ignorar",
   },
   guardado: {
     titulo: "Documento guardado",
@@ -245,9 +244,6 @@ export const es = {
     siguenAqui: "Tus cambios siguen aquí: puedes intentar de nuevo.",
     editado: "editado",
     sinItemsDoc: "Este documento no tiene ítems.",
-    datos: "Datos del documento",
-    items: "Ítems",
-    montos: "Montos",
     guardado: "Guardado",
     descuentoCon: (monto: string) => `· descuento ${monto}`,
   },
@@ -343,7 +339,7 @@ export const es = {
     cuadranConDetalles: "Los montos cuadran, pero hay detalles que conviene mirar.",
     cuadraNoBasta: "Cuadra no quiere decir que esté todo bien: revisa los datos antes de guardar.",
     cuadra: "La lectura cuadra",
-    hay: (resumen: string) => `Hay ${resumen}`,
+    hay: (_total: number, resumen: string) => `Hay ${resumen}`,
     y: (a: string, b: string) => `${a} y ${b}`,
     montosPorRevisar: (n: number) => `${n} ${n === 1 ? "monto" : "montos"} por revisar`,
     datosPorRevisar: (n: number) => `${n} ${n === 1 ? "dato" : "datos"} por revisar`,

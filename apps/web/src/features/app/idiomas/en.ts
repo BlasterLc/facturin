@@ -1,7 +1,7 @@
 import type { Textos } from "./es";
 
 export const en: Textos = {
-  navegacion: { escanear: "Scan", historial: "History", pagos: "Payments" },
+  navegacion: { escanear: "Scan", historial: "History", pagos: "Payments", portada: "Facturín, go to the home page", principal: "Main" },
   idioma: { etiqueta: "Language", es: "Español", en: "English" },
   comun: {
     cargando: "Loading…",
@@ -16,7 +16,6 @@ export const en: Textos = {
     volverInicio: "Back to start",
     escribirAMano: "Write the data by hand",
     guardando: "Saving…",
-    ignorar: "Ignore",
   },
   guardado: {
     titulo: "Document saved",
@@ -245,9 +244,6 @@ export const en: Textos = {
     siguenAqui: "Your changes are still here: you can try again.",
     editado: "edited",
     sinItemsDoc: "This document has no items.",
-    datos: "Document details",
-    items: "Items",
-    montos: "Amounts",
     guardado: "Saved",
     descuentoCon: (monto: string) => `· discount ${monto}`,
   },
@@ -343,12 +339,12 @@ export const en: Textos = {
     cuadranConDetalles: "The amounts add up, but there are details worth checking.",
     cuadraNoBasta: "Adding up does not mean everything is fine: check the data before saving.",
     cuadra: "The reading adds up",
-    hay: (resumen: string) => `There are ${resumen}`,
+    hay: (total: number, resumen: string) => `${total === 1 ? "There is" : "There are"} ${resumen}`,
     y: (a: string, b: string) => `${a} and ${b}`,
     montosPorRevisar: (n: number) => `${n} ${n === 1 ? "amount" : "amounts"} to review`,
-    datosPorRevisar: (n: number) => `${n} ${n === 1 ? "item" : "items"} to review`,
+    datosPorRevisar: (n: number) => `${n} ${n === 1 ? "field" : "fields"} to review`,
     lineasParaMirar: (n: number) => `${n} ${n === 1 ? "line" : "lines"} to look at`,
-    datosParaMirar: (n: number) => `${n} ${n === 1 ? "item" : "items"} to look at`,
+    datosParaMirar: (n: number) => `${n} ${n === 1 ? "field" : "fields"} to look at`,
   },
   cierres: {
     noLeidoTitulo: "The document was not read",

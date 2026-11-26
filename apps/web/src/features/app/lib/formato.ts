@@ -65,5 +65,6 @@ export function resumenRevision(v: Validacion, t: Textos): string {
     const lineas = v.advertencias.every((h) => numeroDeLinea(h.campo) !== null);
     partes.push(lineas ? t.revision.lineasParaMirar(v.advertencias.length) : t.revision.datosParaMirar(v.advertencias.length));
   }
-  return partes.length === 0 ? t.revision.cuadra : t.revision.hay(partes.length === 2 ? t.revision.y(partes[0], partes[1]) : partes[0]);
+  const total = v.errores.length + v.advertencias.length;
+  return partes.length === 0 ? t.revision.cuadra : t.revision.hay(total, partes.length === 2 ? t.revision.y(partes[0], partes[1]) : partes[0]);
 }

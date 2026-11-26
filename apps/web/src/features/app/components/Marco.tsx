@@ -37,11 +37,11 @@ export function Marco({
     <div className="flex min-h-dvh flex-col">
       {navegacion !== "ninguna" && (
         <header className="hidden h-16 shrink-0 items-center gap-8 border-b border-border bg-canvas px-12 md:flex">
-          <Link href="/" aria-label="Facturín, ir a la portada" className="rounded-lg">
+          <Link href="/" aria-label={t.navegacion.portada} className="rounded-lg">
             <Marca tamanoTexto="text-xl" />
           </Link>
           {conNavegacion && (
-            <nav aria-label="Principal" className="flex items-center gap-1">
+            <nav aria-label={t.navegacion.principal} className="flex items-center gap-1">
               {SECCIONES.map((s) => (
                 <Link
                   key={s.clave}
@@ -76,7 +76,7 @@ export function Marco({
 
       {conNavegacion && (
         <nav
-          aria-label="Principal"
+          aria-label={t.navegacion.principal}
           className="vidrio fixed inset-x-4 bottom-4 z-20 grid grid-cols-3 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"
         >
           {SECCIONES.map(({ clave, href, Icono }) => (
