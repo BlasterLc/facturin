@@ -171,7 +171,7 @@ export function Pagos() {
                 </div>
               </dl>
               {copias > 0 && <p className="text-[13px] leading-normal text-attn">{t.pagos.copiaNoSuma(copias)}</p>}
-              {pagos.sinPlazo.length > 0 && <p className="text-[13px] leading-normal text-ink2">{t.pagos.sinPlazoAparte(pesos(sumaSinPlazo))}</p>}
+              {pagos.sinPlazo.some((f) => !f.repetida) && <p className="text-[13px] leading-normal text-ink2">{t.pagos.sinPlazoAparte(pesos(sumaSinPlazo))}</p>}
             </section>
           </aside>
 
@@ -179,7 +179,8 @@ export function Pagos() {
             {GRUPOS.map(({ clave, tono }) => {
               const filas = pagos[clave];
               if (filas.length === 0) return null;
-              const suma = filas.filter((f) => !f.repetida).reduce((s, f) => s + (f.registro.documento.total ?? 0), 0);
+              const propias = filas.filter((f) => !f.repetida);
+              const suma = propias.reduce((s, f) => s + (f.registro.documento.total ?? 0), 0);
               const alerta = tono === "alerta";
               return (
                 <section key={clave} className="flex flex-col gap-2">
@@ -188,9 +189,11 @@ export function Pagos() {
                       {alerta && <OctagonAlert size={18} aria-hidden="true" />}
                       {t.pagos[clave]}
                     </h2>
-                    <span className="text-[13px] whitespace-nowrap text-ink2 tabular-nums">
-                      {filas.length} · {pesos(suma)}
-                    </span>
+                    {propias.length > 0 && (
+                      <span className="text-[13px] whitespace-nowrap text-ink2 tabular-nums">
+                        {propias.length} · {pesos(suma)}
+                      </span>
+                    )}
                   </div>
                   <ul className={`flex list-none flex-col overflow-hidden rounded-xl border ${alerta ? "border-urgent-line/40 bg-urgent-soft/30" : "border-border"} ${clave === "pagadas" ? "bg-paper" : ""}`}>
                     {filas.map((fila) => (
