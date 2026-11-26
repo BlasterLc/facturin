@@ -122,7 +122,7 @@ export function PantallaRevision({
       )}
 
       <div
-        className={`flex min-w-0 flex-col gap-6 md:items-start md:gap-8 ${urlImagen ? "md:grid md:grid-cols-[minmax(0,380px)_minmax(0,1fr)]" : ""}`}
+        className={`flex min-w-0 flex-col gap-6 md:items-start md:gap-8 ${urlImagen ? "lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start" : ""}`}
       >
         {urlImagen && <FotoDocumento url={urlImagen} className="md:min-w-0" />}
         <div className="min-w-0">

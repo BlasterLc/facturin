@@ -83,7 +83,7 @@ export function FormularioDocumento({
         <h2 id="titulo-datos" className="text-xl leading-tight font-medium tracking-[-0.005em]">
           {t.formulario.datos}
         </h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))] md:gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] md:gap-4">
           <Campo id="emisor" etiqueta={t.campos.proveedor} hallazgos={h("emisor")} className="col-span-2 md:col-span-1">
             <EntradaTexto id="emisor" valor={documento.emisor} onCambiar={(v) => cambiar("emisor", v)} hallazgos={h("emisor")} />
           </Campo>
