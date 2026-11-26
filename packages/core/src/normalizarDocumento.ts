@@ -12,10 +12,33 @@ function deLista<T extends string>(valor: unknown, permitidos: readonly T[], por
   return (permitidos as readonly string[]).includes(limpio) ? (limpio as T) : porDefecto;
 }
 
+// Textos que el modelo escribe cuando el documento no trae el dato. Tratados como dato
+// real, un código "N/A" juntaría productos distintos en una misma clave.
+const CAMPO = "(?:(?:receptor|cliente|emisor|c[oó]digo|nombre(?: del (?:cliente|receptor|emisor))?) )?";
+const SIN_DATO = [
+  "n ?\\/ ?a",
+  "none",
+  "null",
+  "undefined",
+  "unknown(?: (?:customer|receiver|issuer|code))?",
+  "-+",
+  "(?:.* )?not (?:available|provided|found|specified|applicable)",
+  `${CAMPO}(?:desconocid[oa]|no (?:disponible|aplica|especificad[oa]|encontrad[oa]|identificad[oa]))`,
+  "sin (?:informaci[oó]n|datos|c[oó]digo|nombre)",
+];
+const RELLENO = new RegExp(`^(?:${SIN_DATO.join("|")})$`, "i");
+// El modelo a veces repite el nombre del campo cuando no hay receptor.
+const ECO_RECEPTOR = /^(?:receptor|customer(?: name)?)\s*:?$/i;
+
 function texto(valor: unknown): string | null {
   if (valor === null || valor === undefined) return null;
   const s = String(valor).trim();
-  return s === "" ? null : s;
+  return s === "" || RELLENO.test(s) ? null : s;
+}
+
+function receptor(valor: unknown): string | null {
+  const s = texto(valor);
+  return s !== null && ECO_RECEPTOR.test(s) ? null : s;
 }
 
 function objeto(valor: unknown): Record<string, unknown> {
@@ -34,8 +57,8 @@ export function normalizarDocumento(crudo: unknown): DocumentoExtraido {
     ...(fechaVencimiento !== null && { fechaVencimiento }),
     tipoDocumento: deLista(c.tipoDocumento, TIPOS_DOCUMENTO, "otro"),
     emisor: texto(c.emisor),
-    rutEmisor: normalizarRut(c.rutEmisor),
-    receptor: texto(c.receptor),
+    rutEmisor: normalizarRut(texto(c.rutEmisor)),
+    receptor: receptor(c.receptor),
     folio: texto(c.folio),
     fecha: normalizarFecha(c.fecha),
     items: items.map((crudoItem): ItemDocumento => {

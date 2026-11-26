@@ -116,6 +116,16 @@ describe("crearProveedorFirebase().extraer", () => {
     expect(partes.some((p: { text?: string }) => typeof p.text === "string" && p.text.length > 0)).toBe(true);
   });
 
+  it("pide las fechas tal como están impresas, para que el día y el mes los ordene el código", async () => {
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    const instruccion: string = generateContent.mock.calls[0][0].find((p: { text?: string }) => p.text).text;
+    expect(instruccion).toMatch(/issue date copied exactly as printed/);
+    expect(instruccion).toMatch(/due date copied exactly as printed/);
+    expect(instruccion).toMatch(/day first/);
+    expect(instruccion).not.toMatch(/YYYY-MM-DD|\d{4}-\d{2}-\d{2}/);
+  });
+
   it.each(["image/webp", "application/pdf", ""])(
     "rechaza el tipo %p antes de llamar al modelo",
     async (tipo) => {

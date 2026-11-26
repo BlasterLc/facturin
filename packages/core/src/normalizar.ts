@@ -32,6 +32,12 @@ function partesDeFechaEnTexto(s: string): [number, number, number] | null {
   return m === null ? null : [+r[3], m, +r[1]];
 }
 
+// Fechas con el año de dos dígitos, día primero: "29-07-24".
+function partesDeFechaCorta(s: string): [number, number, number] | null {
+  const r = /(?<!\d)(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})(?!\d)/.exec(s);
+  return r ? [2000 + +r[3], +r[2], +r[1]] : null;
+}
+
 export function normalizarFecha(valor: unknown): string | null {
   if (!valor) return null;
   const s = String(valor).trim();
@@ -50,7 +56,7 @@ export function normalizarFecha(valor: unknown): string | null {
       m = +r[2];
       d = +r[3];
     } else {
-      const partes = partesDeFechaEnTexto(s);
+      const partes = partesDeFechaEnTexto(s) ?? partesDeFechaCorta(s);
       if (!partes) return null;
       [a, m, d] = partes;
     }

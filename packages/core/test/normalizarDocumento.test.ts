@@ -39,6 +39,36 @@ describe("normalizarDocumento", () => {
     expect(doc.rutEmisor).toBe("12345678-5");
   });
 
+  it.each(["N/A", "n/a", " N / A ", "Not available", "Customer name not available", "not found", "none", "null", "unknown", "No disponible", "-", "desconocido", "Desconocida", "receptor desconocido", "Cliente desconocido", "Nombre del cliente no disponible", "Código no especificado", "Sin información", "Unknown customer"])(
+    "el texto de relleno %p pasa a null",
+    (relleno) => {
+      const doc = normalizarDocumento({
+        emisor: relleno,
+        receptor: relleno,
+        folio: relleno,
+        rutEmisor: relleno,
+        items: [{ codigo: relleno, descripcion: relleno }],
+      });
+      expect(doc).toMatchObject({ emisor: null, receptor: null, folio: null, rutEmisor: null });
+      expect(doc.items[0]).toMatchObject({ codigo: null, descripcion: "" });
+    },
+  );
+
+  it.each(["receptor", "Receptor:", "Customer name", "customer"])("un receptor que repite el nombre del campo (%p) pasa a null", (eco) => {
+    expect(normalizarDocumento({ receptor: eco }).receptor).toBeNull();
+  });
+
+  it("conserva textos reales que se parecen a un relleno", () => {
+    const doc = normalizarDocumento({
+      emisor: "El Desconocido SpA",
+      receptor: "Nadia Nuñez",
+      folio: "0",
+      items: [{ codigo: "NA-120", descripcion: "Bebida sin azúcar, no aplica descuento" }],
+    });
+    expect(doc).toMatchObject({ emisor: "El Desconocido SpA", receptor: "Nadia Nuñez", folio: "0" });
+    expect(doc.items[0]).toMatchObject({ codigo: "NA-120", descripcion: "Bebida sin azúcar, no aplica descuento" });
+  });
+
   it("categoría ausente pasa a otro", () => {
     expect(normalizarDocumento({}).categoria).toBe("otro");
   });

@@ -36,6 +36,18 @@ describe("normalizarFecha", () => {
     expect(normalizarFecha("1 de setiembre de 2023")).toBe("2023-09-01");
     expect(normalizarFecha("31 de diciembre de 2024")).toBe("2024-12-31");
   });
+  it("lee primero el día y entiende el año de dos dígitos", () => {
+    expect(normalizarFecha("07/05/2020")).toBe("2020-05-07");
+    expect(normalizarFecha("07/05/20")).toBe("2020-05-07");
+    expect(normalizarFecha("29-07-24")).toBe("2024-07-29");
+    expect(normalizarFecha("Emisión: 29.07.24")).toBe("2024-07-29");
+  });
+  it("no toma como año corto un número incompleto o más largo", () => {
+    expect(normalizarFecha("31/02/24")).toBeNull();
+    expect(normalizarFecha("29/07/202")).toBeNull();
+    expect(normalizarFecha("129/07/24")).toBeNull();
+    expect(normalizarFecha("2024-13-01")).toBeNull();
+  });
   it("rechaza fechas en texto incompletas o imposibles", () => {
     expect(normalizarFecha("31 de febrero de 2024")).toBeNull();
     expect(normalizarFecha("4 de marzo")).toBeNull();
