@@ -11,6 +11,17 @@ export const en: Textos = {
     errorCargar: "Could not read the data stored on this device.",
     noEncontrado: "This document is no longer in the history.",
   },
+  guardado: {
+    titulo: "Document saved",
+    sinProveedor: "No supplier",
+    folio: "No.",
+    guardadoEl: "Saved",
+    horaLocal: "This device's time",
+    otro: "Scan another document",
+    ver: "View the document",
+    historial: "Go to history",
+    enHistorial: "It is in this device's history.",
+  },
   resultado: {
     alzas: "Went up since this supplier's last invoice",
     vendesA: "You sell at",

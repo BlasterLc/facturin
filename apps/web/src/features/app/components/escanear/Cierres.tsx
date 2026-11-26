@@ -1,9 +1,10 @@
 "use client";
 
-import type { RegistroDocumento } from "@facturin/core";
+import { fechaLocal, type RegistroDocumento } from "@facturin/core";
 import { CircleCheck, FileText, OctagonAlert, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useTextos } from "../../hooks/useTextos";
 import { fecha, pesos } from "../../lib/formato";
 import { textoTipo } from "../../lib/textos";
 import { rutaDetalle, RUTA_HISTORIAL } from "../../rutas";
@@ -85,46 +86,56 @@ export function PantallaError({
 }
 
 export function PantallaGuardado({ registro, onOtro }: { registro: RegistroDocumento | null; onOtro: () => void }) {
+  const { t } = useTextos();
+  const momento = registro ? new Date(registro.creadoEn) : null;
+  const momentoValido = momento !== null && !Number.isNaN(momento.getTime());
   return (
     <Cierre
       icono={<CircleCheck size={40} aria-hidden="true" className="text-ok" />}
-      titulo="Documento guardado"
+      titulo={t.guardado.titulo}
       acciones={
         <>
           <Boton variante="primario" tamano="grande" onClick={onOtro}>
-            Escanear otro documento
+            {t.guardado.otro}
           </Boton>
           {registro ? (
             <Link href={rutaDetalle(registro.id)} className={clasesBoton("secundario")}>
-              Ver el documento
+              {t.guardado.ver}
             </Link>
           ) : null}
           <Link href={RUTA_HISTORIAL} className={clasesBoton("fantasma")}>
-            Ir al historial
+            {t.guardado.historial}
           </Link>
         </>
       }
     >
       {registro ? (
         <div className="mt-2 flex flex-col gap-1 rounded-xl border border-border p-4 text-ink">
-          <span className="text-[15px] font-medium">{registro.documento.emisor ?? "Sin proveedor"}</span>
+          <span className="text-[15px] font-medium">{registro.documento.emisor ?? t.guardado.sinProveedor}</span>
           <span className="text-[13px] text-ink2">
             {textoTipo(registro.documento.tipoDocumento)}
             {registro.documento.folio && (
               <>
                 {" "}
-                <span className="font-mono text-xs">N° {registro.documento.folio}</span>
+                <span className="font-mono text-xs">{t.guardado.folio} {registro.documento.folio}</span>
               </>
             )}{" "}
             · {fecha(registro.documento.fecha)}
           </span>
+          {momento && momentoValido && (
+            <span className="num text-[13px] text-ink2">
+              {t.guardado.guardadoEl}: {fecha(fechaLocal(momento))},{" "}
+              {momento.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false })} ·{" "}
+              {t.guardado.horaLocal}
+            </span>
+          )}
           <div className="mt-2 flex items-end justify-between gap-3">
             <Origen origen={registro.procedencia} leido chico />
             <span className="num text-2xl font-medium tracking-[-0.01em]">{pesos(registro.documento.total)}</span>
           </div>
         </div>
       ) : (
-        "Quedó en el historial de este equipo."
+        t.guardado.enHistorial
       )}
     </Cierre>
   );

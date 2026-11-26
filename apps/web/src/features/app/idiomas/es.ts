@@ -10,6 +10,17 @@ export const es = {
     errorCargar: "No se pudieron leer los datos guardados en este equipo.",
     noEncontrado: "Este documento ya no está en el historial.",
   },
+  guardado: {
+    titulo: "Documento guardado",
+    sinProveedor: "Sin proveedor",
+    folio: "N°",
+    guardadoEl: "Guardado",
+    horaLocal: "Hora de este equipo",
+    otro: "Escanear otro documento",
+    ver: "Ver el documento",
+    historial: "Ir al historial",
+    enHistorial: "Quedó en el historial de este equipo.",
+  },
   resultado: {
     alzas: "Subieron desde la última factura de este proveedor",
     vendesA: "Vendes a",

@@ -7,7 +7,8 @@ import { useFlujo } from "../../hooks/useFlujo";
 import { useUrlObjeto } from "../../hooks/useUrlObjeto";
 import { TEXTO_SOLO_IMAGENES, TIPOS_IMAGEN } from "../../lib/textos";
 import { Marco } from "../Marco";
-import { PantallaError, PantallaGuardado, PantallaNoLeido } from "./Cierres";
+import { PostGuardado } from "../flujo/PostGuardado";
+import { PantallaError, PantallaNoLeido } from "./Cierres";
 import { PantallaInicio } from "./Inicio";
 import { DialogoNube, PantallaLeyendo } from "./Leyendo";
 import { PantallaRevision } from "./Revision";
@@ -146,9 +147,12 @@ export function Escanear() {
 
     case "guardado":
       return (
-        <Marco seccion="escanear">
-          <PantallaGuardado registro={ultimoGuardado?.id === estado.id ? ultimoGuardado : null} onOtro={volver} />
-        </Marco>
+        <PostGuardado
+          key={estado.id}
+          id={estado.id}
+          registro={ultimoGuardado?.id === estado.id ? ultimoGuardado : null}
+          onOtro={volver}
+        />
       );
 
     default:
