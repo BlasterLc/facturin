@@ -18,7 +18,7 @@ const SECCIONES = [
 
 /**
  * Marco de las pantallas de gestión. En escritorio, una barra superior con la marca, la navegación
- * y el selector de idioma; en el celular, la navegación va abajo, en una barra de vidrio, y el
+ * y el selector de idioma; en el celular, la navegación va abajo, en una barra opaca, y el
  * selector arriba a la derecha. `navegacion: "marca"` deja solo la marca (lecturas en curso) y
  * `"ninguna"` la quita (revisión, que tiene sus propias acciones).
  */
@@ -80,7 +80,7 @@ export function Marco({
       {conNavegacion && (
         <nav
           aria-label={t.navegacion.principal}
-          className="vidrio fixed inset-x-4 bottom-4 z-20 grid grid-cols-3 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"
+          className="bg-canvas fixed inset-x-4 bottom-4 z-20 grid grid-cols-3 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"
         >
           {SECCIONES.map(({ clave, href, Icono }) => (
             <Link

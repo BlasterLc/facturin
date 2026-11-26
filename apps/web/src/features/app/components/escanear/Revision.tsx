@@ -131,7 +131,7 @@ export function PantallaRevision({
         </div>
       </div>
 
-      <div className="vidrio fixed inset-x-0 bottom-0 z-20 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
+      <div className="bg-canvas fixed inset-x-0 bottom-0 z-20 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
         {botonGuardar("", "grande")}
         <Boton variante="fantasma" onClick={() => onDescartar(editado)}>
           {t.revision.descartar}

@@ -337,7 +337,7 @@ export function PagoYPrecios({
             )}
           </div>
 
-          <div className="vidrio fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
+          <div className="bg-canvas fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
             {botonConfirmar(`${clasesPrimarioGrande} w-full`)}
             {botonSaltar(clasesFantasma)}
             {modo === "flujo" && (

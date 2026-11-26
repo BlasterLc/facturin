@@ -91,7 +91,7 @@ export function DialogoNube({
       onClick={(e) => {
         if (e.target === e.currentTarget) onCerrar();
       }}
-      className="vidrio fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl shadow-hoja backdrop:bg-scrim md:inset-0 md:m-auto md:h-fit md:max-w-[520px] md:rounded-2xl"
+      className="bg-canvas fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl shadow-hoja backdrop:bg-scrim md:inset-0 md:m-auto md:h-fit md:max-w-[520px] md:rounded-2xl"
     >
       <div className="flex flex-col gap-4 px-4 pt-3 pb-6 md:gap-5 md:p-6">
         <div aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-border-strong md:hidden" />
