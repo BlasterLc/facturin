@@ -76,6 +76,9 @@ export const es = {
     compartir: "Compartir",
     copiar: "Copiar",
     copiado: "Copiado",
+    marcaPorRecibir: "Por recibir",
+    marcaConFaltantes: "Con faltantes",
+    marcaRecibida: "Recibida",
     avisoReclamo:
       "Este mensaje no reemplaza el reclamo formal: tienes 8 días corridos desde que el SII recibe la factura.",
     subtitulo: "Cuenta lo que llegó antes de firmarle al repartidor. Marcar es solo una ayuda para contar.",

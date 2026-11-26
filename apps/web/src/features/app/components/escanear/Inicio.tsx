@@ -1,10 +1,15 @@
 "use client";
 
 import type { OrigenRegistro } from "@facturin/core";
-import { Camera, FileText, Pencil, Upload } from "lucide-react";
+import { Camera, ChevronRight, CreditCard, FileText, Package, Pencil, Upload } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState, type DragEvent } from "react";
 import { Marca } from "../../../../components/brand/Logo";
+import { useAvisos } from "../../hooks/useAvisos";
 import { useIALocal } from "../../hooks/useIALocal";
+import { useTextos } from "../../hooks/useTextos";
+import { pesos } from "../../lib/formato";
+import { RUTA_HISTORIAL, RUTA_PAGOS } from "../../rutas";
 import { Contenido, Titulo } from "../Marco";
 import { Aviso, Boton, Contadores, IconoEquipo, IconoNube, Tarjeta } from "../ui";
 
@@ -89,6 +94,8 @@ export function PantallaInicio({
         <p className="text-xs tracking-[0.01em] text-muted">Acércate, con buena luz y de frente. Se aceptan fotos JPG y PNG.</p>
       </div>
 
+      <AvisosInicio />
+
       <div className="grid items-start gap-3 md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] md:gap-6">
         <section
           aria-label="Subir documento"
@@ -133,6 +140,47 @@ export function PantallaInicio({
         </div>
       </div>
     </Contenido>
+  );
+}
+
+/** Las dos tarjetas de aviso solo aparecen con cifra mayor que cero; si no hay datos, no muestran nada. */
+function AvisosInicio() {
+  const { avisos } = useAvisos();
+  const { t } = useTextos();
+  if (!avisos || (avisos.porRecibir === 0 && avisos.pagosUrgentes === 0)) return null;
+
+  const claseTarjeta =
+    "flex min-h-16 items-center gap-3 rounded-xl border border-border bg-canvas px-4 py-3 text-ink no-underline hover:bg-paper";
+
+  return (
+    <div className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] md:gap-4">
+      {avisos.porRecibir > 0 && (
+        <Link href={RUTA_HISTORIAL} className={claseTarjeta}>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-strong">
+            <Package size={20} aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-grow flex-col gap-0.5">
+            <span className="text-[15px] leading-snug font-medium">{t.avisos.porRecibir(avisos.porRecibir)}</span>
+            <span className="text-[13px] leading-snug text-ink2">{t.avisos.cuentaAntesDeFirmar}</span>
+          </span>
+          <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-ink2" />
+        </Link>
+      )}
+      {avisos.pagosUrgentes > 0 && (
+        <Link href={RUTA_PAGOS} className={claseTarjeta}>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-urgent-soft text-urgent">
+            <CreditCard size={20} aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-grow flex-col gap-0.5">
+            <span className="text-[15px] leading-snug font-medium">{t.avisos.pagosUrgentes(avisos.pagosUrgentes)}</span>
+            <span className="text-[13px] leading-snug text-ink2">
+              {t.avisos.detallePagos(avisos.vencidas, pesos(avisos.totalUrgente))}
+            </span>
+          </span>
+          <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-ink2" />
+        </Link>
+      )}
+    </div>
   );
 }
 

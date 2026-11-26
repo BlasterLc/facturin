@@ -77,6 +77,9 @@ export const en: Textos = {
     compartir: "Share",
     copiar: "Copy",
     copiado: "Copied",
+    marcaPorRecibir: "To receive",
+    marcaConFaltantes: "With missing items",
+    marcaRecibida: "Received",
     avisoReclamo:
       "This message does not replace a formal claim: you have 8 calendar days from the date Chile's tax service (SII) receives the invoice.",
     subtitulo: "Count what arrived before you sign for it. Ticking items off is only a counting aid.",
