@@ -1,21 +1,26 @@
-import { History, ScanLine } from "lucide-react";
+"use client";
+
+import { CreditCard, History, ScanLine } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Marca } from "../../../components/brand/Logo";
-import { RUTA_ESCANEAR, RUTA_HISTORIAL } from "../rutas";
+import { useTextos } from "../hooks/useTextos";
+import { RUTA_ESCANEAR, RUTA_HISTORIAL, RUTA_PAGOS } from "../rutas";
+import { SelectorIdioma } from "./SelectorIdioma";
 
-export type Seccion = "escanear" | "historial";
+export type Seccion = "escanear" | "historial" | "pagos";
 
 const SECCIONES = [
-  { clave: "escanear", href: RUTA_ESCANEAR, texto: "Escanear", Icono: ScanLine },
-  { clave: "historial", href: RUTA_HISTORIAL, texto: "Historial", Icono: History },
+  { clave: "escanear", href: RUTA_ESCANEAR, Icono: ScanLine },
+  { clave: "historial", href: RUTA_HISTORIAL, Icono: History },
+  { clave: "pagos", href: RUTA_PAGOS, Icono: CreditCard },
 ] as const;
 
 /**
- * Marco de las pantallas de gestión. En escritorio, una barra superior con la marca y
- * la navegación; en el celular, la navegación va abajo, en una barra de vidrio.
- * `navegacion: "marca"` deja solo la marca (lecturas en curso) y `"ninguna"` la quita
- * (revisión, que tiene sus propias acciones).
+ * Marco de las pantallas de gestión. En escritorio, una barra superior con la marca, la navegación
+ * y el selector de idioma; en el celular, la navegación va abajo, en una barra de vidrio, y el
+ * selector arriba a la derecha. `navegacion: "marca"` deja solo la marca (lecturas en curso) y
+ * `"ninguna"` la quita (revisión, que tiene sus propias acciones).
  */
 export function Marco({
   seccion,
@@ -26,6 +31,7 @@ export function Marco({
   navegacion?: "completa" | "marca" | "ninguna";
   children: ReactNode;
 }) {
+  const { t } = useTextos();
   const conNavegacion = navegacion === "completa";
   return (
     <div className="flex min-h-dvh flex-col">
@@ -45,12 +51,23 @@ export function Marco({
                     s.clave === seccion ? "bg-accent-soft text-accent-strong" : "text-ink2 hover:bg-paper"
                   }`}
                 >
-                  {s.texto}
+                  {t.navegacion[s.clave]}
                 </Link>
               ))}
             </nav>
           )}
+          {conNavegacion && (
+            <div className="ml-auto">
+              <SelectorIdioma />
+            </div>
+          )}
         </header>
+      )}
+
+      {conNavegacion && (
+        <div className="flex justify-end px-4 pt-3 md:hidden">
+          <SelectorIdioma />
+        </div>
       )}
 
       <main className="flex-1">
@@ -60,9 +77,9 @@ export function Marco({
       {conNavegacion && (
         <nav
           aria-label="Principal"
-          className="vidrio fixed inset-x-4 bottom-4 z-20 grid grid-cols-2 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"
+          className="vidrio fixed inset-x-4 bottom-4 z-20 grid grid-cols-3 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"
         >
-          {SECCIONES.map(({ clave, href, texto, Icono }) => (
+          {SECCIONES.map(({ clave, href, Icono }) => (
             <Link
               key={clave}
               href={href}
@@ -72,7 +89,7 @@ export function Marco({
               }`}
             >
               <Icono size={20} aria-hidden="true" />
-              {texto}
+              {t.navegacion[clave]}
             </Link>
           ))}
         </nav>

@@ -1,6 +1,7 @@
 /** Textos de las pantallas en español. `en.ts` debe tener las mismas claves: si falta una, no compila. */
 export const es = {
   navegacion: { escanear: "Escanear", historial: "Historial", pagos: "Pagos" },
+  idioma: { etiqueta: "Idioma", es: "Español", en: "English" },
   comun: {
     cargando: "Cargando…",
     reintentar: "Reintentar",

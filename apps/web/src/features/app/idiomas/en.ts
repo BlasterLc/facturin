@@ -2,6 +2,7 @@ import type { Textos } from "./es";
 
 export const en: Textos = {
   navegacion: { escanear: "Scan", historial: "History", pagos: "Payments" },
+  idioma: { etiqueta: "Language", es: "Español", en: "English" },
   comun: {
     cargando: "Loading…",
     reintentar: "Try again",
