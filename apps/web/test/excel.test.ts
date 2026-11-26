@@ -206,3 +206,14 @@ describe("descargarExcel", () => {
     expect(libro.celda(2, "C1501")?.valor).toBe("01499");
   });
 });
+
+describe("descargarExcel en inglés", () => {
+  it("escribe las hojas en inglés y las fechas como aaaa-mm-dd", async () => {
+    const descargas = simularNavegador();
+    await descargarExcel([registro()], "export", "en");
+    const libro = await abrir(descargas[0].blob);
+    expect(etiquetas(libro.libro, "sheet").map((e) => atributos(e).name)).toEqual(["Documents", "Products"]);
+    expect(libro.celda(1, "A1")).toMatchObject({ valor: "Date" });
+    expect(libro.celda(1, "A2")).toMatchObject({ valor: 45502, formato: "yyyy-mm-dd" });
+  });
+});

@@ -16,4 +16,7 @@ export const es: Record<string, string> = {
   SUGERENCIA_NETO: "El neto probablemente es {sugerido} (no {actual}): coincide con la suma de las líneas, con el IVA y con el total.",
   ALZA_COSTO: "{descripcion} subió ${diferencia} ({variacionPct} %): de ${costoAnterior} a ${costoNuevo}.",
   FACTURA_REPETIDA: "Parece repetida: igual a la factura {folio} del {fecha}.",
+  LECTURA_FALLIDA_NUBE: "No se pudo leer el documento en la nube.",
+  LECTURA_SIN_CUPO: "Se alcanzó el límite de lecturas en la nube. Escribe los datos a mano o vuelve a intentarlo más tarde.",
+  LECTURA_ERROR_INESPERADO: "Ocurrió un error inesperado al leer el documento. Intenta de nuevo o ingrésalo a mano.",
 };

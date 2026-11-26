@@ -268,3 +268,54 @@ describe("armarPlanilla: textos", () => {
     expect(producto(conItem({ descripcion }), "Producto")).toEqual(texto("a".repeat(32766)));
   });
 });
+
+describe("armarPlanilla en inglés", () => {
+  const completo = registro(
+    { ...facturaReal, items: [facturaReal.items[0]] },
+    { recepcion: { revisadaEn: "2026-11-20T10:00:00.000Z", diferencias: [] }, pago: { plazoDias: 30, vencimiento: "2026-12-20", pagadoEn: null } },
+  );
+
+  it("traduce hojas y encabezados", () => {
+    const hojas = armarPlanilla([], "en");
+    expect(hojas.map((h) => h.nombre)).toEqual(["Documents", "Products"]);
+    expect(hojas[0].columnas.map((c) => c.titulo)).toEqual([
+      "Date", "Supplier", "Tax ID (RUT)", "Type", "Number", "Net", "VAT", "Exempt", "Deposits", "Other taxes", "Total",
+      "Check", "Delivery", "Payment", "Due", "Paid on", "Notice",
+    ]);
+    expect(hojas[1].columnas.map((c) => c.titulo)).toEqual([
+      "Date", "Supplier", "Number", "Code", "Product", "Quantity", "Unit price", "Subtotal", "Discount",
+      "Freight", "Line net", "Specific tax",
+    ]);
+  });
+
+  it("traduce los valores que escribe la app y deja intactos los del documento", () => {
+    const [documentos] = armarPlanilla([completo, registro(facturaReal, { id: "r2", creadoEn: "2026-11-21T10:00:00.000Z" })], "en");
+    const valor = (titulo: string, n: number) => documentos.filas[n][documentos.columnas.findIndex((c) => c.titulo === titulo)];
+    expect(valor("Type", 0)).toEqual(texto("Invoice"));
+    expect(valor("Check", 0)).toEqual(texto("Matches"));
+    expect(valor("Delivery", 0)).toEqual(texto("Received"));
+    expect(valor("Payment", 0)).toEqual(texto("To pay"));
+    expect(valor("Notice", 1)).toEqual(texto("Possible duplicate"));
+    expect(valor("Supplier", 0)).toEqual(texto(facturaReal.emisor!));
+  });
+
+  it("cubre los demás estados", () => {
+    const error = { ok: false, errores: [{ codigo: "X", mensaje: "x" }], advertencias: [], sugerencias: [] };
+    const aviso = { ok: true, errores: [], advertencias: [{ codigo: "X", mensaje: "x" }], sugerencias: [] };
+    const diferencia = { indice: 0, descripcion: "d", facturado: 1, recibido: 0, motivo: "falta" as const, montoAproximado: null };
+    const [documentos] = armarPlanilla(
+      [
+        registro({ ...facturaReal, folio: "1" }, { id: "a", validacion: error }),
+        registro({ ...facturaReal, folio: "2" }, { id: "b", validacion: aviso, recepcion: { revisadaEn: "x", diferencias: [diferencia] }, pago: { plazoDias: 0, vencimiento: "2026-11-01", pagadoEn: "2026-11-01" } }),
+        registro(boletaEjemplo, { id: "c" }),
+        registro({ ...facturaReal, tipoDocumento: "otro", folio: "4" }, { id: "d" }),
+      ],
+      "en",
+    );
+    const columna = (titulo: string) => documentos.filas.map((f) => (f[documentos.columnas.findIndex((c) => c.titulo === titulo)] as { valor: string } | null)?.valor ?? null);
+    expect(columna("Check")).toEqual(["Does not match", "Review", "Matches", "Matches"]);
+    expect(columna("Delivery")).toEqual(["Pending", "With shortages", null, null]);
+    expect(columna("Payment")).toEqual(["No due date", "Paid", null, null]);
+    expect(columna("Type")).toEqual(["Invoice", "Invoice", "Receipt", "Other"]);
+  });
+});

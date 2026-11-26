@@ -1,3 +1,4 @@
+import type { Idioma } from "./mensajes";
 import { resumenPagos } from "./pagos/resumen";
 import { calcularVencimiento, fechaLocal } from "./pagos/vencimiento";
 import type { RegistroDocumento, TipoDocumento, Validacion } from "./tipos";
@@ -27,7 +28,57 @@ const MAXIMO_TEXTO = 32_767;
 /** Antes de esta fecha las planillas no cuentan los días correctamente. */
 const PRIMERA_FECHA = "1900-03-01";
 
-const NOMBRE_TIPO: Record<TipoDocumento, string> = { factura: "Factura", boleta: "Boleta", otro: "Otro" };
+type Columnas = [string, number][];
+
+interface Textos {
+  hojas: { documentos: string; productos: string };
+  columnasDocumentos: Columnas;
+  columnasProductos: Columnas;
+  tipo: Record<TipoDocumento, string>;
+  revision: { noCuadra: string; revisar: string; cuadra: string };
+  recepcion: { porRecibir: string; conFaltantes: string; recibida: string };
+  pago: { sinPlazo: string; porPagar: string; pagada: string };
+  repetida: string;
+}
+
+const TEXTOS: Record<Idioma, Textos> = {
+  es: {
+    hojas: { documentos: "Documentos", productos: "Productos" },
+    columnasDocumentos: [
+      ["Fecha", 12], ["Proveedor", 34], ["RUT", 13], ["Tipo", 9], ["Folio", 13], ["Neto", 12], ["IVA", 11],
+      ["Exento", 11], ["Envases", 11], ["Otros impuestos", 16], ["Total", 13], ["Revisión", 11],
+      ["Recepción", 14], ["Pago", 11], ["Vence", 12], ["Pagada el", 12], ["Aviso", 17],
+    ],
+    columnasProductos: [
+      ["Fecha", 12], ["Proveedor", 34], ["Folio", 13], ["Código", 15], ["Producto", 44], ["Cantidad", 10],
+      ["Precio unitario", 15], ["Subtotal", 12], ["Descuento", 12], ["Flete", 10], ["Neto línea", 13],
+      ["Impuesto específico", 20],
+    ],
+    tipo: { factura: "Factura", boleta: "Boleta", otro: "Otro" },
+    revision: { noCuadra: "No cuadra", revisar: "Revisar", cuadra: "Cuadra" },
+    recepcion: { porRecibir: "Por recibir", conFaltantes: "Con faltantes", recibida: "Recibida" },
+    pago: { sinPlazo: "Sin plazo", porPagar: "Por pagar", pagada: "Pagada" },
+    repetida: "Posible repetida",
+  },
+  en: {
+    hojas: { documentos: "Documents", productos: "Products" },
+    columnasDocumentos: [
+      ["Date", 12], ["Supplier", 34], ["Tax ID (RUT)", 13], ["Type", 9], ["Number", 13], ["Net", 12], ["VAT", 11],
+      ["Exempt", 11], ["Deposits", 11], ["Other taxes", 16], ["Total", 13], ["Check", 15],
+      ["Delivery", 15], ["Payment", 12], ["Due", 12], ["Paid on", 12], ["Notice", 19],
+    ],
+    columnasProductos: [
+      ["Date", 12], ["Supplier", 34], ["Number", 13], ["Code", 15], ["Product", 44], ["Quantity", 10],
+      ["Unit price", 15], ["Subtotal", 12], ["Discount", 12], ["Freight", 10], ["Line net", 13],
+      ["Specific tax", 20],
+    ],
+    tipo: { factura: "Invoice", boleta: "Receipt", otro: "Other" },
+    revision: { noCuadra: "Does not match", revisar: "Review", cuadra: "Matches" },
+    recepcion: { porRecibir: "Pending", conFaltantes: "With shortages", recibida: "Received" },
+    pago: { sinPlazo: "No due date", porPagar: "To pay", pagada: "Paid" },
+    repetida: "Possible duplicate",
+  },
+};
 
 function texto(valor: string | null | undefined): CeldaPlanilla {
   if (!valor) return null;
@@ -56,19 +107,19 @@ function dia(instante: string): string {
   return Number.isNaN(momento.getTime()) ? instante : fechaLocal(momento);
 }
 
-function revision({ errores, advertencias }: Validacion): string {
-  if (errores.length > 0) return "No cuadra";
-  return advertencias.length > 0 ? "Revisar" : "Cuadra";
+function revision({ errores, advertencias }: Validacion, t: Textos): string {
+  if (errores.length > 0) return t.revision.noCuadra;
+  return advertencias.length > 0 ? t.revision.revisar : t.revision.cuadra;
 }
 
-function estadoRecepcion({ recepcion }: RegistroDocumento): string {
-  if (!recepcion) return "Por recibir";
-  return recepcion.diferencias.length > 0 ? "Con faltantes" : "Recibida";
+function estadoRecepcion({ recepcion }: RegistroDocumento, t: Textos): string {
+  if (!recepcion) return t.recepcion.porRecibir;
+  return recepcion.diferencias.length > 0 ? t.recepcion.conFaltantes : t.recepcion.recibida;
 }
 
-function estadoPago({ pago }: RegistroDocumento): string {
-  if (!pago) return "Sin plazo";
-  return pago.pagadoEn === null ? "Por pagar" : "Pagada";
+function estadoPago({ pago }: RegistroDocumento, t: Textos): string {
+  if (!pago) return t.pago.sinPlazo;
+  return pago.pagadoEn === null ? t.pago.porPagar : t.pago.pagada;
 }
 
 /** Los id de las copias que la pantalla de Pagos no suma. La fecha de hoy no influye en cuáles son. */
@@ -78,11 +129,11 @@ function idsRepetidos(registros: RegistroDocumento[]): Set<string> {
   return new Set(todas.filter((p) => p.repetida).map((p) => p.registro.id));
 }
 
-function hoja(nombre: string, columnas: [string, number][], filas: CeldaPlanilla[][]): HojaPlanilla {
+function hoja(nombre: string, columnas: Columnas, filas: CeldaPlanilla[][]): HojaPlanilla {
   return { nombre, columnas: columnas.map(([titulo, ancho]) => ({ titulo, ancho })), filas };
 }
 
-function hojaDocumentos(registros: RegistroDocumento[]): HojaPlanilla {
+function hojaDocumentos(registros: RegistroDocumento[], t: Textos): HojaPlanilla {
   const repetidos = idsRepetidos(registros);
   const filas = registros.map((r): CeldaPlanilla[] => {
     const d = r.documento;
@@ -92,28 +143,20 @@ function hojaDocumentos(registros: RegistroDocumento[]): HojaPlanilla {
       ? d.impuestosAdicionales.reduce((suma, i) => suma + i.monto, 0)
       : null;
     return [
-      fecha(d.fecha), texto(d.emisor), texto(d.rutEmisor), texto(NOMBRE_TIPO[d.tipoDocumento]), texto(d.folio),
+      fecha(d.fecha), texto(d.emisor), texto(d.rutEmisor), texto(t.tipo[d.tipoDocumento]), texto(d.folio),
       monto(d.neto), monto(d.iva), monto(d.exento), monto(d.depositoEnvases), monto(otros), monto(d.total),
-      texto(revision(r.validacion)),
-      esFactura ? texto(estadoRecepcion(r)) : null,
-      esFactura ? texto(estadoPago(r)) : null,
+      texto(revision(r.validacion, t)),
+      esFactura ? texto(estadoRecepcion(r, t)) : null,
+      esFactura ? texto(estadoPago(r, t)) : null,
       fecha(pago?.vencimiento),
       pago && pago.pagadoEn !== null ? fecha(dia(pago.pagadoEn)) : null,
-      repetidos.has(r.id) ? texto("Posible repetida") : null,
+      repetidos.has(r.id) ? texto(t.repetida) : null,
     ];
   });
-  return hoja(
-    "Documentos",
-    [
-      ["Fecha", 12], ["Proveedor", 34], ["RUT", 13], ["Tipo", 9], ["Folio", 13], ["Neto", 12], ["IVA", 11],
-      ["Exento", 11], ["Envases", 11], ["Otros impuestos", 16], ["Total", 13], ["Revisión", 11],
-      ["Recepción", 14], ["Pago", 11], ["Vence", 12], ["Pagada el", 12], ["Aviso", 17],
-    ],
-    filas,
-  );
+  return hoja(t.hojas.documentos, t.columnasDocumentos, filas);
 }
 
-function hojaProductos(registros: RegistroDocumento[]): HojaPlanilla {
+function hojaProductos(registros: RegistroDocumento[], t: Textos): HojaPlanilla {
   const filas = registros.flatMap(({ documento: d }) =>
     d.items.map((i): CeldaPlanilla[] => [
       fecha(d.fecha), texto(d.emisor), texto(d.folio), texto(i.codigo), texto(i.descripcion),
@@ -121,18 +164,11 @@ function hojaProductos(registros: RegistroDocumento[]): HojaPlanilla {
       monto(i.netoLinea), monto(i.impuestoEspecifico),
     ]),
   );
-  return hoja(
-    "Productos",
-    [
-      ["Fecha", 12], ["Proveedor", 34], ["Folio", 13], ["Código", 15], ["Producto", 44], ["Cantidad", 10],
-      ["Precio unitario", 15], ["Subtotal", 12], ["Descuento", 12], ["Flete", 10], ["Neto línea", 13],
-      ["Impuesto específico", 20],
-    ],
-    filas,
-  );
+  return hoja(t.hojas.productos, t.columnasProductos, filas);
 }
 
 /** Las hojas de la planilla que se exporta, en orden; conserva el orden de `registros`. */
-export function armarPlanilla(registros: RegistroDocumento[]): HojaPlanilla[] {
-  return [hojaDocumentos(registros), hojaProductos(registros)];
+export function armarPlanilla(registros: RegistroDocumento[], idioma: Idioma = "es"): HojaPlanilla[] {
+  const t = TEXTOS[idioma];
+  return [hojaDocumentos(registros, t), hojaProductos(registros, t)];
 }

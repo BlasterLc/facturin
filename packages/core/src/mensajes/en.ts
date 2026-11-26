@@ -16,4 +16,7 @@ export const en: Record<string, string> = {
   SUGERENCIA_NETO: "The net amount is probably {sugerido} (not {actual}): it matches the sum of the lines, the VAT and the total.",
   ALZA_COSTO: "{descripcion} went up ${diferencia} ({variacionPct}%): from ${costoAnterior} to ${costoNuevo}.",
   FACTURA_REPETIDA: "This looks like a duplicate of invoice {folio} from {fecha}.",
+  LECTURA_FALLIDA_NUBE: "The document could not be read in the cloud.",
+  LECTURA_SIN_CUPO: "The cloud reading limit was reached. Type the data by hand or try again later.",
+  LECTURA_ERROR_INESPERADO: "Something went wrong while reading the document. Try again or type it by hand.",
 };

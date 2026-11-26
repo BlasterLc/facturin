@@ -415,8 +415,8 @@ describe("crearControladorFlujo", () => {
     await hasta(c, "consentimiento");
     c.responderConsentimiento(true);
     await expect(promesa).resolves.toBeUndefined();
-    expect(c.estado()).toEqual({ fase: "error", mensaje: new ErrorLectura().message, reintentable: true });
-    expect(c.estado()).toEqual({ fase: "error", mensaje: "No se pudo leer el documento en la nube.", reintentable: true });
+    expect(c.estado()).toEqual({ fase: "error", codigo: "LECTURA_FALLIDA_NUBE", mensaje: new ErrorLectura().message, reintentable: true });
+    expect(c.estado()).toEqual({ fase: "error", codigo: "LECTURA_FALLIDA_NUBE", mensaje: "No se pudo leer el documento en la nube.", reintentable: true });
   });
 
   it("la nube sin cupo (429): fase error sin reintento y con el aviso del límite", async () => {
@@ -429,6 +429,7 @@ describe("crearControladorFlujo", () => {
     await expect(promesa).resolves.toBeUndefined();
     expect(c.estado()).toEqual({
       fase: "error",
+      codigo: "LECTURA_SIN_CUPO",
       mensaje: "Se alcanzó el límite de lecturas en la nube. Escribe los datos a mano o vuelve a intentarlo más tarde.",
       reintentable: false,
     });
@@ -445,6 +446,7 @@ describe("crearControladorFlujo", () => {
     const e = c.estado();
     if (e.fase !== "error") throw new Error(`se esperaba error y llegó ${e.fase}`);
     expect(e.reintentable).toBe(false);
+    expect(e.codigo).toBe("LECTURA_ERROR_INESPERADO");
     expect(e.mensaje).toBe("Ocurrió un error inesperado al leer el documento. Intenta de nuevo o ingrésalo a mano.");
     expect(e.mensaje).not.toMatch(/network/i);
   });

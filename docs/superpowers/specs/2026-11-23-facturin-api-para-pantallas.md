@@ -48,7 +48,7 @@ type EstadoFlujo =
   | { fase: "revision"; documento: DocumentoExtraido; validacion: Validacion;
       procedencia: "dispositivo" | "nube" | "manual"; lectura: "ok" | "revisar" | "manual" }
   | { fase: "manual" }
-  | { fase: "error"; mensaje: string; reintentable: boolean }
+  | { fase: "error"; codigo: string; mensaje: string; reintentable: boolean }
   | { fase: "guardado"; id: string }
 
 type MotivoEscalamiento =
@@ -566,6 +566,10 @@ await exportar([registro], `facturin-${registro.documento.folio ?? registro.id.s
 
 Excel es el botón principal y CSV el secundario; si `fallo`, mostrar `t.excel.error`.
 
-### 11.8 Pendiente, fuera de los hooks
+El archivo sale en el idioma elegido (en inglés, las fechas van como `aaaa-mm-dd`). El CSV no se traduce.
 
-Los mensajes de error de la lectura (fase `error`) y los encabezados del Excel están solo en español.
+### 11.8 Errores de la lectura
+
+La fase `error` trae `codigo`: mostrar `mensajeDe(estado, idioma)` en lugar de `estado.mensaje`, que sigue en español por compatibilidad.
+
+Siguen solo en español los avisos de activación de la IA local (`useIALocal().error`) y los errores de almacenamiento.

@@ -68,3 +68,11 @@ describe("catálogo de mensajes", () => {
     }
   });
 });
+
+describe("errores de lectura", () => {
+  it.each(["LECTURA_FALLIDA_NUBE", "LECTURA_SIN_CUPO", "LECTURA_ERROR_INESPERADO"])("%s está en ambos idiomas", (codigo) => {
+    expect(mensajeDe({ codigo }, "es")).not.toBe(codigo);
+    expect(mensajeDe({ codigo }, "en")).not.toBe(codigo);
+    expect(mensajeDe({ codigo }, "en")).not.toBe(mensajeDe({ codigo }, "es"));
+  });
+});

@@ -1,3 +1,4 @@
+import { es } from "./mensajes/es";
 import { ErrorLectura, leerDocumento } from "./leerDocumento";
 import type { RepositorioDocumentos } from "./repositorio";
 import type {
@@ -23,7 +24,7 @@ export type EstadoFlujo =
       lectura: "ok" | "revisar" | "manual";
     }
   | { fase: "manual" }
-  | { fase: "error"; mensaje: string; reintentable: boolean }
+  | { fase: "error"; codigo: string; mensaje: string; reintentable: boolean }
   | { fase: "guardado"; id: string };
 
 export interface ControladorFlujo {
@@ -37,7 +38,6 @@ export interface ControladorFlujo {
   reiniciar(): void;
 }
 
-const MENSAJE_ERROR_INESPERADO = "Ocurrió un error inesperado al leer el documento. Intenta de nuevo o ingrésalo a mano.";
 
 function documentoVacio(): DocumentoExtraido {
   return {
@@ -171,8 +171,8 @@ export function crearControladorFlujo(deps: {
       if (!vigente()) return;
       fijar(
         error instanceof ErrorLectura
-          ? { fase: "error", mensaje: error.message, reintentable: !error.cuotaAgotada }
-          : { fase: "error", mensaje: MENSAJE_ERROR_INESPERADO, reintentable: false },
+          ? { fase: "error", codigo: error.codigo, mensaje: error.message, reintentable: !error.cuotaAgotada }
+          : { fase: "error", codigo: "LECTURA_ERROR_INESPERADO", mensaje: es.LECTURA_ERROR_INESPERADO, reintentable: false },
       );
     }
   }
