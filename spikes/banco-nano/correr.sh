@@ -47,7 +47,7 @@ cerrar
 ejecutar 600 "$(cat "$aqui/preparar.ps1")"
 ejecutar 90 "\$banderas = $(lista_ps ${banderas[@]+"${banderas[@]}"})
 $(cat "$aqui/reiniciar.ps1")"
-ejecutar 150 "$(cat "$aqui/cdp.ps1" "$aqui/activar.ps1")"
+ejecutar 260 "$(cat "$aqui/cdp.ps1" "$aqui/activar.ps1")"
 
 mkdir -p "$aqui/resultados"
 salida="$aqui/resultados/$(date +%Y%m%d-%H%M%S)-$modelo.jsonl"

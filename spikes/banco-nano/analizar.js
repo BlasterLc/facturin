@@ -9,7 +9,7 @@ const leerJson = (nombre) => {
   const ruta = path.join(__dirname, nombre);
   return fs.existsSync(ruta) ? JSON.parse(fs.readFileSync(ruta, "utf8")) : {};
 };
-const esperados = { ...leerJson("esperados.json"), ...leerJson("esperados.local.json") };
+const esperados = { ...leerJson("esperados.json"), ...leerJson("documentos/esperados.json"), ...leerJson("esperados.local.json") };
 
 // null esperado admite 0: las pantallas muestran ambos como vacío.
 const igual = (leido, esperado) => {
@@ -60,14 +60,15 @@ for (const linea of fs.readFileSync(process.argv[2], "utf8").split("\n")) {
   const doc = normalizarDocumento(crudo);
   const v = validarDocumento(doc);
   const hallazgos = [...v.errores, ...v.advertencias].map((h) => h.codigo);
-  const esperado = esperados[r.imagen];
+  const esperado = esperados[path.basename(r.imagen)];
   if (!esperado) {
     console.log(`${r.imagen} #${r.vez} ${r.segundos}s sin valores esperados; avisos=[${hallazgos}]`);
     continue;
   }
   const mal = diferencias(doc, esperado);
-  // Un RUT que ya viene inválido en la imagen no avisa de los demás errores.
-  const avisos = hallazgos.filter((c) => c !== "RUT_INVALIDO");
+  // Si el RUT ya viene inválido en la imagen, ese hallazgo no avisa de los demás errores.
+  const rutLeidoBien = igual(doc.rutEmisor, esperado.rutEmisor);
+  const avisos = hallazgos.filter((c) => !(c === "RUT_INVALIDO" && rutLeidoBien));
   if (mal.length === 0) acum.exactas++;
   else if (avisos.length === 0) acum.sinAviso++;
   console.log(`${r.imagen} #${r.vez} ${r.segundos}s avisos=[${hallazgos}] mal=${JSON.stringify(mal)}`);

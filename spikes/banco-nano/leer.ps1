@@ -28,7 +28,7 @@ foreach ($vez in 1..$veces) {
     }
     if (-not $listo) { "RESULTADO " + (@{ imagen = $img; vez = $vez; fallo = 'la pantalla no quedo lista' } | ConvertTo-Json -Compress); continue }
     $o = Cdp 'Runtime.evaluate' @{ expression = 'document.querySelector("input[type=file]:not([capture])")' }
-    Cdp 'DOM.setFileInputFiles' @{ files = @((Join-Path $env:USERPROFILE "Downloads\$img")); objectId = $o.result.objectId } | Out-Null
+    Cdp 'DOM.setFileInputFiles' @{ files = @((Join-Path $env:USERPROFILE "Downloads\$img").Replace('/', '\')); objectId = $o.result.objectId } | Out-Null
     $reloj = [Diagnostics.Stopwatch]::StartNew()
     $salida = $null
     while ($reloj.Elapsed.TotalSeconds -lt 150) {

@@ -29,8 +29,16 @@ Las imágenes se buscan en la carpeta de Descargas de Windows.
 
 Antes de la primera corrida, el modelo elegido tiene que estar descargado en el Chrome normal. Gemma 4 se activa en `chrome://flags/#gemma4-for-built-in-ai`.
 
+## Documentos ficticios
+
+`documentos/` tiene dos boletas y dos facturas de un mismo proveedor, con empresas, RUT y precios inventados; la segunda factura sube dos precios, para ver las alertas. Se generan con `python3 documentos/generar.py` (necesita Pillow y las fuentes Liberation). Para leerlos con el banco, copia las imágenes a una carpeta de Descargas, por ejemplo `facturin-demo`:
+
+```bash
+spikes/banco-nano/correr.sh -n 5 facturin-demo/boleta-detalle.png facturin-demo/factura-1.png
+```
+
 ## Valores esperados
 
-`esperados.json` contiene los de las imágenes de ejemplo con datos ficticios. Los de documentos reales van en `esperados.local.json`, que no se sube: ningún dato de un documento real entra al repo. Las imágenes tampoco se suben.
+`esperados.json` contiene los de las imágenes de ejemplo con datos ficticios y `documentos/esperados.json`, los de los documentos ficticios. Los de documentos reales van en `esperados.local.json`, que no se sube: ningún dato ni imagen de un documento real entra al repo.
 
 Para borrar el perfil de prueba, elimina la carpeta `%LOCALAPPDATA%\Temp\facturin-banco` con Chrome de prueba cerrado.

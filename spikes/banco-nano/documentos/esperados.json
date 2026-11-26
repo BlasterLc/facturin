@@ -1,0 +1,95 @@
+{
+  "boleta-simple.png": {
+    "emisor": "COMERCIAL EJEMPLO LTDA",
+    "rutEmisor": "12345678-5",
+    "folio": "100234",
+    "fecha": "2026-11-18",
+    "receptor": null,
+    "neto": null,
+    "iva": 1994,
+    "total": 12490,
+    "items": []
+  },
+  "boleta-detalle.png": {
+    "emisor": "COMERCIAL EJEMPLO LTDA",
+    "rutEmisor": "12345678-5",
+    "folio": "100235",
+    "fecha": "2026-11-19",
+    "receptor": null,
+    "neto": null,
+    "iva": 1336,
+    "total": 8370,
+    "items": [
+      {
+        "cantidad": 2,
+        "precioUnitario": 2190,
+        "subtotal": 4380
+      },
+      {
+        "cantidad": 1,
+        "precioUnitario": 3990,
+        "subtotal": 3990
+      }
+    ]
+  },
+  "factura-1.png": {
+    "emisor": "Distribuidora Ejemplo Austral SpA",
+    "rutEmisor": "87654321-4",
+    "folio": "4521",
+    "fecha": "2026-11-05",
+    "receptor": "Minimarket de Prueba",
+    "neto": 52660,
+    "iva": 10005,
+    "total": 62665,
+    "items": [
+      {
+        "codigo": "00101",
+        "cantidad": 24,
+        "precioUnitario": 790,
+        "subtotal": 18960
+      },
+      {
+        "codigo": "00202",
+        "cantidad": 10,
+        "precioUnitario": 1150,
+        "subtotal": 11500
+      },
+      {
+        "codigo": "00303",
+        "cantidad": 12,
+        "precioUnitario": 1850,
+        "subtotal": 22200
+      }
+    ]
+  },
+  "factura-2.png": {
+    "emisor": "Distribuidora Ejemplo Austral SpA",
+    "rutEmisor": "87654321-4",
+    "folio": "4588",
+    "fecha": "2026-11-20",
+    "receptor": "Minimarket de Prueba",
+    "neto": 55780,
+    "iva": 10598,
+    "total": 66378,
+    "items": [
+      {
+        "codigo": "00101",
+        "cantidad": 24,
+        "precioUnitario": 840,
+        "subtotal": 20160
+      },
+      {
+        "codigo": "00202",
+        "cantidad": 10,
+        "precioUnitario": 1150,
+        "subtotal": 11500
+      },
+      {
+        "codigo": "00303",
+        "cantidad": 12,
+        "precioUnitario": 2010,
+        "subtotal": 24120
+      }
+    ]
+  }
+}
