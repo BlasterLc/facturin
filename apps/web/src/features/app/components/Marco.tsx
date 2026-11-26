@@ -20,19 +20,23 @@ const SECCIONES = [
  * Marco de las pantallas de gestión. En escritorio, una barra superior con la marca, la navegación
  * y el selector de idioma; en el celular, la navegación va abajo, en una barra opaca, y el
  * selector arriba a la derecha. `navegacion: "marca"` deja solo la marca (lecturas en curso) y
- * `"ninguna"` la quita (revisión, que tiene sus propias acciones).
+ * `"ninguna"` la quita (revisión, que tiene sus propias acciones). `sinBarraInferior` quita solo la
+ * navegación inferior del celular, para pantallas con su propia barra de acciones abajo.
  */
 export function Marco({
   seccion,
   navegacion = "completa",
+  sinBarraInferior = false,
   children,
 }: {
   seccion: Seccion;
   navegacion?: "completa" | "marca" | "ninguna";
+  sinBarraInferior?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTextos();
   const conNavegacion = navegacion === "completa";
+  const conBarraInferior = conNavegacion && !sinBarraInferior;
   return (
     <div className="flex min-h-dvh flex-col">
       {navegacion !== "ninguna" && (
@@ -74,10 +78,10 @@ export function Marco({
       )}
 
       <main className="flex-1">
-        <div className={conNavegacion ? "pb-28 md:pb-0" : undefined}>{children}</div>
+        <div className={conBarraInferior ? "pb-28 md:pb-0" : undefined}>{children}</div>
       </main>
 
-      {conNavegacion && (
+      {conBarraInferior && (
         <nav
           aria-label={t.navegacion.principal}
           className="bg-canvas fixed inset-x-4 bottom-4 z-20 grid grid-cols-3 gap-2 rounded-2xl p-2 shadow-vidrio md:hidden"

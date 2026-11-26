@@ -86,7 +86,7 @@ export function Detalle({ id }: { id: string | null }) {
       recargar();
     };
     return (
-      <Marco seccion="historial">
+      <Marco seccion="historial" sinBarraInferior>
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 md:px-12 md:pt-8">
           <button
             type="button"

@@ -93,7 +93,7 @@ export function TarjetaAlza({
                 <EntradaMonto id={idPrecio} placeholder="$" valor={precio} onCambiar={setPrecio} />
                 <Boton
                   variante="primario"
-                  className="h-12 bg-accent hover:bg-accent-strong md:h-10"
+                  className="h-12 md:h-10"
                   disabled={guardando || !precioValido}
                   onClick={() => precioValido && void guardar(precio)}
                 >
@@ -125,7 +125,7 @@ export function TarjetaAlza({
               <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2">
                 <Boton
                   variante="primario"
-                  className="h-12 bg-accent hover:bg-accent-strong md:h-11"
+                  className="h-12 md:h-11"
                   disabled={guardando}
                   onClick={() => void guardar(margen.precioSugerido!)}
                 >

@@ -50,7 +50,7 @@ export const es = {
     costoPorUnidad: "Costo por unidad",
     tuMargen: "Tu margen",
     subio: "Subió {diferencia}.",
-    recuperas: "Vendiendo a {precio} recuperas tu margen.",
+    recuperas: "Vendiendo a {precio} llegas a tu margen objetivo.",
     margenAlcanza: "Tu margen todavía alcanza el objetivo.",
     hoyVendes: "Hoy lo vendes a {precio}, con IVA.",
     vender: "Vender a {precio}",

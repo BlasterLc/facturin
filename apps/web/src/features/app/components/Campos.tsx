@@ -3,9 +3,10 @@
 import { textoHallazgo } from "../lib/hallazgo";
 import { aEntero, normalizarRut } from "@facturin/core";
 import type { Hallazgo } from "@facturin/core";
-import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { useTextos } from "../hooks/useTextos";
 import { numero, pesos, rut } from "../lib/formato";
+import { parsearMonto } from "../lib/monto";
 import { MensajeCampo } from "./ui";
 
 export type HallazgosCampo = { errores: Hallazgo[]; advertencias: Hallazgo[] };
@@ -82,6 +83,13 @@ function EntradaEditable<T>({
   interpretar: (texto: string) => T;
 }) {
   const [borrador, setBorrador] = useState<string | null>(null);
+  // Al enfocar, el texto cambia de formato y se pierde la selección del tabulador: sin reponerla,
+  // lo que se escribe se agrega al valor anterior.
+  const porSeleccionar = useRef<HTMLInputElement | null>(null);
+  useLayoutEffect(() => {
+    porSeleccionar.current?.select();
+    porSeleccionar.current = null;
+  });
   const invalido = !!hallazgos && hallazgos.errores.length > 0;
   return (
     <input
@@ -90,7 +98,9 @@ function EntradaEditable<T>({
       className={clasesEntrada(hallazgos, className)}
       value={borrador ?? formatear(valor)}
       onFocus={(e) => {
-        setBorrador(formatearAlEditar(valor));
+        const texto = formatearAlEditar(valor);
+        if (texto !== e.target.value) porSeleccionar.current = e.target;
+        setBorrador(texto);
         resto.onFocus?.(e);
       }}
       onChange={(e) => {
@@ -138,7 +148,7 @@ export function EntradaMonto({
       onCambiar={onCambiar}
       formatear={(v) => (v === null ? "" : pesos(v))}
       formatearAlEditar={numero}
-      interpretar={aEntero}
+      interpretar={parsearMonto}
     />
   );
 }

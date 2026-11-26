@@ -113,8 +113,8 @@ export function PagoYPrecios({
     </button>
   );
 
-  const clasesPrimarioGrande = `${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong`;
-  const clasesPrimarioEscritorio = `${clasesBoton("primario", "grande")} w-full bg-accent hover:bg-accent-strong`;
+  const clasesPrimarioGrande = clasesBoton("primario", "grande");
+  const clasesPrimarioEscritorio = `${clasesBoton("primario", "grande")} w-full`;
   const clasesFantasma = clasesBoton("fantasma", "normal");
 
   const aMano = p.opcion === "otro";
@@ -179,7 +179,7 @@ export function PagoYPrecios({
           <button
             type="button"
             onClick={onTerminar}
-            className={`${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong md:self-start`}
+            className={`${clasesBoton("primario", "grande")} md:self-start`}
           >
             {t.pago.seguir}
           </button>
@@ -223,7 +223,7 @@ export function PagoYPrecios({
                   <button
                     type="button"
                     onClick={usar}
-                    className={`${clasesBoton("primario", "normal")} bg-accent hover:bg-accent-strong`}
+                    className={clasesBoton("primario", "normal")}
                   >
                     {llenar(t.pago.usar, {
                       plazo:

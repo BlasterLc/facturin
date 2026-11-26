@@ -41,7 +41,7 @@ export interface ControladorFlujo {
 
 function documentoVacio(): DocumentoExtraido {
   return {
-    tipoDocumento: "otro",
+    tipoDocumento: "factura",
     emisor: null,
     rutEmisor: null,
     receptor: null,

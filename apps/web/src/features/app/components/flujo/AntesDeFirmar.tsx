@@ -101,8 +101,8 @@ export function AntesDeFirmar({
     </button>
   );
 
-  const clasesPrimarioGrande = `${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong`;
-  const clasesPrimarioEscritorio = `${clasesBoton("primario", "grande")} w-full bg-accent hover:bg-accent-strong`;
+  const clasesPrimarioGrande = clasesBoton("primario", "grande");
+  const clasesPrimarioEscritorio = `${clasesBoton("primario", "grande")} w-full`;
   const clasesFantasma = clasesBoton("fantasma", "normal");
   const clasesSecundario = `${clasesBoton("secundario", "grande")} w-full`;
 
@@ -142,7 +142,7 @@ export function AntesDeFirmar({
           <Vacio icono={<PackageX size={24} aria-hidden="true" />} titulo={t.recepcion.noAplicaTitulo}>
             {t.recepcion.noAplicaTexto}
           </Vacio>
-          <button type="button" onClick={() => onTerminar("despues")} className={`${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong md:self-start`}>
+          <button type="button" onClick={() => onTerminar("despues")} className={`${clasesBoton("primario", "grande")} md:self-start`}>
             {t.recepcion.seguir}
           </button>
         </>

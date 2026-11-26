@@ -111,7 +111,7 @@ export function MensajeProveedor({
           <Titulo>{t.recepcion.mensaje}</Titulo>
           <p className="text-[15px] leading-normal text-ink2">{t.recepcion.mensajeSubtitulo}</p>
         </div>
-        {botonSeguir(`${clasesBoton("primario", "grande")} hidden bg-accent px-6 hover:bg-accent-strong md:inline-flex`)}
+        {botonSeguir(`${clasesBoton("primario", "grande")} px-6 max-md:hidden`)}
       </div>
 
       <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_380px] md:items-start md:gap-8">
@@ -147,7 +147,7 @@ export function MensajeProveedor({
                 type="button"
                 disabled={vacio}
                 onClick={compartir}
-                className={`${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong`}
+                className={clasesBoton("primario", "grande")}
               >
                 <Share size={20} aria-hidden="true" />
                 {t.recepcion.compartir}
@@ -179,7 +179,7 @@ export function MensajeProveedor({
 
       {onSeguir && (
         <div className="bg-canvas fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
-          {botonSeguir(`${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong`)}
+          {botonSeguir(clasesBoton("primario", "grande"))}
         </div>
       )}
     </Contenido>

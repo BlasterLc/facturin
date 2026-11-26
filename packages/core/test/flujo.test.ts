@@ -93,7 +93,7 @@ function enRevision(e: EstadoFlujo) {
 }
 
 const documentoVacio: DocumentoExtraido = {
-  tipoDocumento: "otro",
+  tipoDocumento: "factura",
   emisor: null,
   rutEmisor: null,
   receptor: null,

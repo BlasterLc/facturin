@@ -51,7 +51,7 @@ export const en: Textos = {
     costoPorUnidad: "Cost per unit",
     tuMargen: "Your margin",
     subio: "Up {diferencia}.",
-    recuperas: "Selling at {precio} gets your margin back.",
+    recuperas: "Selling at {precio} reaches your target margin.",
     margenAlcanza: "Your margin still reaches the target.",
     hoyVendes: "You sell it today at {precio}, incl. VAT.",
     vender: "Sell at {precio}",

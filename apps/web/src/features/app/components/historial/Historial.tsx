@@ -267,7 +267,7 @@ function TablaHistorial({ registros, textos }: { registros: RegistroDocumento[];
           {registros.map((r) => (
             <tr key={r.id} className="relative hover:bg-paper">
               <td className={`${td} num`}>{fecha(r.documento.fecha, textos.comun.sinFecha)}</td>
-              <td className={`${td} font-medium`}>
+              <td className={`${td} font-medium !whitespace-normal`}>
                 <Link href={rutaDetalle(r.id)} className="after:absolute after:inset-0">
                   {r.documento.emisor ?? textos.comun.sinProveedor}
                 </Link>
