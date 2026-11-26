@@ -1,5 +1,6 @@
 import { resumenPagos, type RegistroDocumento } from "@facturin/core";
 import { estadoRecepcion } from "../lib/recepcion";
+import { claveFactura } from "./pagos";
 
 export interface Avisos {
   /** Facturas sin revisar la mercadería (sin contar copias). */
@@ -15,7 +16,11 @@ export function avisosDe(registros: RegistroDocumento[], hoy: string): Avisos {
   const resumen = resumenPagos(registros, hoy);
   const grupos = [resumen.vencidas, resumen.proximas, resumen.posteriores, resumen.sinPlazo, resumen.pagadas];
   const copias = new Set(grupos.flat().filter((p) => p.repetida).map((p) => p.registro.id));
-  const porRecibir = registros.filter((r) => estadoRecepcion(r) === "por-recibir" && !copias.has(r.id)).length;
+  // Una factura contada en otra copia suya no está por recibir (misma regla que en Pagos).
+  const contadas = new Set(registros.filter((r) => r.recepcion && r.documento.tipoDocumento === "factura").map(claveFactura));
+  const porRecibir = registros.filter(
+    (r) => estadoRecepcion(r) === "por-recibir" && !copias.has(r.id) && !contadas.has(claveFactura(r)),
+  ).length;
   const urgentes = [...resumen.vencidas, ...resumen.proximas].filter((p) => !p.repetida);
   return {
     porRecibir,

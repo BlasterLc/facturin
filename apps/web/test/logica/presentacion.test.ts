@@ -65,4 +65,13 @@ describe("avisosDe", () => {
     const avisos = avisosDe([vencida, proxima, copia, boleta, pagada], hoy);
     expect(avisos).toEqual({ porRecibir: 2, pagosUrgentes: 2, vencidas: 1, totalUrgente: 12000 });
   });
+
+  it("una factura contada en su copia no cuenta como por recibir", () => {
+    const original = registro({ rutEmisor: "33333333-3", total: 5000 });
+    const copia = registro(
+      { rutEmisor: "33333333-3", folio: original.documento.folio, total: 5000 },
+      { recepcion: { revisadaEn: "2026-11-02T00:00:00Z", diferencias: [] } },
+    );
+    expect(avisosDe([original, copia], hoy).porRecibir).toBe(0);
+  });
 });
