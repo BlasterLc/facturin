@@ -1,47 +1,16 @@
 "use client";
 
-import { CalendarDays, Check, ChevronRight, Copy, LoaderCircle, OctagonAlert, RefreshCw } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, Copy, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useResultadoGuardado } from "../../hooks/useResultadoGuardado";
 import { useTextos } from "../../hooks/useTextos";
 import { fecha } from "../../lib/formato";
 import { RUTA_HISTORIAL } from "../../rutas";
 import { Contenido, Titulo } from "../Marco";
-import { Boton, clasesBoton } from "../ui";
+import { clasesBoton } from "../ui";
+import { Fallo, Vacio, llenar } from "./Piezas";
 import { TarjetaAlza } from "./TarjetaAlza";
-
-function llenar(plantilla: string, datos: Record<string, string | number>): string {
-  return plantilla.replace(/\{(\w+)\}/g, (m, k: string) => (k in datos ? String(datos[k]) : m));
-}
-
-function Vacio({ icono, titulo, children }: { icono: ReactNode; titulo: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-paper px-6 py-10 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full border border-border bg-canvas text-ink2">{icono}</span>
-      <h2 className="text-xl leading-snug font-medium tracking-[-0.005em] text-balance">{titulo}</h2>
-      <p className="text-[15px] leading-normal text-pretty text-ink2">{children}</p>
-    </div>
-  );
-}
-
-function Fallo({ texto, onReintentar }: { texto: string; onReintentar?: () => void }) {
-  const { t } = useTextos();
-  return (
-    <div role="alert" className="flex gap-3 rounded-xl border border-urgent-line/40 bg-urgent-soft p-4 text-urgent">
-      <OctagonAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm leading-normal">{texto}</span>
-        {onReintentar && (
-          <Boton variante="secundario" className="self-start border-urgent bg-canvas text-urgent" onClick={onReintentar}>
-            <RefreshCw size={18} aria-hidden="true" />
-            {t.comun.reintentar}
-          </Boton>
-        )}
-      </div>
-    </div>
-  );
-}
 
 /** Lo que cambió en la factura recién guardada: alzas de costo, margen y aviso de repetida. */
 export function ResultadoGuardado({
