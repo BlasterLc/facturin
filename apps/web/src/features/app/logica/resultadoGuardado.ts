@@ -14,6 +14,8 @@ export interface ResultadoGuardado {
   /** De mayor a menor variación. */
   alertas: AlertaAlza[];
   repetida: Repetida | null;
+  /** No hay otra factura guardada del mismo emisor (sin RUT no se puede saber: `false`). */
+  primeraDelProveedor: boolean;
 }
 
 /** Lo que se muestra después de guardar; `null` si el documento no existe. */
@@ -36,5 +38,8 @@ export async function cargarResultadoGuardado(
       margenObjetivoPct: margenFijado ?? config.margenObjetivoPct,
     }),
     repetida: detectarRepetida(registro.documento, historial, { excluirId: registro.id }),
+    primeraDelProveedor:
+      registro.documento.rutEmisor !== null &&
+      !historial.some((r) => r.id !== registro.id && r.documento.rutEmisor === registro.documento.rutEmisor),
   };
 }

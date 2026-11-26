@@ -1,9 +1,10 @@
 "use client";
 
-import type { MotivoEscalamiento } from "@facturin/core";
+import { textoHallazgo } from "../../lib/hallazgo";
+import { type MotivoEscalamiento } from "@facturin/core";
 import { OctagonAlert, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { textoHallazgo } from "../../lib/formato";
+import { useTextos } from "../../hooks/useTextos";
 import { textosConsentimiento } from "../../lib/textos";
 import { HojaDeEjemplo } from "../FotoDocumento";
 import { Contenido, Titulo } from "../Marco";
@@ -20,15 +21,16 @@ export function PantallaLeyendo({
   onCancelar?: () => void;
   enPausa?: boolean;
 }) {
+  const { t } = useTextos();
   return (
     <Contenido className="gap-6">
-      <Titulo>Leyendo documento</Titulo>
+      <Titulo>{t.leyendo.titulo}</Titulo>
       <div className="flex flex-col gap-6 md:flex-row md:gap-8">
         <div className="flex justify-center rounded-xl border border-border bg-paper p-4 md:w-[360px] md:p-6">
           {urlImagen ? (
             <img
               src={urlImagen}
-              alt="Foto del documento que se está leyendo"
+              alt={t.leyendo.fotoAlt}
               className={`h-[300px] w-full rounded-md border border-border bg-canvas object-contain md:h-[400px] ${enPausa ? "" : "animate-pulse"}`}
             />
           ) : (
@@ -38,14 +40,12 @@ export function PantallaLeyendo({
         <div className="flex flex-col gap-3 md:pt-2" aria-live="polite">
           <span className="flex items-center gap-2 text-sm text-ink2">
             <PuntoOrigen origen={destino} />
-            {destino === "dispositivo" ? "Leyendo en tu equipo" : "Leyendo en la nube"}
+            {destino === "dispositivo" ? t.leyendo.enEquipo : t.leyendo.enNube}
           </span>
-          <span className="text-[13px] text-ink2">
-            {destino === "dispositivo" ? "Esto puede tardar unos 20 segundos." : "La foto se está leyendo con Gemini, de Google."}
-          </span>
+          <span className="text-[13px] text-ink2">{destino === "dispositivo" ? t.leyendo.tardaEquipo : t.leyendo.tardaNube}</span>
           {onCancelar && !enPausa && (
             <Boton onClick={onCancelar} className="self-start">
-              Cancelar
+              {t.comun.cancelar}
             </Boton>
           )}
         </div>
@@ -67,9 +67,10 @@ export function DialogoNube({
   onResponder: (acepta: boolean) => void;
   onCerrar: () => void;
 }) {
+  const { t, idioma } = useTextos();
   const dialogo = useRef<HTMLDialogElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const textos = textosConsentimiento(motivo);
+  const textos = textosConsentimiento(motivo, t);
 
   useEffect(() => {
     const d = dialogo.current;
@@ -90,7 +91,7 @@ export function DialogoNube({
       onClick={(e) => {
         if (e.target === e.currentTarget) onCerrar();
       }}
-      className="vidrio fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl shadow-hoja backdrop:bg-scrim md:inset-0 md:m-auto md:h-fit md:max-w-[520px] md:rounded-2xl"
+      className="bg-canvas fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl shadow-hoja backdrop:bg-scrim md:inset-0 md:m-auto md:h-fit md:max-w-[520px] md:rounded-2xl"
     >
       <div className="flex flex-col gap-4 px-4 pt-3 pb-6 md:gap-5 md:p-6">
         <div aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-border-strong md:hidden" />
@@ -108,7 +109,7 @@ export function DialogoNube({
           </div>
           <button
             type="button"
-            aria-label="Cerrar sin enviar"
+            aria-label={t.leyendo.cerrarSinEnviar}
             onClick={onCerrar}
             className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink2 hover:bg-paper"
           >
@@ -121,7 +122,7 @@ export function DialogoNube({
             {motivo.validacion.errores.map((h, i) => (
               <li key={i} className="flex items-start gap-2 border-b border-border px-4 py-3 text-sm text-urgent last:border-b-0">
                 <OctagonAlert size={16} aria-hidden="true" className="mt-[3px]" />
-                {textoHallazgo(h)}
+                {textoHallazgo(h, idioma)}
               </li>
             ))}
           </ul>
@@ -129,12 +130,12 @@ export function DialogoNube({
 
         <dl className="flex flex-col rounded-xl border border-border bg-canvas md:grid md:grid-cols-2 md:gap-4 md:border-0 md:bg-transparent">
           <div className="flex gap-3 border-b border-border px-4 py-3 md:flex-col md:gap-0.5 md:border-0 md:p-0">
-            <dt className="w-[92px] shrink-0 text-[13px] text-ink2 md:w-auto">Qué se envía</dt>
-            <dd className="text-sm">La foto del documento</dd>
+            <dt className="w-[92px] shrink-0 text-[13px] text-ink2 md:w-auto">{t.leyendo.queSeEnvia}</dt>
+            <dd className="text-sm">{t.leyendo.laFoto}</dd>
           </div>
           <div className="flex gap-3 px-4 py-3 md:flex-col md:gap-0.5 md:p-0">
-            <dt className="w-[92px] shrink-0 text-[13px] text-ink2 md:w-auto">A quién</dt>
-            <dd className="text-sm">A Google, que la lee con Gemini</dd>
+            <dt className="w-[92px] shrink-0 text-[13px] text-ink2 md:w-auto">{t.leyendo.aQuien}</dt>
+            <dd className="text-sm">{t.leyendo.aGoogle}</dd>
           </div>
         </dl>
 
@@ -142,11 +143,11 @@ export function DialogoNube({
           <div className="grid gap-3 md:grid-cols-2">
             <Boton tamano="grande" className="md:!h-11" onClick={() => onResponder(true)}>
               <IconoNube />
-              Analizar en la nube
+              {t.leyendo.analizarNube}
             </Boton>
             <Boton tamano="grande" className="md:!h-11" onClick={() => onResponder(false)}>
               <IconoEquipo />
-              Dejarlo en mi equipo
+              {t.leyendo.dejarEquipo}
             </Boton>
           </div>
           <p className="text-center text-xs tracking-[0.01em] text-ink2 md:text-left">{textos.pie}</p>

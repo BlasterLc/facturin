@@ -51,6 +51,23 @@ describe("cargarResultadoGuardado", () => {
     });
   });
 
+  it("marca primeraDelProveedor solo si no hay otra factura del mismo emisor", async () => {
+    const { repositorio, precios } = almacenes();
+    const primera = await repositorio.guardar(nuevo());
+    const deOtro = await repositorio.guardar(nuevo({ rutEmisor: "22222222-2", emisor: "Otro SpA", folio: "7" }));
+    expect((await cargarResultadoGuardado(primera.id, { repositorio, precios, config }))?.primeraDelProveedor).toBe(true);
+    expect((await cargarResultadoGuardado(deOtro.id, { repositorio, precios, config }))?.primeraDelProveedor).toBe(true);
+    const segunda = await repositorio.guardar(nuevo({ folio: "101", fecha: "2026-11-20" }));
+    expect((await cargarResultadoGuardado(segunda.id, { repositorio, precios, config }))?.primeraDelProveedor).toBe(false);
+    expect((await cargarResultadoGuardado(primera.id, { repositorio, precios, config }))?.primeraDelProveedor).toBe(false);
+  });
+
+  it("sin rutEmisor no se puede decir que es la primera", async () => {
+    const { repositorio, precios } = almacenes();
+    const sinRut = await repositorio.guardar(nuevo({ rutEmisor: null }));
+    expect((await cargarResultadoGuardado(sinRut.id, { repositorio, precios, config }))?.primeraDelProveedor).toBe(false);
+  });
+
   it("devuelve null si el documento no existe", async () => {
     const { repositorio, precios } = almacenes();
     expect(await cargarResultadoGuardado("no-existe", { repositorio, precios, config })).toBeNull();

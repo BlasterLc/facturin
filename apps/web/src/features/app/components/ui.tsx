@@ -1,6 +1,7 @@
 import { Check, Cloud, HardDrive, OctagonAlert, TriangleAlert } from "lucide-react";
 import type { OrigenRegistro } from "@facturin/core";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import { useTextos } from "../hooks/useTextos";
 import type { EstadoLectura } from "../lib/formato";
 
 type Variante = "primario" | "secundario" | "fantasma" | "peligro" | "acento";
@@ -44,35 +45,28 @@ export function PuntoOrigen({ origen, chico = false }: { origen: OrigenRegistro;
   );
 }
 
-const TEXTO_ORIGEN: Record<OrigenRegistro, string> = {
-  dispositivo: "En tu equipo",
-  nube: "En la nube",
-  manual: "Escrito a mano",
-};
-
-const TEXTO_LEIDO: Record<OrigenRegistro, string> = {
-  dispositivo: "Leído en tu equipo",
-  nube: "Leído en la nube",
-  manual: "Escrito a mano",
-};
-
 export function Origen({ origen, leido = false, chico = false }: { origen: OrigenRegistro; leido?: boolean; chico?: boolean }) {
+  const { t } = useTextos();
+  const texto = leido
+    ? { dispositivo: t.origen.leidoDispositivo, nube: t.origen.leidoNube, manual: t.origen.manual }[origen]
+    : { dispositivo: t.origen.dispositivo, nube: t.origen.nube, manual: t.origen.manual }[origen];
   return (
     <span className={`inline-flex items-center gap-2 text-ink2 ${chico ? "text-xs" : "text-[13px]"}`}>
       <PuntoOrigen origen={origen} chico={chico} />
-      {leido ? TEXTO_LEIDO[origen] : TEXTO_ORIGEN[origen]}
+      {texto}
     </span>
   );
 }
 
 export function Estado({ estado, grande = false }: { estado: EstadoLectura; grande?: boolean }) {
+  const { t } = useTextos();
   const tamano = grande ? "h-7 gap-1.5 pr-3 pl-2 text-[13px]" : "h-6 gap-1 pr-2 pl-1.5 text-xs";
   const icono = grande ? 16 : 14;
   if (estado === "cuadra") {
     return (
       <span className={`inline-flex items-center rounded-full bg-ok-soft font-medium text-ok ${tamano}`}>
         <Check size={icono} strokeWidth={2.5} aria-hidden="true" />
-        Cuadra
+        {t.estado.cuadra}
       </span>
     );
   }
@@ -80,14 +74,14 @@ export function Estado({ estado, grande = false }: { estado: EstadoLectura; gran
     return (
       <span className={`inline-flex items-center rounded-full bg-attn-soft font-medium text-attn ${tamano}`}>
         <TriangleAlert size={icono} aria-hidden="true" />
-        Revisar
+        {t.estado.revisar}
       </span>
     );
   }
   return (
     <span className={`inline-flex items-center rounded-full bg-urgent-soft font-medium text-urgent ${tamano}`}>
       <OctagonAlert size={icono} aria-hidden="true" />
-      No cuadra
+      {t.estado.noCuadra}
     </span>
   );
 }
@@ -122,11 +116,12 @@ export function Contadores({
   conManual?: boolean;
   titulo?: string;
 }) {
+  const { t } = useTextos();
   const valor = (n: number | undefined) => (conteo ? n : "–");
   const celdas: Array<{ clave: OrigenRegistro; texto: string }> = [
-    { clave: "dispositivo", texto: "En tu equipo" },
-    { clave: "nube", texto: "En la nube" },
-    ...(conManual ? [{ clave: "manual" as const, texto: "A mano" }] : []),
+    { clave: "dispositivo", texto: t.origen.dispositivo },
+    { clave: "nube", texto: t.origen.nube },
+    ...(conManual ? [{ clave: "manual" as const, texto: t.origen.aMano }] : []),
   ];
   return (
     <div className="flex flex-col gap-3">

@@ -2,6 +2,19 @@
 
 Lista de lo que quedó sin hacer al terminar el plan del proyecto base. Salió de las revisiones por tarea y de la revisión final de la rama. Lo que **sí** se arregló (ola final) no aparece aquí.
 
+## Actualización 26-nov: pantallas
+
+**Implementado en código, sin verificar en navegador** (rama `pantallas-recepcion-pagos`, commits f767b81..HEAD; detalle en la sección 10.4 de la guía de pantallas): resultado al guardar, antes de firmar y falta algo, pago y precios, pestaña Pagos, Historial, Detalle e Inicio con avisos, mensaje al proveedor, selector de idioma y textos en ambos idiomas. Los cuatro fallos del 24-nov también están corregidos en código.
+
+**Pendiente:**
+
+- (a) **Recorrido manual en un navegador real**, en 390 y 1280 px, en español e inglés: factura → resultado → antes de firmar → pago → guardado; boleta directa a guardado; factura sin ítems; Detalle → Contar / Cambiar plazo / Ver precios; guardado pasadas las 21:00.
+- (b) **Comparación visual con los tableros del diseño.** Nadie la hizo: los tableros ya no eran legibles para algunos subagentes.
+- (c) **Tableros omitidos a propósito:** "Deshacer" y "N unidades" en alzas, enlace "Elegir plazo" en Pagos, línea "Hoy es" y toast de deshacer.
+- (d) **Monto aproximado:** la pantalla muestra "con IVA", pero los tableros dicen "sin impuestos". Decidir cuál manda.
+- (e) **Selector de idioma en móvil:** el diseño lo muestra solo en Inicio; hoy está visible en todas las pantallas con navegación.
+- (f) El resto de los pendientes anteriores sigue igual.
+
 ## Actualización 24-nov: inteligencia de costos
 
 Hecho en el núcleo y la app (plan `docs/superpowers/plans/2026-11-24-facturin-inteligencia-de-costos.md`): alertas de alza con margen y precio sugerido, facturas repetidas, libro de precios local (IndexedDB v2), catálogo de mensajes en inglés y español, Remote Config e idioma por defecto en inglés. La API para las pantallas está en la sección 9 de la guía de pantallas. **Quedan fuera de ese plan:** las pantallas (Augusto), crear los parámetros en la consola de Remote Config, PWA y cámara, validar HEIC/WEBP, facturas exentas, aviso de baja resolución, documentos reales, despliegue en Hosting con App Check obligatorio, limpieza del historial y del token de depuración antes de hacer público el repo, README y Devpost en inglés, y el video al final. El punto 4 de "Antes de la demo" (cableado) ya está resuelto en `apps/web/src/lib/controlador.ts`.

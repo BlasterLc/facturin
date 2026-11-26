@@ -1,4 +1,6 @@
 import type { DocumentoExtraido, OrigenRegistro, RegistroDocumento } from "@facturin/core";
+import { en } from "../src/features/app/idiomas/en";
+import { es } from "../src/features/app/idiomas/es";
 import { filtrarRegistros, mesesConDocumentos } from "../src/features/app/lib/filtros";
 
 function registro(id: string, emisor: string, folio: string, fecha: string | null, procedencia: OrigenRegistro): RegistroDocumento {
@@ -42,9 +44,10 @@ test("filtra por origen", () => {
   expect(ids(filtrarRegistros(registros, { texto: "", mes: "", origen: "manual" }))).toEqual(["c"]);
 });
 
-test("meses con documentos, del más reciente al más antiguo", () => {
-  expect(mesesConDocumentos(registros)).toEqual([
+test("meses con documentos, del más reciente al más antiguo, en el idioma de la pantalla", () => {
+  expect(mesesConDocumentos(registros, es.historial.meses)).toEqual([
     { valor: "2026-11", texto: "Noviembre 2026" },
     { valor: "2026-10", texto: "Octubre 2026" },
   ]);
+  expect(mesesConDocumentos(registros, en.historial.meses)[0]).toEqual({ valor: "2026-11", texto: "November 2026" });
 });

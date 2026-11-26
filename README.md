@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Facturín: lector privado de facturas y boletas con IA híbrida" width="100%">
+</p>
+
 # Facturín
 
 Lector privado de facturas y boletas con IA híbrida (Gemini Nano en Chrome + nube con consentimiento). Proyecto para #BuildHybridAI 2026.

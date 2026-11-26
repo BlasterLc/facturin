@@ -1,9 +1,11 @@
 "use client";
 
+import { textoHallazgo } from "../lib/hallazgo";
 import { aEntero, normalizarRut } from "@facturin/core";
 import type { Hallazgo } from "@facturin/core";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { numero, pesos, rut, textoHallazgo } from "../lib/formato";
+import { useTextos } from "../hooks/useTextos";
+import { numero, pesos, rut } from "../lib/formato";
 import { MensajeCampo } from "./ui";
 
 export type HallazgosCampo = { errores: Hallazgo[]; advertencias: Hallazgo[] };
@@ -35,6 +37,7 @@ export function Campo({
   children: ReactNode;
   despues?: ReactNode;
 }) {
+  const { idioma } = useTextos();
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="text-[13px] leading-snug font-medium text-ink2">
@@ -43,12 +46,12 @@ export function Campo({
       {children}
       {hallazgos.errores.map((h, i) => (
         <MensajeCampo key={`e${i}`} tipo="error">
-          {textoHallazgo(h)}
+          {textoHallazgo(h, idioma)}
         </MensajeCampo>
       ))}
       {hallazgos.advertencias.map((h, i) => (
         <MensajeCampo key={`a${i}`} tipo="advertencia">
-          {textoHallazgo(h)}
+          {textoHallazgo(h, idioma)}
         </MensajeCampo>
       ))}
       {despues}

@@ -19,7 +19,8 @@ type Grupo = "vencidas" | "proximas" | "posteriores" | "sinPlazo" | "pagadas";
 
 export type PagosPantalla = Omit<ResumenPagos, Grupo> & Record<Grupo, FilaPago[]>;
 
-function claveFactura({ id, documento }: RegistroDocumento): string {
+/** Identifica la misma factura entre copias: emisor + folio; sin ellos, el propio id. */
+export function claveFactura({ id, documento }: RegistroDocumento): string {
   const folio = claveFolio(documento.folio);
   return documento.rutEmisor && folio !== null ? `${documento.rutEmisor}|${folio}` : id;
 }
