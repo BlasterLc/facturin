@@ -6,17 +6,17 @@ import { PantallaGuardado } from "../escanear/Cierres";
 import { Marco } from "../Marco";
 import { AntesDeFirmar } from "./AntesDeFirmar";
 import { PagoYPrecios } from "./PagoYPrecios";
+import { pasoInicial, pasoVigente, type PasoPostGuardado } from "../../logica/postGuardado";
 import { ResultadoGuardado } from "./ResultadoGuardado";
-
-type Paso = "resultado" | "recepcion" | "pago" | "cierre";
 
 /**
  * Recorrido tras guardar: las facturas pasan por resultado, antes de firmar y pago; boletas y "otro"
  * van directo al cierre. Sin `registro` se empieza por el resultado y cada pantalla maneja su `aplica`.
  */
 export function PostGuardado({ id, registro, onOtro }: { id: string; registro: RegistroDocumento | null; onOtro: () => void }) {
-  const esFactura = registro === null || registro.documento.tipoDocumento === "factura";
-  const [paso, setPaso] = useState<Paso>(esFactura ? "resultado" : "cierre");
+  const [pasoElegido, setPaso] = useState<PasoPostGuardado>(pasoInicial(registro));
+  // El registro puede llegar después de montar: si no es factura, se salta directo al cierre.
+  const paso = pasoVigente(pasoElegido, registro);
 
   if (paso === "cierre") {
     return (
