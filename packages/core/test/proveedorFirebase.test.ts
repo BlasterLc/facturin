@@ -126,6 +126,14 @@ describe("crearProveedorFirebase().extraer", () => {
     expect(instruccion).not.toMatch(/YYYY-MM-DD|\d{4}-\d{2}-\d{2}/);
   });
 
+  it("pide copiar el total impreso y no repetir el IVA entre los otros impuestos", async () => {
+    const generateContent = modeloQueResponde(JSON.stringify(respuesta));
+    await crearProveedorFirebase(ai).extraer(new Blob(["x"], { type: "image/png" }), "nube");
+    const instruccion: string = generateContent.mock.calls[0][0].find((p: { text?: string }) => p.text).text;
+    expect(instruccion).toMatch(/copy the total exactly as printed and never add the IVA to it/);
+    expect(instruccion).toMatch(/IVA is never one of the other taxes/);
+  });
+
   it.each(["image/webp", "application/pdf", ""])(
     "rechaza el tipo %p antes de llamar al modelo",
     async (tipo) => {
