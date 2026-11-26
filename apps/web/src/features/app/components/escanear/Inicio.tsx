@@ -26,6 +26,7 @@ export function PantallaInicio({
   aviso: string | null;
   listo: boolean;
 }) {
+  const { t } = useTextos();
   const entradaArchivo = useRef<HTMLInputElement>(null);
   const entradaCamara = useRef<HTMLInputElement>(null);
   const [arrastrando, setArrastrando] = useState(false);
@@ -47,10 +48,10 @@ export function PantallaInicio({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Titulo>Escanea una factura o boleta</Titulo>
+        <Titulo>{t.inicio.titulo}</Titulo>
         <p className="text-base text-ink2 md:text-sm">
-          <span className="md:hidden">Sácale una foto y revisa los datos antes de guardar.</span>
-          <span className="hidden md:inline">Sube la foto, revisa los datos y guarda. Si algo no cuadra, te lo mostramos con la cifra.</span>
+          <span className="md:hidden">{t.inicio.ayudaMovil}</span>
+          <span className="hidden md:inline">{t.inicio.ayudaEscritorio}</span>
         </p>
       </div>
 
@@ -85,20 +86,20 @@ export function PantallaInicio({
       <div className="flex flex-col gap-3 md:hidden">
         <Boton variante="primario" tamano="grande" disabled={!listo} onClick={() => entradaCamara.current?.click()}>
           <Camera size={20} aria-hidden="true" />
-          Sacar foto
+          {t.inicio.sacarFoto}
         </Boton>
         <Boton disabled={!listo} onClick={() => entradaArchivo.current?.click()}>
           <Upload size={20} aria-hidden="true" />
-          Subir archivo
+          {t.inicio.subirArchivo}
         </Boton>
-        <p className="text-xs tracking-[0.01em] text-muted">Acércate, con buena luz y de frente. Se aceptan fotos JPG y PNG.</p>
+        <p className="text-xs tracking-[0.01em] text-muted">{t.inicio.consejoMovil}</p>
       </div>
 
       <AvisosInicio />
 
       <div className="grid items-start gap-3 md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] md:gap-6">
         <section
-          aria-label="Subir documento"
+          aria-label={t.inicio.seccionSubir}
           onDragOver={(e) => {
             e.preventDefault();
             setArrastrando(true);
@@ -111,21 +112,19 @@ export function PantallaInicio({
         >
           <FileText size={32} aria-hidden="true" className="text-ink2" />
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl leading-tight font-medium tracking-[-0.005em]">Arrastra la foto aquí</h2>
-            <p className="text-sm text-ink2">o elige un archivo JPG o PNG de tu computador</p>
+            <h2 className="text-xl leading-tight font-medium tracking-[-0.005em]">{t.inicio.arrastra}</h2>
+            <p className="text-sm text-ink2">{t.inicio.oElige}</p>
           </div>
           <Boton variante="primario" tamano="grande" disabled={!listo} onClick={() => entradaArchivo.current?.click()}>
             <Upload size={20} aria-hidden="true" />
-            Subir archivo
+            {t.inicio.subirArchivo}
           </Boton>
-          <p className="max-w-[360px] text-xs tracking-[0.01em] text-ink2">
-            Para que se lea bien: que el documento ocupe toda la imagen, con buena luz y de frente.
-          </p>
+          <p className="max-w-[360px] text-xs tracking-[0.01em] text-ink2">{t.inicio.consejoEscritorio}</p>
         </section>
 
         <div className="flex flex-col gap-3 md:gap-4">
           <Tarjeta className="p-4 md:p-5">
-            <Contadores conteo={conteo} titulo="Documentos leídos" />
+            <Contadores conteo={conteo} titulo={t.inicio.documentosLeidos} />
           </Tarjeta>
           <PanelIALocal />
           <button
@@ -135,7 +134,7 @@ export function PantallaInicio({
             className="inline-flex h-11 items-center gap-2 self-start rounded-lg px-1 text-[15px] font-medium text-ink2 hover:text-accent disabled:opacity-50 md:h-9 md:text-sm"
           >
             <Pencil size={16} aria-hidden="true" />
-            Escribir los datos a mano
+            {t.comun.escribirAMano}
           </button>
         </div>
       </div>
@@ -185,12 +184,14 @@ function AvisosInicio() {
 }
 
 function PanelIALocal() {
+  const { t } = useTextos();
+  // El aviso de activación de la IA local (`error`) queda en español: es una excepción documentada (guía 11.8).
   const { resumen, porcentaje, error, activar } = useIALocal();
 
   if (!resumen) {
     return (
       <Tarjeta className="p-4 text-sm text-ink2 md:p-5" aria-live="polite">
-        Revisando si este equipo puede leer documentos…
+        {t.inicio.revisandoEquipo}
       </Tarjeta>
     );
   }
@@ -202,8 +203,8 @@ function PanelIALocal() {
           <IconoNube />
         </span>
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-[15px] leading-snug font-medium md:text-base">Lectura en la nube, con tu permiso</h2>
-          <p className="text-sm text-ink2">Este equipo no puede leer en local. Antes de enviar una foto, siempre te preguntamos.</p>
+          <h2 className="text-[15px] leading-snug font-medium md:text-base">{t.inicio.nubeTitulo}</h2>
+          <p className="text-sm text-ink2">{t.inicio.nubeSinLocal}</p>
         </div>
       </section>
     );
@@ -215,26 +216,22 @@ function PanelIALocal() {
     <Tarjeta className="flex flex-col gap-3 p-4 md:p-5">
       <div className="flex items-center gap-2 text-ink2">
         <IconoEquipo />
-        <h2 className="text-base leading-tight font-medium text-ink">{activa ? "Lectura en tu equipo activa" : "Lectura en tu equipo"}</h2>
+        <h2 className="text-base leading-tight font-medium text-ink">{activa ? t.inicio.localActiva : t.inicio.local}</h2>
       </div>
       <p className="text-sm text-ink2" aria-live="polite">
         {activa
-          ? "Este equipo lee las facturas sin enviarlas a ningún lado."
+          ? t.inicio.localActivaTexto
           : descargando
-            ? `Descargando el modelo${porcentaje !== null ? ` (${porcentaje} %)` : ""}. Puedes seguir usando Facturín mientras tanto.`
-            : "Este computador puede leer facturas sin enviarlas a ningún lado, pero falta activarlo. La primera vez descarga un modelo y puede tardar unos minutos."}
+            ? t.inicio.descargando(porcentaje)
+            : t.inicio.localFalta}
       </p>
-      {descargando && (
-        <progress max={100} value={porcentaje ?? undefined} className="h-2 w-full accent-accent" aria-label="Descarga del modelo" />
-      )}
+      {descargando && <progress max={100} value={porcentaje ?? undefined} className="h-2 w-full accent-accent" aria-label={t.inicio.progresoModelo} />}
       {resumen.puedeActivar && porcentaje === null && (
         <Boton onClick={() => void activar()} className="self-start">
-          {descargando ? "Seguir descargando" : "Activar lectura en tu equipo"}
+          {descargando ? t.inicio.seguirDescargando : t.inicio.activarLocal}
         </Boton>
       )}
-      {!activa && (
-        <p className="text-xs tracking-[0.01em] text-ink2">Mientras no esté activa, los documentos se leen en la nube, siempre con tu permiso.</p>
-      )}
+      {!activa && <p className="text-xs tracking-[0.01em] text-ink2">{t.inicio.nubeMientras}</p>}
       {error && <Aviso tipo="error">{error}</Aviso>}
     </Tarjeta>
   );

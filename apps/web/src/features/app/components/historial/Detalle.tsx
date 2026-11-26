@@ -1,6 +1,6 @@
 "use client";
 
-import { fechaLocal, validarDocumento, type AlertaAlza, type DocumentoExtraido, type RegistroDocumento } from "@facturin/core";
+import { fechaLocal, mensajeDe, validarDocumento, type AlertaAlza, type DocumentoExtraido, type RegistroDocumento } from "@facturin/core";
 import { Check, ChevronLeft, Download, FileSpreadsheet, PackageX, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,10 +10,10 @@ import { useExportarExcel } from "../../hooks/useExportarExcel";
 import { usePagos } from "../../hooks/usePagos";
 import { useResultadoGuardado } from "../../hooks/useResultadoGuardado";
 import { useTextos } from "../../hooks/useTextos";
-import type { Textos } from "../../idiomas/es";
+import type { Textos } from "../../idiomas";
 import { useUrlObjeto } from "../../hooks/useUrlObjeto";
 import { descargarCsv } from "../../lib/csv";
-import { estadoValidacion, fecha, numero, pesos, rut, textoHallazgo } from "../../lib/formato";
+import { estadoValidacion, fecha, numero, pesos, rut } from "../../lib/formato";
 import { estadoRecepcion } from "../../lib/recepcion";
 import { textoCategoria, textoTipo } from "../../lib/textos";
 import { diasHasta } from "../../lib/vencimiento";
@@ -124,13 +124,14 @@ export function Detalle({ id }: { id: string | null }) {
 }
 
 function VolverAlHistorial() {
+  const { t } = useTextos();
   return (
     <Link
       href={RUTA_HISTORIAL}
       className="-ml-1 inline-flex h-11 items-center gap-1 self-start rounded-lg text-sm font-medium text-ink2 hover:text-ink md:h-auto"
     >
       <ChevronLeft size={20} aria-hidden="true" />
-      Historial
+      {t.navegacion.historial}
     </Link>
   );
 }
@@ -148,7 +149,7 @@ function Lectura({
   onRecargar: () => void;
   onVista: (v: Vista) => void;
 }) {
-  const { t } = useTextos();
+  const { t, idioma } = useTextos();
   const excel = useExportarExcel();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -159,7 +160,7 @@ function Lectura({
   const estado = estadoValidacion(v);
 
   async function eliminar() {
-    if (!window.confirm("¿Eliminar este documento del historial? No se puede deshacer.")) return;
+    if (!window.confirm(t.detalle.eliminarPregunta)) return;
     setEliminando(true);
     try {
       await obtenerRepositorio().eliminar(registro.id);
@@ -195,12 +196,17 @@ function Lectura({
         <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
           <div className="flex flex-col gap-3 md:gap-2">
             <h1 className="font-display text-[28px] leading-[1.1] font-medium tracking-[-0.02em] md:text-[40px] md:leading-[1.05]">
-              {d.emisor ?? "Sin proveedor"}
+              {d.emisor ?? t.comun.sinProveedor}
             </h1>
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm text-ink2">
-                {textoTipo(d.tipoDocumento)}
-                {d.folio && <span className="ml-1 font-mono text-[13px]">N° {d.folio}</span>} · {fecha(d.fecha)}
+                {textoTipo(d.tipoDocumento, t)}
+                {d.folio && (
+                  <span className="ml-1 font-mono text-[13px]">
+                    {t.guardado.folio} {d.folio}
+                  </span>
+                )}{" "}
+                · {fecha(d.fecha, t.comun.sinFecha)}
               </span>
               <Estado estado={estado} />
               <Origen origen={registro.procedencia} leido />
@@ -208,17 +214,17 @@ function Lectura({
           </div>
           <div className="hidden items-center gap-2 md:flex">
             <Boton variante="peligro" disabled={eliminando} onClick={() => void eliminar()}>
-              Eliminar
+              {t.detalle.eliminar}
             </Boton>
             {botonesExportar}
             <Boton className="px-6" onClick={onEditar}>
-              Editar datos
+              {t.detalle.editarDatos}
             </Boton>
           </div>
         </div>
 
         <div className="rounded-xl border border-border p-4 md:hidden">
-          <span className="text-[13px] text-ink2">Total</span>
+          <span className="text-[13px] text-ink2">{t.campos.total}</span>
           <p className="num text-5xl leading-none font-medium tracking-[-0.02em]">{pesos(d.total)}</p>
         </div>
 
@@ -253,41 +259,41 @@ function Lectura({
               </Bloque>
             )}
 
-            <Bloque titulo="Datos del documento">
+            <Bloque titulo={t.detalle.datos}>
               <dl className="flex flex-col rounded-xl border border-border md:grid md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:gap-x-6 md:gap-y-5 md:p-5">
-                <Dato etiqueta="Proveedor" className="max-md:hidden">
+                <Dato etiqueta={t.campos.proveedor} className="max-md:hidden">
                   {d.emisor ?? "—"}
                 </Dato>
-                <Dato etiqueta="RUT" mono>
+                <Dato etiqueta={t.campos.rut} mono>
                   {rut(d.rutEmisor)}
                 </Dato>
-                <Dato etiqueta="N° de folio" mono className="max-md:hidden">
+                <Dato etiqueta={t.campos.folio} mono className="max-md:hidden">
                   {d.folio ?? "—"}
                 </Dato>
-                <Dato etiqueta="Fecha" className="max-md:hidden">
-                  {fecha(d.fecha)}
+                <Dato etiqueta={t.campos.fecha} className="max-md:hidden">
+                  {fecha(d.fecha, t.comun.sinFecha)}
                 </Dato>
-                <Dato etiqueta="Receptor">{d.receptor ?? "—"}</Dato>
-                <Dato etiqueta="Tipo" className="md:hidden">
-                  {textoTipo(d.tipoDocumento)}
+                <Dato etiqueta={t.campos.receptor}>{d.receptor ?? "—"}</Dato>
+                <Dato etiqueta={t.campos.tipo} className="md:hidden">
+                  {textoTipo(d.tipoDocumento, t)}
                 </Dato>
-                <Dato etiqueta="Categoría">{textoCategoria(d.categoria)}</Dato>
-                <Dato etiqueta="Guardado">
-                  {fecha(registro.creadoEn.slice(0, 10))}
-                  {registro.editadoPorUsuario && <span className="text-ink2"> · editado</span>}
+                <Dato etiqueta={t.campos.categoria}>{textoCategoria(d.categoria, t)}</Dato>
+                <Dato etiqueta={t.detalle.guardado}>
+                  {fecha(registro.creadoEn.slice(0, 10), t.comun.sinFecha)}
+                  {registro.editadoPorUsuario && <span className="text-ink2"> · {t.detalle.editado}</span>}
                 </Dato>
               </dl>
             </Bloque>
 
-            <Bloque titulo="Ítems">
+            <Bloque titulo={t.detalle.items}>
               {d.items.length === 0 ? (
-                <p className="rounded-xl border border-border px-4 py-6 text-center text-sm text-ink2">Este documento no tiene ítems.</p>
+                <p className="rounded-xl border border-border px-4 py-6 text-center text-sm text-ink2">{t.detalle.sinItemsDoc}</p>
               ) : (
                 <ItemsLectura documento={d} />
               )}
             </Bloque>
 
-            <Bloque titulo="Montos">
+            <Bloque titulo={t.detalle.montos}>
               <MontosLectura documento={d} />
               {estado === "cuadra" ? (
                 <p className="text-[13px] text-ink2">{textoCuadra(d, t)}</p>
@@ -295,12 +301,12 @@ function Lectura({
                 <div className="flex flex-col gap-2">
                   {v.errores.map((h, i) => (
                     <Aviso key={`e${i}`} tipo="error">
-                      {textoHallazgo(h)}
+                      {mensajeDe(h, idioma)}
                     </Aviso>
                   ))}
                   {v.advertencias.map((h, i) => (
                     <Aviso key={`a${i}`} tipo="advertencia">
-                      {textoHallazgo(h)}
+                      {mensajeDe(h, idioma)}
                     </Aviso>
                   ))}
                 </div>
@@ -311,10 +317,10 @@ function Lectura({
 
         <div className="flex flex-col gap-2 md:hidden">
           {botonesExportar}
-          <Boton onClick={onEditar}>Editar datos</Boton>
+          <Boton onClick={onEditar}>{t.detalle.editarDatos}</Boton>
           <Boton variante="peligro" disabled={eliminando} onClick={() => void eliminar()}>
             <Trash2 size={18} aria-hidden="true" />
-            Eliminar documento
+            {t.detalle.eliminarDocumento}
           </Boton>
         </div>
       </Contenido>
@@ -343,6 +349,7 @@ function Dato({ etiqueta, mono = false, className = "", children }: { etiqueta: 
 }
 
 function ItemsLectura({ documento }: { documento: DocumentoExtraido }) {
+  const { t } = useTextos();
   const th = "border-b border-border px-4 py-2.5 text-[13px] font-medium whitespace-nowrap text-ink2";
   const td = "border-b border-border px-4 py-3 text-sm whitespace-nowrap num";
   return (
@@ -352,25 +359,25 @@ function ItemsLectura({ documento }: { documento: DocumentoExtraido }) {
           <thead>
             <tr>
               <th scope="col" className={`${th} text-left`}>
-                Código
+                {t.campos.codigo}
               </th>
               <th scope="col" className={`${th} w-full text-left`}>
-                Descripción
+                {t.campos.descripcion}
               </th>
               <th scope="col" className={`${th} text-right`}>
-                Cant.
+                {t.campos.cantidadCorta}
               </th>
               <th scope="col" className={`${th} text-right`}>
-                Precio
+                {t.campos.precio}
               </th>
               <th scope="col" className={`${th} text-right`}>
-                Subtotal
+                {t.campos.subtotal}
               </th>
               <th scope="col" className={`${th} text-right`}>
-                Desc.
+                {t.campos.descuentoCorto}
               </th>
               <th scope="col" className={`${th} text-right`}>
-                Neto línea
+                {t.campos.netoLineaCorto}
               </th>
             </tr>
           </thead>
@@ -396,11 +403,11 @@ function ItemsLectura({ documento }: { documento: DocumentoExtraido }) {
               <span className="text-[15px] leading-snug font-medium">{it.descripcion}</span>
               <span className="num text-[13px] leading-snug text-ink2">
                 {numero(it.cantidad) || "?"} × {pesos(it.precioUnitario)}
-                {it.descuento ? ` · descuento ${pesos(it.descuento)}` : ""}
+                {it.descuento ? ` ${t.detalle.descuentoCon(pesos(it.descuento))}` : ""}
                 {it.codigo && (
                   <>
                     {" "}
-                    · código <span className="font-mono text-xs">{it.codigo}</span>
+                    · {t.campos.codigoMinuscula} <span className="font-mono text-xs">{it.codigo}</span>
                   </>
                 )}
               </span>
@@ -437,11 +444,11 @@ function MontosLectura({ documento: d }: { documento: DocumentoExtraido }) {
   const flete = fleteTotal(d);
   const base = baseEspecifico(d);
   const filas: Array<{ etiqueta: string; valor: number | null; nota?: string }> = [
-    { etiqueta: "Neto", valor: d.neto },
+    { etiqueta: t.campos.neto, valor: d.neto },
     ...(flete !== null ? [{ etiqueta: t.detalle.flete, valor: flete, nota: t.detalle.fleteBase }] : []),
-    { etiqueta: "IVA (19%)", valor: d.iva },
-    ...(d.exento ? [{ etiqueta: "Exento", valor: d.exento }] : []),
-    ...(d.depositoEnvases ? [{ etiqueta: "Depósito de envases", valor: d.depositoEnvases }] : []),
+    { etiqueta: t.campos.iva, valor: d.iva },
+    ...(d.exento ? [{ etiqueta: t.campos.exento, valor: d.exento }] : []),
+    ...(d.depositoEnvases ? [{ etiqueta: t.campos.envases, valor: d.depositoEnvases }] : []),
     ...d.impuestosAdicionales.map((imp) => ({
       etiqueta: imp.nombre,
       valor: imp.monto,
@@ -461,7 +468,7 @@ function MontosLectura({ documento: d }: { documento: DocumentoExtraido }) {
           ))}
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className="text-[13px] text-ink2">Total</span>
+          <span className="text-[13px] text-ink2">{t.campos.total}</span>
           <span className="num text-5xl leading-none font-medium tracking-[-0.02em]">{pesos(d.total)}</span>
         </div>
       </div>
@@ -476,7 +483,7 @@ function MontosLectura({ documento: d }: { documento: DocumentoExtraido }) {
           </div>
         ))}
         <div className="flex justify-between gap-3 px-4 py-3">
-          <dt className="text-sm font-medium">Total</dt>
+          <dt className="text-sm font-medium">{t.campos.total}</dt>
           <dd className="num text-xl font-medium">{pesos(d.total)}</dd>
         </div>
       </dl>
@@ -502,7 +509,7 @@ function RecepcionYPago({ registro, onRecargar, onVista }: { registro: RegistroD
   if (pago && !pagada) {
     const n = diasHasta(pago.vencimiento, hoy);
     const dias = n === 0 ? t.vencimiento.venceHoy : n === 1 ? t.vencimiento.venceManana : n > 0 ? t.vencimiento.venceEn(n) : t.vencimiento.vencioHace(-n);
-    textoVence = `${llenar(t.detalle.vencimiento, { fecha: fecha(pago.vencimiento) })} · ${dias}`;
+    textoVence = `${llenar(t.detalle.vencimiento, { fecha: fecha(pago.vencimiento, t.comun.sinFecha) })} · ${dias}`;
   }
 
   const tarjeta = "flex flex-col gap-3 rounded-xl border border-border p-4";
@@ -552,7 +559,7 @@ function RecepcionYPago({ registro, onRecargar, onVista }: { registro: RegistroD
         {!pago && <p className="text-sm text-ink2">{t.detalle.sinPlazo}</p>}
         {pago && (
           <p className="text-sm text-ink2">
-            {pagada ? llenar(t.detalle.pagadaEl, { fecha: fecha(fechaLocal(new Date(pago.pagadoEn as string))) }) : textoVence}
+            {pagada ? llenar(t.detalle.pagadaEl, { fecha: fecha(fechaLocal(new Date(pago.pagadoEn as string)), t.comun.sinFecha) }) : textoVence}
             {pago.plazoDias !== null && pago.plazoDias !== undefined && (
               <>
                 <br />
@@ -593,6 +600,7 @@ function Edicion({
   onCancelar: () => void;
   onGuardado: (registro: RegistroDocumento) => void;
 }) {
+  const { t } = useTextos();
   const [documento, setDocumento] = useState(registro.documento);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -601,7 +609,7 @@ function Edicion({
   const editado = documento !== registro.documento;
 
   const cancelar = () => {
-    if (!editado || window.confirm("¿Descartar los cambios que hiciste?")) onCancelar();
+    if (!editado || window.confirm(t.detalle.descartarPregunta)) onCancelar();
   };
 
   async function guardar() {
@@ -610,7 +618,7 @@ function Edicion({
     try {
       onGuardado(await obtenerRepositorio().actualizar(registro.id, { documento, validacion, editadoPorUsuario: true }));
     } catch (e) {
-      setError(`${e instanceof Error ? e.message : String(e)} Tus cambios siguen aquí: puedes intentar de nuevo.`);
+      setError(`${e instanceof Error ? e.message : String(e)} ${t.detalle.siguenAqui}`);
       setGuardando(false);
     }
   }
@@ -622,14 +630,14 @@ function Edicion({
           <div className="flex items-center gap-1 md:gap-3">
             <button
               type="button"
-              aria-label="Volver al detalle"
+              aria-label={t.detalle.volverDetalle}
               onClick={cancelar}
               className="-ml-3 flex size-11 items-center justify-center rounded-lg md:ml-0 md:size-10 md:border md:border-border-strong"
             >
               <ChevronLeft size={24} aria-hidden="true" className="md:size-5" />
             </button>
             <h1 className="text-2xl leading-tight font-medium tracking-[-0.01em] md:font-display md:text-[40px] md:leading-[1.05] md:tracking-[-0.02em]">
-              Editar documento
+              {t.detalle.editarDocumento}
             </h1>
             <span className="ml-2 hidden md:inline-flex">
               <Estado estado={estadoValidacion(validacion)} />
@@ -637,10 +645,10 @@ function Edicion({
           </div>
           <div className="hidden items-center gap-2 md:flex">
             <Boton variante="fantasma" onClick={cancelar}>
-              Cancelar
+              {t.comun.cancelar}
             </Boton>
             <Boton variante="primario" className="px-6" disabled={guardando} onClick={() => void guardar()}>
-              {guardando ? "Guardando…" : "Guardar cambios"}
+              {guardando ? t.detalle.guardando : t.detalle.guardarCambios}
             </Boton>
           </div>
         </header>
@@ -656,10 +664,10 @@ function Edicion({
 
         <div className="vidrio fixed inset-x-0 bottom-0 z-20 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
           <Boton variante="primario" tamano="grande" disabled={guardando} onClick={() => void guardar()}>
-            {guardando ? "Guardando…" : "Guardar cambios"}
+            {guardando ? t.detalle.guardando : t.detalle.guardarCambios}
           </Boton>
           <Boton variante="fantasma" onClick={cancelar}>
-            Cancelar
+            {t.comun.cancelar}
           </Boton>
         </div>
       </div>

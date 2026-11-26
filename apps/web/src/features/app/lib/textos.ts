@@ -1,50 +1,41 @@
 import type { Categoria, MotivoEscalamiento, TipoDocumento } from "@facturin/core";
+import type { Textos } from "../idiomas";
 
-export const TIPOS: Array<{ valor: TipoDocumento; texto: string }> = [
-  { valor: "factura", texto: "Factura" },
-  { valor: "boleta", texto: "Boleta" },
-  { valor: "otro", texto: "Otro" },
-];
-
-export const CATEGORIAS: Array<{ valor: Categoria; texto: string }> = [
-  { valor: "alimentacion", texto: "Alimentación" },
-  { valor: "transporte", texto: "Transporte" },
-  { valor: "oficina", texto: "Oficina" },
-  { valor: "servicios", texto: "Servicios" },
-  { valor: "otro", texto: "Otro" },
-];
-
-export function textoTipo(tipo: TipoDocumento): string {
-  return TIPOS.find((t) => t.valor === tipo)?.texto ?? "Documento";
+export function opcionesTipo(t: Textos): Array<{ valor: TipoDocumento; texto: string }> {
+  return [
+    { valor: "factura", texto: t.tipos.factura },
+    { valor: "boleta", texto: t.tipos.boleta },
+    { valor: "otro", texto: t.tipos.otro },
+  ];
 }
 
-export function textoCategoria(categoria: Categoria): string {
-  return CATEGORIAS.find((c) => c.valor === categoria)?.texto ?? "Otro";
+export function opcionesCategoria(t: Textos): Array<{ valor: Categoria; texto: string }> {
+  return [
+    { valor: "alimentacion", texto: t.categorias.alimentacion },
+    { valor: "transporte", texto: t.categorias.transporte },
+    { valor: "oficina", texto: t.categorias.oficina },
+    { valor: "servicios", texto: t.categorias.servicios },
+    { valor: "otro", texto: t.categorias.otro },
+  ];
+}
+
+export function textoTipo(tipo: TipoDocumento, t: Textos): string {
+  return opcionesTipo(t).find((o) => o.valor === tipo)?.texto ?? t.tipos.documento;
+}
+
+export function textoCategoria(categoria: Categoria, t: Textos): string {
+  return opcionesCategoria(t).find((o) => o.valor === categoria)?.texto ?? t.categorias.otro;
 }
 
 export const TIPOS_IMAGEN = ["image/jpeg", "image/png"];
 
-export const TEXTO_SOLO_IMAGENES = "Solo se aceptan fotos JPG o PNG. Si tu foto es HEIC o WEBP, guárdala como JPG y vuelve a subirla.";
-
-export function textosConsentimiento(motivo: MotivoEscalamiento): { titulo: string; cuerpo: string; pie: string } {
+export function textosConsentimiento(motivo: MotivoEscalamiento, t: Textos): { titulo: string; cuerpo: string; pie: string } {
   switch (motivo.tipo) {
     case "lectura-no-cuadra":
-      return {
-        titulo: "La lectura en tu equipo no cuadra",
-        cuerpo: "Para un análisis más preciso, la foto saldrá de tu equipo y se leerá en la nube. Esto es lo que no cuadra:",
-        pie: "Si lo dejas en tu equipo, verás los datos con lo que no cuadra para corregirlo a mano.",
-      };
+      return t.consentimiento.noCuadra;
     case "lectura-fallida":
-      return {
-        titulo: "No se pudo leer en tu equipo",
-        cuerpo: "Para intentarlo de nuevo en la nube, la foto saldrá de tu equipo y se leerá allá.",
-        pie: "Si no la envías, podrás escribir los datos a mano.",
-      };
+      return t.consentimiento.fallida;
     case "sin-ia-local":
-      return {
-        titulo: "¿Analizar este documento en la nube?",
-        cuerpo: "Este equipo no puede leer facturas en local. Para analizar este documento, la foto saldrá de tu equipo y se leerá en la nube.",
-        pie: "Si no la envías, podrás escribir los datos a mano.",
-      };
+      return t.consentimiento.sinIa;
   }
 }

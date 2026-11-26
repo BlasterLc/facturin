@@ -1,11 +1,12 @@
 "use client";
 
-import type { RegistroDocumento } from "@facturin/core";
+import { mensajeDe, type RegistroDocumento } from "@facturin/core";
 import { useState } from "react";
 import { useConteo } from "../../hooks/useConteo";
 import { useFlujo } from "../../hooks/useFlujo";
+import { useTextos } from "../../hooks/useTextos";
 import { useUrlObjeto } from "../../hooks/useUrlObjeto";
-import { TEXTO_SOLO_IMAGENES, TIPOS_IMAGEN } from "../../lib/textos";
+import { TIPOS_IMAGEN } from "../../lib/textos";
 import { Marco } from "../Marco";
 import { PostGuardado } from "../flujo/PostGuardado";
 import { PantallaError, PantallaNoLeido } from "./Cierres";
@@ -29,11 +30,10 @@ function claveDe(objeto: object): number {
   return clave;
 }
 
-const PREGUNTA_DESCARTAR = "¿Descartar los cambios que hiciste en este documento?";
-
 /** Flujo de escaneo: muestra la pantalla que corresponde a la fase del controlador. */
 export function Escanear() {
   const { controlador, estado, error } = useFlujo();
+  const { t, idioma } = useTextos();
   const { conteo, recargar } = useConteo();
   const [imagen, setImagenEstado] = useState<Blob | null>(imagenEnCurso);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function Escanear() {
 
   const elegirArchivo = (archivo: File) => {
     if (!TIPOS_IMAGEN.includes(archivo.type)) {
-      setAviso(TEXTO_SOLO_IMAGENES);
+      setAviso(t.escanear.soloImagenes);
       return;
     }
     leer(archivo);
@@ -113,12 +113,12 @@ export function Escanear() {
               recargar();
             }}
             onDescartar={(editado) => {
-              if (!editado || window.confirm(PREGUNTA_DESCARTAR)) volver();
+              if (!editado || window.confirm(t.escanear.descartar)) volver();
             }}
             onAnalizarEnNube={
               estado.procedencia === "dispositivo" && imagen && !estado.validacion.ok
                 ? (editado) => {
-                    if (!editado || window.confirm(PREGUNTA_DESCARTAR)) leer(imagen);
+                    if (!editado || window.confirm(t.escanear.descartar)) leer(imagen);
                   }
                 : null
             }
@@ -137,7 +137,7 @@ export function Escanear() {
       return (
         <Marco seccion="escanear">
           <PantallaError
-            mensaje={estado.mensaje}
+            mensaje={mensajeDe(estado, idioma)}
             onReintentar={estado.reintentable && imagen ? () => leer(imagen) : null}
             onManual={manual}
             onVolver={volver}

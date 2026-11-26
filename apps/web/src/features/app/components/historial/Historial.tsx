@@ -5,13 +5,13 @@ import { Check, Download, FileSpreadsheet, Package, Search, TriangleAlert, X } f
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { obtenerRepositorio } from "../../../../lib/controlador";
-import type { Textos } from "../../idiomas/es";
+import type { Textos } from "../../idiomas";
 import { useConteo } from "../../hooks/useConteo";
 import { useExportarExcel } from "../../hooks/useExportarExcel";
 import { useTextos } from "../../hooks/useTextos";
 import { descargarCsv } from "../../lib/csv";
 import { estadoValidacion, fecha, pesos } from "../../lib/formato";
-import { FILTROS_ORIGEN, filtrarRegistros, mesesConDocumentos, type FiltroOrigen } from "../../lib/filtros";
+import { filtrarRegistros, mesesConDocumentos, opcionesOrigen, type FiltroOrigen } from "../../lib/filtros";
 import { estadoRecepcion } from "../../lib/recepcion";
 import { textoTipo } from "../../lib/textos";
 import { rutaDetalle, RUTA_ESCANEAR } from "../../rutas";
@@ -35,7 +35,7 @@ export function Historial() {
   }, []);
 
   const visibles = useMemo(() => filtrarRegistros(registros ?? [], { texto, mes, origen }), [registros, texto, mes, origen]);
-  const meses = useMemo(() => mesesConDocumentos(registros ?? []), [registros]);
+  const meses = useMemo(() => mesesConDocumentos(registros ?? [], t.historial.meses), [registros, t.historial.meses]);
   const total = registros?.length ?? 0;
   const filtrando = texto !== "" || mes !== "" || origen !== "todos";
 
@@ -44,12 +44,8 @@ export function Historial() {
       <Contenido className="gap-4 md:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <Titulo>Historial</Titulo>
-            {registros && (
-              <p className="hidden text-sm text-ink2 md:block">
-                {total === 1 ? "1 documento guardado" : `${total} documentos guardados`} en este equipo.
-              </p>
-            )}
+            <Titulo>{t.navegacion.historial}</Titulo>
+            {registros && <p className="hidden text-sm text-ink2 md:block">{t.historial.guardadosEnEquipo(total)}</p>}
           </div>
           <div className="flex gap-2 max-md:hidden">
             <BotonesExportar
@@ -70,7 +66,7 @@ export function Historial() {
             {(["dispositivo", "nube", "manual"] as const).map((clave) => (
               <div key={clave} className="flex flex-col gap-1 rounded-xl border border-border px-5 py-4">
                 <span className="num text-[32px] leading-[1.05] font-medium tracking-[-0.02em]">{conteo ? conteo[clave] : "–"}</span>
-                {clave === "manual" ? <span className="text-[13px] text-ink2">A mano</span> : <Origen origen={clave} />}
+                {clave === "manual" ? <span className="text-[13px] text-ink2">{t.origen.aMano}</span> : <Origen origen={clave} />}
               </div>
             ))}
           </div>
@@ -82,13 +78,13 @@ export function Historial() {
         <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
           <div className="relative md:flex-[1_1_280px]">
             <label htmlFor="buscar" className="sr-only">
-              Buscar por proveedor o folio
+              {t.historial.buscar}
             </label>
             <Search size={20} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-ink2 md:top-2.5" />
             <input
               id="buscar"
               type="search"
-              placeholder="Buscar por proveedor o folio"
+              placeholder={t.historial.buscar}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               className="h-12 w-full rounded-md border border-border-control bg-canvas pr-3 pl-10 text-base md:h-10 md:text-sm"
@@ -96,7 +92,7 @@ export function Historial() {
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="mes" className="sr-only">
-              Mes del documento
+              {t.historial.mesDelDocumento}
             </label>
             <select
               id="mes"
@@ -104,7 +100,7 @@ export function Historial() {
               onChange={(e) => setMes(e.target.value)}
               className="h-12 min-w-0 flex-1 rounded-md border border-border-control bg-canvas px-3 text-base md:h-10 md:flex-none md:text-sm"
             >
-              <option value="">Todos los meses</option>
+              <option value="">{t.historial.todosLosMeses}</option>
               {meses.map((m) => (
                 <option key={m.valor} value={m.valor}>
                   {m.texto}
@@ -114,7 +110,7 @@ export function Historial() {
             {mes && (
               <button
                 type="button"
-                aria-label="Quitar el filtro de mes"
+                aria-label={t.historial.quitarMes}
                 onClick={() => setMes("")}
                 className="flex size-11 items-center justify-center rounded-lg text-ink2 hover:bg-paper md:size-10"
               >
@@ -124,10 +120,10 @@ export function Historial() {
           </div>
           <div
             role="group"
-            aria-label="Origen"
+            aria-label={t.origen.grupo}
             className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:gap-0 md:rounded-lg md:border md:border-border-control md:p-0.5 md:px-0.5"
           >
-            {FILTROS_ORIGEN.map((f) => {
+            {opcionesOrigen(t).map((f) => {
               const activo = origen === f.valor;
               return (
                 <button
@@ -148,19 +144,19 @@ export function Historial() {
 
         {registros === null && !error ? (
           <p className="py-8 text-center text-sm text-ink2" aria-live="polite">
-            Cargando el historial…
+            {t.historial.cargando}
           </p>
         ) : total === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border-strong px-6 py-12 text-center">
-            <p className="text-base font-medium">Todavía no hay documentos guardados</p>
-            <p className="max-w-[420px] text-sm text-ink2">Cuando escanees una factura o boleta y la guardes, aparecerá aquí.</p>
+            <p className="text-base font-medium">{t.historial.vacioTitulo}</p>
+            <p className="max-w-[420px] text-sm text-ink2">{t.historial.vacioTexto}</p>
             <Link href={RUTA_ESCANEAR} className={clasesBoton("primario")}>
-              Escanear un documento
+              {t.historial.escanearUno}
             </Link>
           </div>
         ) : visibles.length === 0 ? (
           <p className="rounded-xl border border-border px-4 py-8 text-center text-sm text-ink2">
-            Ningún documento coincide con {filtrando ? "estos filtros" : "la búsqueda"}.
+            {filtrando ? t.historial.sinCoincidirFiltros : t.historial.sinCoincidirBusqueda}
           </p>
         ) : (
           <>
@@ -248,37 +244,41 @@ function TablaHistorial({ registros, textos }: { registros: RegistroDocumento[];
         <thead>
           <tr>
             <th scope="col" className={th}>
-              Fecha
+              {textos.historial.fecha}
             </th>
             <th scope="col" className={`${th} w-full`}>
-              Proveedor
+              {textos.historial.proveedor}
             </th>
             <th scope="col" className={th}>
-              Documento
+              {textos.historial.documento}
             </th>
             <th scope="col" className={th}>
-              Origen
+              {textos.origen.grupo}
             </th>
             <th scope="col" className={th}>
-              Estado
+              {textos.historial.estado}
             </th>
             <th scope="col" className={`${th} text-right`}>
-              Total
+              {textos.historial.total}
             </th>
           </tr>
         </thead>
         <tbody>
           {registros.map((r) => (
             <tr key={r.id} className="relative hover:bg-paper">
-              <td className={`${td} num`}>{fecha(r.documento.fecha)}</td>
+              <td className={`${td} num`}>{fecha(r.documento.fecha, textos.comun.sinFecha)}</td>
               <td className={`${td} font-medium`}>
                 <Link href={rutaDetalle(r.id)} className="after:absolute after:inset-0">
-                  {r.documento.emisor ?? "Sin proveedor"}
+                  {r.documento.emisor ?? textos.comun.sinProveedor}
                 </Link>
               </td>
               <td className={td}>
-                {textoTipo(r.documento.tipoDocumento)}
-                {r.documento.folio && <span className="ml-1 font-mono text-xs">N° {r.documento.folio}</span>}
+                {textoTipo(r.documento.tipoDocumento, textos)}
+                {r.documento.folio && (
+                  <span className="ml-1 font-mono text-xs">
+                    {textos.guardado.folio} {r.documento.folio}
+                  </span>
+                )}
               </td>
               <td className={td}>
                 <Origen origen={r.procedencia} />
@@ -305,10 +305,15 @@ function ListaHistorial({ registros, textos }: { registros: RegistroDocumento[];
         <li key={r.id} className="border-b border-border last:border-b-0">
           <Link href={rutaDetalle(r.id)} className="flex justify-between gap-3 px-4 py-3 hover:bg-paper">
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="text-[15px] leading-snug font-medium">{r.documento.emisor ?? "Sin proveedor"}</span>
+              <span className="text-[15px] leading-snug font-medium">{r.documento.emisor ?? textos.comun.sinProveedor}</span>
               <span className="text-[13px] leading-snug text-ink2">
-                {textoTipo(r.documento.tipoDocumento)}
-                {r.documento.folio && <span className="ml-1 font-mono text-xs">N° {r.documento.folio}</span>} · {fecha(r.documento.fecha)}
+                {textoTipo(r.documento.tipoDocumento, textos)}
+                {r.documento.folio && (
+                  <span className="ml-1 font-mono text-xs">
+                    {textos.guardado.folio} {r.documento.folio}
+                  </span>
+                )}{" "}
+                · {fecha(r.documento.fecha, textos.comun.sinFecha)}
               </span>
               <span className="flex flex-wrap items-center gap-3">
                 <Origen origen={r.procedencia} chico />
