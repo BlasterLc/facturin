@@ -1,4 +1,4 @@
-import { exportarCsv, type RegistroDocumento } from "@facturin/core";
+import { exportarCsv, fechaLocal, type RegistroDocumento } from "@facturin/core";
 
 /** Descarga los registros como CSV listo para Excel (separador `;`). */
 export function descargarCsv(registros: RegistroDocumento[], nombre = "facturin"): void {
@@ -7,7 +7,7 @@ export function descargarCsv(registros: RegistroDocumento[], nombre = "facturin"
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");
   enlace.href = url;
-  enlace.download = `${nombre}-${new Date().toISOString().slice(0, 10)}.csv`;
+  enlace.download = `${nombre}-${fechaLocal(new Date())}.csv`;
   document.body.appendChild(enlace);
   enlace.click();
   enlace.remove();

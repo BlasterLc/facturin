@@ -1,5 +1,8 @@
-import type { OrigenRegistro, RegistroDocumento } from "@facturin/core";
+import { fechaLocal, type OrigenRegistro, type RegistroDocumento } from "@facturin/core";
 import type { Textos } from "../idiomas";
+
+/** Fecha del documento; si no tiene, el día local en que se guardó. */
+const fechaDe = (r: RegistroDocumento): string => r.documento.fecha ?? fechaLocal(new Date(r.creadoEn));
 
 export type FiltroOrigen = "todos" | OrigenRegistro;
 
@@ -27,7 +30,7 @@ export function filtrarRegistros(
   const buscado = normalizar(texto.trim());
   return registros.filter((r) => {
     if (origen !== "todos" && r.procedencia !== origen) return false;
-    if (mes && !(r.documento.fecha ?? r.creadoEn).startsWith(mes)) return false;
+    if (mes && !fechaDe(r).startsWith(mes)) return false;
     if (!buscado) return true;
     return normalizar(r.documento.emisor ?? "").includes(buscado) || (r.documento.folio ?? "").includes(buscado);
   });
@@ -35,7 +38,7 @@ export function filtrarRegistros(
 
 /** Meses (`AAAA-MM`) que tienen documentos, del más reciente al más antiguo, con su nombre ("Noviembre 2026"). `nombresMes` son los nombres en el idioma de la pantalla. */
 export function mesesConDocumentos(registros: RegistroDocumento[], nombresMes: string[]): Array<{ valor: string; texto: string }> {
-  const meses = new Set(registros.map((r) => (r.documento.fecha ?? r.creadoEn).slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)));
+  const meses = new Set(registros.map((r) => fechaDe(r).slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)));
   return [...meses]
     .sort()
     .reverse()
