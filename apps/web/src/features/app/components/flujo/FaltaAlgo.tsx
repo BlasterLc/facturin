@@ -1,7 +1,7 @@
 "use client";
 
 import type { MotivoDiferencia } from "@facturin/core";
-import { Check, ChevronLeft, LoaderCircle, Minus, PencilLine, Plus } from "lucide-react";
+import { Check, ChevronLeft, LoaderCircle, MessageSquareText, Minus, PencilLine, Plus } from "lucide-react";
 import { useState } from "react";
 import type { useRecepcion } from "../../hooks/useRecepcion";
 import { useTextos } from "../../hooks/useTextos";
@@ -138,7 +138,8 @@ function LineaFalta({ l, r }: { l: LineaRecepcion; r: Recepcion }) {
 
 /**
  * Cuánto llegó bien de cada producto. Lo marcado vive en `r` y no se guarda hasta "Guardar conteo".
- * Al guardar con diferencias se ofrece el mensaje (`onMensaje`); sin diferencias se sigue (`onGuardado`).
+ * Con diferencias, "Armar mensaje" abre el mensaje sin guardar (`onMensaje`); "Guardar conteo" guarda y, si
+ * salió bien, lleva al mensaje; sin diferencias, guardar sigue al paso siguiente (`onGuardado`).
  */
 export function FaltaAlgo({
   r,
@@ -178,10 +179,19 @@ export function FaltaAlgo({
       </button>
     ) : null;
 
+  const botonMensaje = (clases: string) =>
+    conDiferencias ? (
+      <button type="button" disabled={r.guardando} onClick={onMensaje} className={clases}>
+        <MessageSquareText size={20} aria-hidden="true" />
+        {t.recepcion.armarMensaje}
+      </button>
+    ) : null;
+
   const clasesFantasma = clasesBoton("fantasma", "normal");
+  const clasesSecundario = clasesBoton("secundario", "normal");
 
   return (
-    <Contenido className="gap-4 pb-44 md:gap-6 md:pb-12">
+    <Contenido className={`gap-4 md:gap-6 md:pb-12 ${conDiferencias ? "pb-60" : "pb-44"}`}>
       <button type="button" onClick={onVolver} className="-ml-3 flex h-11 w-fit items-center gap-1 rounded-lg px-2 text-sm font-medium text-ink2 hover:text-ink md:ml-0 md:px-0">
         <ChevronLeft size={22} aria-hidden="true" />
         {t.recepcion.titulo}
@@ -258,11 +268,13 @@ export function FaltaAlgo({
 
           <div className="hidden flex-wrap gap-3 md:flex">
             {botonGuardar(`${clasesBoton("primario", "grande")} bg-accent px-6 hover:bg-accent-strong`)}
+            {botonMensaje(clasesSecundario)}
             {botonSinMensaje(clasesFantasma)}
           </div>
 
           <div className="vidrio fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
             {botonGuardar(`${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong`)}
+            {botonMensaje(clasesSecundario)}
             {botonSinMensaje(clasesFantasma)}
           </div>
         </>

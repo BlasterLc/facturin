@@ -33,6 +33,10 @@ export function AntesDeFirmar({
   const [vista, setVista] = useState<Vista>("conteo");
   // Ayuda para contar: no se guarda ni cambia la recepción.
   const [contados, setContados] = useState<Record<number, boolean>>({});
+  // Texto editado del mensaje, atado a las diferencias con que se editó: si cambian, se descarta.
+  const [edicion, setEdicion] = useState<{ firma: string; texto: string } | null>(null);
+  const firma = JSON.stringify(r.diferencias);
+  const mensajeEditado = edicion && edicion.firma === firma ? edicion.texto : null;
 
   const documento = r.registro?.documento;
   const listo = !r.cargando && !r.noEncontrado && !r.falloCargar && r.registro !== null;
@@ -60,7 +64,20 @@ export function AntesDeFirmar({
 
   // Sin diferencias no hay mensaje que ofrecer.
   if (vista === "mensaje" && listo && r.aplica && r.mensaje !== "") {
-    return <MensajeProveedor mensaje={r.mensaje} onVolver={() => setVista("falta")} onSeguir={() => onTerminar("recibida")} />;
+    return (
+      <MensajeProveedor
+        mensaje={r.mensaje}
+        editado={mensajeEditado}
+        onEditar={(texto) => setEdicion({ firma, texto })}
+        onVolver={() => setVista("falta")}
+        // Lo contado se guarda al seguir, así se pudo abrir el mensaje sin guardar antes.
+        onSeguir={async () => {
+          if (await r.guardar()) onTerminar("recibida");
+        }}
+        guardando={r.guardando}
+        falloGuardar={r.falloGuardar}
+      />
+    );
   }
 
   const botonLlegoTodo = (clases: string) => (

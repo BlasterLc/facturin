@@ -5,28 +5,37 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTextos } from "../../hooks/useTextos";
 import { Contenido, Titulo } from "../Marco";
 import { clasesBoton } from "../ui";
+import { Fallo } from "./Piezas";
 
 /** Cuánto dura el "Copiado" antes de volver a "Copiar". */
 const MS_COPIADO = 2500;
 
 /**
  * Mensaje al proveedor, armado por código y editable. "Copiar" siempre; "Compartir" solo si el
- * navegador tiene `navigator.share`. El texto editado no se reescribe si `mensaje` cambia después
- * (por ejemplo, al cambiar de idioma). `onSeguir` es el paso siguiente del flujo, si lo hay.
+ * navegador tiene `navigator.share`. El texto editado (`editado`) lo guarda quien monta la pantalla,
+ * para que sobreviva a volver y entrar de nuevo; mientras sea `null` se sigue a `mensaje`, y una vez
+ * editado no se reescribe si `mensaje` cambia (por ejemplo, al cambiar de idioma). `onSeguir` es el paso
+ * siguiente del flujo, si lo hay; `guardando` y `falloGuardar` son los de ese paso.
  */
 export function MensajeProveedor({
   mensaje,
+  editado,
+  onEditar,
   onVolver,
   onSeguir,
+  guardando = false,
+  falloGuardar = false,
 }: {
   mensaje: string;
+  editado: string | null;
+  onEditar: (texto: string) => void;
   onVolver: () => void;
   onSeguir?: () => void;
+  guardando?: boolean;
+  falloGuardar?: boolean;
 }) {
   const { t } = useTextos();
   const idTexto = useId();
-  // `null` mientras la persona no lo tocó: sigue a `mensaje`. Una vez editado, es suyo.
-  const [editado, setEditado] = useState<string | null>(null);
   const texto = editado ?? mensaje;
   const [copiado, setCopiado] = useState(false);
   const [fallo, setFallo] = useState<"copiar" | "compartir" | null>(null);
@@ -44,7 +53,7 @@ export function MensajeProveedor({
   const vacio = texto.trim() === "";
 
   const editar = (valor: string) => {
-    setEditado(valor);
+    onEditar(valor);
     setCopiado(false);
     setFallo(null);
   };
@@ -78,9 +87,9 @@ export function MensajeProveedor({
 
   const botonSeguir = (clases: string) =>
     onSeguir && (
-      <button type="button" onClick={onSeguir} className={clases}>
-        {t.recepcion.seguirPago}
-        <ChevronRight size={20} aria-hidden="true" />
+      <button type="button" disabled={guardando} onClick={onSeguir} className={clases}>
+        {guardando ? t.recepcion.guardando : t.recepcion.seguirPago}
+        {!guardando && <ChevronRight size={20} aria-hidden="true" />}
       </button>
     );
 
@@ -153,6 +162,7 @@ export function MensajeProveedor({
             </button>
           </div>
 
+          {falloGuardar && <Fallo texto={t.comun.errorGuardar} />}
           <p role="status" className="sr-only">
             {copiado ? t.recepcion.copiado : ""}
           </p>

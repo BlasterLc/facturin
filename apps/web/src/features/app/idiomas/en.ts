@@ -104,7 +104,6 @@ export const en: Textos = {
     notaAproximado: "Approximate, including VAT. It does not change the invoice total{total}.",
     armarMensaje: "Write message to the supplier",
     seguirSinMensaje: "Continue without a message",
-    volverAntesDeFirmar: "Back to before you sign",
     mensajeSubtitulo: "Read it, change it if you want, and send it wherever you talk to the supplier.",
     mensajeEtiqueta: "Message (you can edit it)",
     avisoReclamoTitulo: "Formal claim with the SII",

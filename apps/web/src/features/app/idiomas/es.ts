@@ -103,7 +103,6 @@ export const es = {
     notaAproximado: "Aproximado, con IVA. No cambia el total de la factura{total}.",
     armarMensaje: "Armar mensaje al proveedor",
     seguirSinMensaje: "Seguir sin mensaje",
-    volverAntesDeFirmar: "Volver a antes de firmar",
     mensajeSubtitulo: "Revísalo, cámbialo si quieres y envíalo por donde hablas con el proveedor.",
     mensajeEtiqueta: "Mensaje (puedes editarlo)",
     avisoReclamoTitulo: "Reclamo formal ante el SII",
