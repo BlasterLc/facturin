@@ -68,6 +68,18 @@ export const en: Textos = {
     notaCredito: "Ask for the credit note before paying in full",
     vacio: "No invoices yet.",
   },
+  vencimiento: {
+    venceHoy: "due today",
+    venceManana: "due tomorrow",
+    venceEn: (n: number) => `due in ${n} ${n === 1 ? "day" : "days"}`,
+    vencioHace: (n: number) => `${n} ${n === 1 ? "day" : "days"} overdue`,
+  },
+  avisos: {
+    porRecibir: (n: number) => `${n} ${n === 1 ? "invoice" : "invoices"} to receive`,
+    cuentaAntesDeFirmar: "Count the goods before you sign.",
+    pagosUrgentes: (n: number) => `${n} urgent ${n === 1 ? "payment" : "payments"}`,
+    detallePagos: (vencidas: number, total: string) => `${vencidas} overdue · ${total} to pay soon`,
+  },
   excel: {
     exportar: "Export to Excel",
     csv: "CSV",

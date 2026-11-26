@@ -67,6 +67,19 @@ export const es = {
     notaCredito: "Pide la nota de crédito antes de pagar el total",
     vacio: "Todavía no hay facturas.",
   },
+  vencimiento: {
+    venceHoy: "vence hoy",
+    venceManana: "vence mañana",
+    venceEn: (n: number) => `vence en ${n} ${n === 1 ? "día" : "días"}`,
+    vencioHace: (n: number) => `venció hace ${n} ${n === 1 ? "día" : "días"}`,
+  },
+  avisos: {
+    porRecibir: (n: number) => `${n} ${n === 1 ? "factura por recibir" : "facturas por recibir"}`,
+    cuentaAntesDeFirmar: "Cuenta la mercadería antes de firmar.",
+    pagosUrgentes: (n: number) => `${n} ${n === 1 ? "pago urgente" : "pagos urgentes"}`,
+    detallePagos: (vencidas: number, total: string) =>
+      `${vencidas} ${vencidas === 1 ? "vencida" : "vencidas"} · ${total} por pagar pronto`,
+  },
   excel: {
     exportar: "Exportar a Excel",
     csv: "CSV",
