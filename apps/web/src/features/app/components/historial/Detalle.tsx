@@ -1,6 +1,7 @@
 "use client";
 
-import { fechaLocal, mensajeDe, validarDocumento, type AlertaAlza, type DocumentoExtraido, type RegistroDocumento } from "@facturin/core";
+import { textoHallazgo } from "../../lib/hallazgo";
+import { fechaLocal, validarDocumento, type AlertaAlza, type DocumentoExtraido, type RegistroDocumento } from "@facturin/core";
 import { Check, ChevronLeft, Download, FileSpreadsheet, PackageX, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -302,12 +303,12 @@ function Lectura({
                 <div className="flex flex-col gap-2">
                   {v.errores.map((h, i) => (
                     <Aviso key={`e${i}`} tipo="error">
-                      {mensajeDe(h, idioma)}
+                      {textoHallazgo(h, idioma)}
                     </Aviso>
                   ))}
                   {v.advertencias.map((h, i) => (
                     <Aviso key={`a${i}`} tipo="advertencia">
-                      {mensajeDe(h, idioma)}
+                      {textoHallazgo(h, idioma)}
                     </Aviso>
                   ))}
                 </div>

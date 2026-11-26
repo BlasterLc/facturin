@@ -1,6 +1,7 @@
 "use client";
 
-import { mensajeDe, validarDocumento, type DocumentoExtraido, type EstadoFlujo } from "@facturin/core";
+import { textoHallazgo } from "../../lib/hallazgo";
+import { validarDocumento, type DocumentoExtraido, type EstadoFlujo } from "@facturin/core";
 import { ChevronLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTextos } from "../../hooks/useTextos";
@@ -106,7 +107,7 @@ export function PantallaRevision({
             </h2>
             <p className="text-base text-pretty text-ink2 md:text-sm">
               {validacion.errores[0]
-                ? `${mensajeDe(validacion.errores[0], idioma)} ${onAnalizarEnNube ? t.revision.corrigeMonto : t.revision.corrigeAntes}`
+                ? `${textoHallazgo(validacion.errores[0], idioma)} ${onAnalizarEnNube ? t.revision.corrigeMonto : t.revision.corrigeAntes}`
                 : tieneHallazgos
                   ? t.revision.cuadranConDetalles
                   : t.revision.cuadraNoBasta}

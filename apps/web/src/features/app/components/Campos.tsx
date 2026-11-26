@@ -1,6 +1,7 @@
 "use client";
 
-import { aEntero, mensajeDe, normalizarRut } from "@facturin/core";
+import { textoHallazgo } from "../lib/hallazgo";
+import { aEntero, normalizarRut } from "@facturin/core";
 import type { Hallazgo } from "@facturin/core";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { useTextos } from "../hooks/useTextos";
@@ -45,12 +46,12 @@ export function Campo({
       {children}
       {hallazgos.errores.map((h, i) => (
         <MensajeCampo key={`e${i}`} tipo="error">
-          {mensajeDe(h, idioma)}
+          {textoHallazgo(h, idioma)}
         </MensajeCampo>
       ))}
       {hallazgos.advertencias.map((h, i) => (
         <MensajeCampo key={`a${i}`} tipo="advertencia">
-          {mensajeDe(h, idioma)}
+          {textoHallazgo(h, idioma)}
         </MensajeCampo>
       ))}
       {despues}

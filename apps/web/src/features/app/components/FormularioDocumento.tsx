@@ -1,6 +1,7 @@
 "use client";
 
-import { mensajeDe, type Categoria, type DocumentoExtraido, type ItemDocumento, type TipoDocumento, type Validacion } from "@facturin/core";
+import { textoHallazgo } from "../lib/hallazgo";
+import { type Categoria, type DocumentoExtraido, type ItemDocumento, type TipoDocumento, type Validacion } from "@facturin/core";
 import { ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useTextos } from "../hooks/useTextos";
@@ -154,7 +155,7 @@ export function FormularioDocumento({
         )}
         {avisosItems.map((x, i) => (
           <Aviso key={i} tipo={validacion.errores.includes(x) ? "error" : "advertencia"}>
-            {mensajeDe(x, idioma)}
+            {textoHallazgo(x, idioma)}
           </Aviso>
         ))}
         <div className="hidden flex-col gap-2 md:flex">
@@ -163,7 +164,7 @@ export function FormularioDocumento({
             .map((x, i) => (
               <Aviso key={i} tipo="advertencia">
                 <strong className="font-semibold">{t.formulario.revisarLinea(Number(/\d+/.exec(x.campo ?? "")?.[0] ?? 0) + 1)}</strong>{" "}
-                {mensajeDe(x, idioma).replace(/^(Línea|Line) \d+: /, "")}
+                {textoHallazgo(x, idioma).replace(/^(Línea|Line) \d+: /, "")}
               </Aviso>
             ))}
         </div>
@@ -266,7 +267,7 @@ export function FormularioDocumento({
           <div className="col-span-2 flex min-w-0 flex-col gap-2">
             {h("impuestosAdicionales").advertencias.map((x, i) => (
               <Aviso key={i} tipo="advertencia">
-                {mensajeDe(x, idioma)}
+                {textoHallazgo(x, idioma)}
               </Aviso>
             ))}
             <button
@@ -427,7 +428,7 @@ function ListaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
             </button>
             {avisos.map((x, j) => (
               <Aviso key={j} tipo={validacion.errores.includes(x) ? "error" : "advertencia"}>
-                <strong className="font-semibold">{t.formulario.revisar}</strong> {mensajeDe(x, idioma).replace(/^(Línea|Line) \d+: /, "")}
+                <strong className="font-semibold">{t.formulario.revisar}</strong> {textoHallazgo(x, idioma).replace(/^(Línea|Line) \d+: /, "")}
               </Aviso>
             ))}
             {estaAbierto && (

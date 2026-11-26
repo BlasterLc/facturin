@@ -1,6 +1,7 @@
 "use client";
 
-import { mensajeDe, type MotivoEscalamiento } from "@facturin/core";
+import { textoHallazgo } from "../../lib/hallazgo";
+import { type MotivoEscalamiento } from "@facturin/core";
 import { OctagonAlert, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTextos } from "../../hooks/useTextos";
@@ -121,7 +122,7 @@ export function DialogoNube({
             {motivo.validacion.errores.map((h, i) => (
               <li key={i} className="flex items-start gap-2 border-b border-border px-4 py-3 text-sm text-urgent last:border-b-0">
                 <OctagonAlert size={16} aria-hidden="true" className="mt-[3px]" />
-                {mensajeDe(h, idioma)}
+                {textoHallazgo(h, idioma)}
               </li>
             ))}
           </ul>
