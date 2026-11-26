@@ -1,0 +1,32 @@
+{
+  "test1.png": {
+    "emisor": "RAZON SOCIAL PRUEBA",
+    "rutEmisor": "12345678-9",
+    "folio": "12345678901",
+    "fecha": "2020-05-07",
+    "receptor": null,
+    "neto": null,
+    "iva": 4790,
+    "total": 30000,
+    "items": [
+      {
+        "descripcion": "EJEMPLO CON DETALLE",
+        "cantidad": 2,
+        "precioUnitario": 15000,
+        "subtotal": 30000,
+        "codigo": null
+      }
+    ]
+  },
+  "test2.png": {
+    "emisor": "RAZON SOCIAL EJEMPLO",
+    "rutEmisor": "12345567-9",
+    "folio": "123456",
+    "fecha": "2020-05-07",
+    "receptor": null,
+    "neto": null,
+    "iva": 4790,
+    "total": 30000,
+    "items": []
+  }
+}
