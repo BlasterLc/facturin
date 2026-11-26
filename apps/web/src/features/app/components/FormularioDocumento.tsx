@@ -78,12 +78,12 @@ export function FormularioDocumento({
   const avisosItems = [...validacion.errores, ...validacion.advertencias].filter((x) => x.campo === "items");
 
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="titulo-datos" className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-8">
+      <section aria-labelledby="titulo-datos" className="flex min-w-0 flex-col gap-4">
         <h2 id="titulo-datos" className="text-xl leading-tight font-medium tracking-[-0.005em]">
           {t.formulario.datos}
         </h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] md:gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))] md:gap-4">
           <Campo id="emisor" etiqueta={t.campos.proveedor} hallazgos={h("emisor")} className="col-span-2 md:col-span-1">
             <EntradaTexto id="emisor" valor={documento.emisor} onCambiar={(v) => cambiar("emisor", v)} hallazgos={h("emisor")} />
           </Campo>
@@ -131,7 +131,7 @@ export function FormularioDocumento({
         </div>
       </section>
 
-      <section aria-labelledby="titulo-items" className="flex flex-col gap-3">
+      <section aria-labelledby="titulo-items" className="flex min-w-0 flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h2 id="titulo-items" className="text-xl leading-tight font-medium tracking-[-0.005em]">
             {t.formulario.items}
@@ -173,11 +173,11 @@ export function FormularioDocumento({
         </Boton>
       </section>
 
-      <section aria-labelledby="titulo-montos" className="flex flex-col gap-4">
+      <section aria-labelledby="titulo-montos" className="flex min-w-0 flex-col gap-4">
         <h2 id="titulo-montos" className="text-xl leading-tight font-medium tracking-[-0.005em]">
           {t.formulario.montos}
         </h2>
-        <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] md:gap-4">
+        <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] md:gap-4">
           <Campo
             id="neto"
             etiqueta={t.campos.neto}
@@ -225,7 +225,7 @@ export function FormularioDocumento({
           </Campo>
           {documento.impuestosAdicionales.map((imp, i) => (
             <div key={i} className="flex min-w-0 flex-col gap-1.5">
-              <div className="-my-[3px] flex items-center gap-1">
+              <div className="-my-[3px] flex min-w-0 items-center gap-1">
                 <input
                   aria-label={t.formulario.nombreImpuesto(i + 1)}
                   value={imp.nombre}
@@ -236,7 +236,7 @@ export function FormularioDocumento({
                   type="button"
                   aria-label={t.formulario.quitarImpuesto(imp.nombre || t.formulario.elImpuesto)}
                   onClick={() => cambiar("impuestosAdicionales", documento.impuestosAdicionales.filter((_, j) => j !== i))}
-                  className="flex size-6 items-center justify-center rounded text-muted hover:bg-paper hover:text-urgent"
+                  className="flex size-6 shrink-0 items-center justify-center rounded text-muted hover:bg-paper hover:text-urgent"
                 >
                   <X size={14} aria-hidden="true" />
                 </button>
@@ -263,7 +263,7 @@ export function FormularioDocumento({
               ))}
             </select>
           </Campo>
-          <div className="col-span-2 flex flex-col gap-2">
+          <div className="col-span-2 flex min-w-0 flex-col gap-2">
             {h("impuestosAdicionales").advertencias.map((x, i) => (
               <Aviso key={i} tipo="advertencia">
                 {mensajeDe(x, idioma)}
@@ -311,8 +311,8 @@ function TablaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
   const columnas = columnasDe(t);
   const celda = "border-b border-border px-1.5 py-1.5";
   return (
-    <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
-      <table className="w-full min-w-[980px] border-collapse">
+    <div className="hidden min-w-0 overflow-x-auto rounded-xl border border-border md:block">
+      <table className="w-full border-collapse">
         <thead>
           <tr>
             <th scope="col" className="w-20 border-b border-border px-2 py-2 text-left text-[13px] font-medium whitespace-nowrap text-ink2">
@@ -399,15 +399,15 @@ function ListaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
         const avisos = [...validacion.errores, ...validacion.advertencias].filter((x) => x.campo?.startsWith(`items[${i}]`));
         const estaAbierto = abierto === i;
         return (
-          <li key={i} className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-b-0">
+          <li key={i} className="flex min-w-0 flex-col gap-2 border-b border-border px-4 py-3 last:border-b-0">
             <button
               type="button"
               aria-expanded={estaAbierto}
               onClick={() => setAbierto(estaAbierto ? null : i)}
-              className="flex w-full items-start justify-between gap-3 text-left"
+              className="flex w-full min-w-0 items-start justify-between gap-3 text-left"
             >
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[15px] leading-snug font-medium">
+                <span className="text-[15px] leading-snug font-medium break-words">
                   {it.descripcion || t.formulario.lineaSinDescripcion(i + 1)}
                 </span>
                 <span className="num text-[13px] leading-snug text-ink2">
@@ -420,7 +420,7 @@ function ListaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
                   )}
                 </span>
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex shrink-0 items-center gap-1">
                 <span className="num text-base font-medium whitespace-nowrap">{pesos(it.netoLinea ?? it.subtotal)}</span>
                 <ChevronDown size={18} aria-hidden="true" className={`text-muted transition-transform ${estaAbierto ? "rotate-180" : ""}`} />
               </span>
@@ -432,7 +432,7 @@ function ListaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
             ))}
             {estaAbierto && (
               <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="col-span-2 flex flex-col gap-1.5">
+                <div className="col-span-2 flex min-w-0 flex-col gap-1.5">
                   <label htmlFor={`item-${i}-descripcion`} className="text-[13px] font-medium text-ink2">
                     {t.campos.descripcion}
                   </label>
@@ -443,7 +443,7 @@ function ListaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
                     className={clasesEntrada()}
                   />
                 </div>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex min-w-0 flex-col gap-1.5">
                   <label htmlFor={`item-${i}-codigo`} className="text-[13px] font-medium text-ink2">
                     {t.campos.codigo}
                   </label>
@@ -457,7 +457,7 @@ function ListaItemsEditable({ items, validacion, onCambiar, onQuitar }: PropsIte
                 {columnas.map((c) => {
                   const Entrada = c.monto ? EntradaMonto : EntradaNumero;
                   return (
-                    <div key={c.clave} className="flex flex-col gap-1.5">
+                    <div key={c.clave} className="flex min-w-0 flex-col gap-1.5">
                       <label htmlFor={`item-${i}-${c.clave}`} className="text-[13px] font-medium text-ink2">
                         {c.tituloLargo}
                       </label>

@@ -53,14 +53,14 @@ export function PantallaRevision({
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-2 pb-40 md:px-12 md:pt-8 md:pb-12">
+    <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col gap-6 px-4 pt-2 pb-40 md:px-12 md:pt-8 md:pb-12">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1 md:gap-3">
+        <div className="flex min-w-0 items-center gap-1 md:gap-3">
           <button
             type="button"
             aria-label={t.comun.volverInicio}
             onClick={() => onDescartar(editado)}
-            className="-ml-3 flex size-11 items-center justify-center rounded-lg text-ink md:ml-0 md:size-10 md:border md:border-border-strong"
+            className="-ml-3 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink md:ml-0 md:size-10 md:border md:border-border-strong"
           >
             <ChevronLeft size={24} aria-hidden="true" className="md:size-5" />
           </button>
@@ -95,9 +95,9 @@ export function PantallaRevision({
         <section
           aria-labelledby="titulo-estado"
           aria-live="polite"
-          className="flex flex-col gap-3 rounded-xl border border-border p-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4 md:p-5"
+          className="flex min-w-0 flex-col gap-3 rounded-xl border border-border p-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4 md:p-5"
         >
-          <div className="flex max-w-[760px] flex-col gap-2">
+          <div className="flex max-w-[760px] min-w-0 flex-col gap-2">
             <span className="self-start">
               <Estado estado={estadoValidacion(validacion)} grande />
             </span>
@@ -122,10 +122,10 @@ export function PantallaRevision({
       )}
 
       <div
-        className="flex flex-col gap-6 md:flex-row md:flex-wrap md:items-start md:gap-8"
+        className={`flex min-w-0 flex-col gap-6 md:items-start md:gap-8 ${urlImagen ? "md:grid md:grid-cols-[minmax(0,380px)_minmax(0,1fr)]" : ""}`}
       >
-        {urlImagen && <FotoDocumento url={urlImagen} className="md:max-w-[420px] md:flex-[1_1_360px]" />}
-        <div className="min-w-0 md:flex-[999_1_560px]">
+        {urlImagen && <FotoDocumento url={urlImagen} className="md:min-w-0" />}
+        <div className="min-w-0">
           <FormularioDocumento documento={documento} onCambiar={setDocumento} validacion={visible} />
         </div>
       </div>

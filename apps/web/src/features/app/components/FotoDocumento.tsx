@@ -28,7 +28,7 @@ export function FotoDocumento({ url, className = "" }: { url: string | null; cla
   const { t } = useTextos();
   const dialogo = useRef<HTMLDialogElement>(null);
   return (
-    <section aria-label={t.foto.seccion} className={`flex flex-col gap-3 rounded-xl border border-border bg-paper p-4 ${className}`}>
+    <section aria-label={t.foto.seccion} className={`flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-paper p-4 ${className}`}>
       {url ? (
         <img
           src={url}
