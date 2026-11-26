@@ -2,10 +2,22 @@ import { normalizarDocumento } from "./normalizarDocumento";
 import { validarDocumento } from "./validar";
 import type { MotivoEscalamiento, OpcionesLectura, Procedencia, ResultadoLectura } from "./tipos";
 
+const MENSAJE_FALLO_NUBE = "No se pudo leer el documento en la nube.";
+const MENSAJE_SIN_CUPO = "Se alcanzó el límite de lecturas en la nube. Escribe los datos a mano o vuelve a intentarlo más tarde.";
+
+// Firebase AI deja el código HTTP de la respuesta en `customErrorData.status`; 429 es límite alcanzado.
+function esCuotaAgotada(error: unknown): boolean {
+  return (error as { customErrorData?: { status?: unknown } } | null | undefined)?.customErrorData?.status === 429;
+}
+
 export class ErrorLectura extends Error {
-  constructor(mensaje = "No se pudo leer el documento en la nube.", opciones?: { cause?: unknown }) {
-    super(mensaje);
+  readonly cuotaAgotada: boolean;
+
+  constructor(mensaje?: string, opciones?: { cause?: unknown }) {
+    const cuotaAgotada = esCuotaAgotada(opciones?.cause);
+    super(mensaje ?? (cuotaAgotada ? MENSAJE_SIN_CUPO : MENSAJE_FALLO_NUBE));
     this.name = "ErrorLectura";
+    this.cuotaAgotada = cuotaAgotada;
     if (opciones && "cause" in opciones) {
       Object.defineProperty(this, "cause", { value: opciones.cause, writable: true, configurable: true });
     }

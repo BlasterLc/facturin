@@ -171,7 +171,7 @@ export function crearControladorFlujo(deps: {
       if (!vigente()) return;
       fijar(
         error instanceof ErrorLectura
-          ? { fase: "error", mensaje: error.message, reintentable: true }
+          ? { fase: "error", mensaje: error.message, reintentable: !error.cuotaAgotada }
           : { fase: "error", mensaje: MENSAJE_ERROR_INESPERADO, reintentable: false },
       );
     }

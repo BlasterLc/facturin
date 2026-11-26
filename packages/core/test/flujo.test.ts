@@ -419,6 +419,22 @@ describe("crearControladorFlujo", () => {
     expect(c.estado()).toEqual({ fase: "error", mensaje: "No se pudo leer el documento en la nube.", reintentable: true });
   });
 
+  it("la nube sin cupo (429): fase error sin reintento y con el aviso del límite", async () => {
+    const sinCupo = Object.assign(new Error("429 Too Many Requests"), { customErrorData: { status: 429 } });
+    const p = proveedor(false, { nube: async () => Promise.reject(sinCupo) });
+    const { c } = crear(p);
+    const promesa = c.procesar(imagen);
+    await hasta(c, "consentimiento");
+    c.responderConsentimiento(true);
+    await expect(promesa).resolves.toBeUndefined();
+    expect(c.estado()).toEqual({
+      fase: "error",
+      mensaje: "Se alcanzó el límite de lecturas en la nube. Escribe los datos a mano o vuelve a intentarlo más tarde.",
+      reintentable: false,
+    });
+    expect(destinos(p)).toEqual(["nube"]);
+  });
+
   it("un error inesperado: fase error no reintentable con mensaje genérico en español", async () => {
     const p: ProveedorIA = {
       disponibleLocal: jest.fn().mockRejectedValue(new Error("network down")),

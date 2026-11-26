@@ -148,6 +148,39 @@ describe("leerDocumento", () => {
     await expect(p).rejects.toMatchObject({ cause: causa });
   });
 
+  // Forma del AIError de @firebase/ai cuando el servidor responde con un código HTTP de error.
+  const errorHttp = (status: number) =>
+    Object.assign(new Error(`Error fetching: [${status}]`), { code: "AI/fetch-error", customErrorData: { status } });
+  const falloEnNube = (causa: unknown) =>
+    leerDocumento(imagen, {
+      proveedor: proveedor(false, jest.fn().mockRejectedValue(causa)),
+      pedirConsentimientoNube: jest.fn().mockResolvedValue(true),
+      hoy,
+    });
+
+  it("la nube responde 429: dice que se alcanzó el límite y conserva la causa", async () => {
+    const causa = errorHttp(429);
+    const p = falloEnNube(causa);
+    await expect(p).rejects.toBeInstanceOf(ErrorLectura);
+    await expect(p).rejects.toMatchObject({
+      cuotaAgotada: true,
+      cause: causa,
+      message: "Se alcanzó el límite de lecturas en la nube. Escribe los datos a mano o vuelve a intentarlo más tarde.",
+    });
+  });
+
+  it.each([
+    ["500", errorHttp(500)],
+    ["403", errorHttp(403)],
+    ["un error sin código HTTP", new Error("429 en el texto no basta")],
+    ["algo que no es un Error", null],
+  ])("la nube falla con %s: mantiene el mensaje general y no marca la cuota", async (_n, causa) => {
+    await expect(falloEnNube(causa)).rejects.toMatchObject({
+      cuotaAgotada: false,
+      message: "No se pudo leer el documento en la nube.",
+    });
+  });
+
   describe("un error del propio código sobre la lectura local", () => {
     afterEach(() => jest.restoreAllMocks());
 
