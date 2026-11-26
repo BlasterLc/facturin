@@ -450,19 +450,21 @@ interface ResumenPagos {
 
 Si hay que recortar, se quita desde el final.
 
-1. **Resultado al guardar:** factura repetida y alzas con margen y precio sugerido (sección 9; diseño 7.5). Llamar a `cargarConfigRemota()` al abrir la app.
-2. **Antes de firmar:** conteo, faltantes o daños, "Llegó todo" y "Revisar después" (diseño 7.1 y pantallas 1 y 2 del mockup).
-3. **Pago y precios** (diseño 7.4, pantalla 4).
-4. **Pestaña Pagos** (`/pagos`, tercera en la navegación; diseño 7.6, pantalla 5 y vista de escritorio).
-5. **Historial, Detalle y entrada de Escanear:** marcas de recepción, acciones para contar o pagar más tarde y avisos (diseño, sección 5).
-6. **Mensaje al proveedor** (diseño 7.3, pantalla 3).
-7. **Idioma:** las pantallas están solo en español; el video va en inglés (sección 9.3).
+Estado al 26-nov (rama `pantallas-recepcion-pagos`, commits f767b81..HEAD): los siete puntos están **implementados en código, sin verificar en navegador**. Ninguno está aceptado todavía; el recorrido manual en 390 y 1280 px está pendiente.
 
-Fallos vistos el 24-nov, todos del front:
-- La revisión desborda a lo ancho en escritorio (1280 px).
-- El detalle no muestra el flete ni el impuesto específico.
-- El detalle dice que neto más IVA da el total aunque haya impuestos adicionales.
-- "Guardado" muestra la fecha en UTC: usar `fechaLocal(new Date(registro.creadoEn))`.
+1. **Resultado al guardar:** implementado, sin verificar en navegador. Incluye factura repetida y alzas con margen y precio sugerido (sección 9; diseño 7.5), y llama a `cargarConfigRemota()` al abrir la app.
+2. **Antes de firmar y Falta algo:** implementado, sin verificar en navegador. Conteo, faltantes o daños, "Llegó todo", "Revisar después" y acceso a "Falta algo" (diseño 7.1 y pantallas 1 y 2 del mockup).
+3. **Pago y precios:** implementado, sin verificar en navegador (diseño 7.4, pantalla 4).
+4. **Pestaña Pagos** (`/pagos`, tercera en la navegación): implementada, sin verificar en navegador (diseño 7.6, pantalla 5 y vista de escritorio).
+5. **Historial, Detalle e Inicio:** marcas de recepción, acciones para contar o cambiar el plazo, avisos y exportación a Excel; implementado, sin verificar en navegador (diseño, sección 5).
+6. **Mensaje al proveedor:** implementado, sin verificar en navegador (diseño 7.3, pantalla 3).
+7. **Idioma:** implementado, sin verificar en navegador. Selector Español / English en la navegación, y textos de las pantallas existentes en ambos idiomas (sección 9.3). El video va en inglés.
+
+Fallos vistos el 24-nov, corregidos en código y sin verificar en navegador:
+- La revisión desborda a lo ancho en escritorio (1280 px). Se corrigió solo con clases de disposición (cuadrículas con `minmax(0, 1fr)` y `min-w-0`); no se midió en navegador.
+- El detalle no mostraba el flete ni el impuesto específico. Ahora aparecen en "Montos", con su base cuando se puede derivar.
+- El detalle decía que neto más IVA da el total aunque hubiera impuestos adicionales. El texto de cuadre ahora menciona el impuesto específico cuando existe.
+- "Guardado" mostraba la fecha en UTC. Ahora usa la fecha local (`fechaLocal(new Date(registro.creadoEn))`) y la hora en el idioma activo.
 
 ### 10.5 Casos que la pantalla debe cubrir
 
