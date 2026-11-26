@@ -4,7 +4,6 @@ import type { OrigenRegistro } from "@facturin/core";
 import { Camera, ChevronRight, CreditCard, FileText, Package, Pencil, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type DragEvent } from "react";
-import { Marca } from "../../../../components/brand/Logo";
 import { useAvisos } from "../../hooks/useAvisos";
 import { useIALocal } from "../../hooks/useIALocal";
 import { useTextos } from "../../hooks/useTextos";
@@ -43,10 +42,6 @@ export function PantallaInicio({
 
   return (
     <Contenido className="gap-6 md:gap-8">
-      <div className="md:hidden">
-        <Marca tamanoTexto="text-xl" />
-      </div>
-
       <div className="flex flex-col gap-2">
         <Titulo>{t.inicio.titulo}</Titulo>
         <p className="text-base text-ink2 md:text-sm">

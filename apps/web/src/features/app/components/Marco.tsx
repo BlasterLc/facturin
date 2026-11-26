@@ -65,9 +65,12 @@ export function Marco({
       )}
 
       {conNavegacion && (
-        <div className="flex justify-end px-4 pt-3 md:hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-4 md:hidden">
+          <Link href="/" aria-label={t.navegacion.portada} className="rounded-lg">
+            <Marca tamanoTexto="text-xl" />
+          </Link>
           <SelectorIdioma />
-        </div>
+        </header>
       )}
 
       <main className="flex-1">
