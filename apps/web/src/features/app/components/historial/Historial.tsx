@@ -205,7 +205,7 @@ function BotonesExportar({
       </Boton>
       <Boton disabled={deshabilitado} onClick={onCsv} className="max-md:w-full">
         <Download size={20} aria-hidden="true" />
-        Exportar CSV
+        {textos.excel.csv}
       </Boton>
     </>
   );
