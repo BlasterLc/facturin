@@ -127,7 +127,7 @@ export function PantallaGuardado({ registro, onOtro }: { registro: RegistroDocum
           {momento && momentoValido && (
             <span className="num text-[13px] text-ink2">
               {t.guardado.guardadoEl}: {fecha(fechaLocal(momento), t.comun.sinFecha)},{" "}
-              {momento.toLocaleTimeString(idioma === "es" ? "es-CL" : "en-GB", { hour: "2-digit", minute: "2-digit", hour12: false })} ·{" "}
+              {momento.toLocaleTimeString(idioma === "es" ? "es-CL" : "en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} ·{" "}
               {t.guardado.horaLocal}
             </span>
           )}
