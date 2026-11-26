@@ -17,10 +17,12 @@ export function ResultadoGuardado({
   id,
   paso,
   onSeguir,
+  modo = "flujo",
 }: {
   id: string;
   paso?: { actual: number; total: number };
   onSeguir: () => void;
+  modo?: "flujo" | "detalle";
 }) {
   const { t } = useTextos();
   const { resultado, cargando, noEncontrado, falloCargar, recargar, guardarPrecio, guardando, falloGuardar } =
@@ -36,8 +38,8 @@ export function ResultadoGuardado({
 
   const botonSeguir = (clases: string) => (
     <button type="button" onClick={onSeguir} className={clases}>
-      {t.resultado.seguir}
-      <ChevronRight size={20} aria-hidden="true" />
+      {modo === "detalle" ? t.detalle.volverDetalle : t.resultado.seguir}
+      {modo === "flujo" && <ChevronRight size={20} aria-hidden="true" />}
     </button>
   );
 
@@ -55,7 +57,7 @@ export function ResultadoGuardado({
               {documento.folio && (
                 <>
                   {" · "}
-                  {t.resultado.factura} <span className="font-mono text-[13px]">N° {documento.folio}</span>
+                  {t.resultado.factura} <span className="font-mono text-[13px]">{t.comun.numero} {documento.folio}</span>
                 </>
               )}
             </p>
@@ -140,14 +142,14 @@ export function ResultadoGuardado({
             </Vacio>
           )}
 
-          <p className="hidden text-[13px] leading-normal text-ink2 md:block">{t.resultado.volverAlzas}</p>
+          {modo === "flujo" && <p className="hidden text-[13px] leading-normal text-ink2 md:block">{t.resultado.volverAlzas}</p>}
         </>
       )}
 
       {listo && (
         <div className="vidrio fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
           {botonSeguir(`${clasesBoton("primario", "grande")} bg-accent hover:bg-accent-strong`)}
-          <p className="mt-1 text-center text-xs leading-normal text-ink2">{t.resultado.volverAlzas}</p>
+          {modo === "flujo" && <p className="mt-1 text-center text-xs leading-normal text-ink2">{t.resultado.volverAlzas}</p>}
         </div>
       )}
     </Contenido>

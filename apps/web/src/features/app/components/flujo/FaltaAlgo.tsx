@@ -205,7 +205,7 @@ export function FaltaAlgo({
             {documento.folio && (
               <>
                 {" · "}
-                {t.resultado.factura} <span className="font-mono">N° {documento.folio}</span>
+                {t.resultado.factura} <span className="font-mono">{t.comun.numero} {documento.folio}</span>
               </>
             )}
           </span>

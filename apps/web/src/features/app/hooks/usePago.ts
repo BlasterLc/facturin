@@ -50,7 +50,8 @@ export function usePago(id: string | null) {
     opcion,
     fecha,
     yaPagada,
-    elegir: (nueva: OpcionPago) => cambiar({ opcion: nueva }),
+    /** Con `fecha`, la fija a la vez que la opción (dos setters seguidos se pisan). */
+    elegir: (nueva: OpcionPago, fecha?: string) => cambiar(fecha === undefined ? { opcion: nueva } : { opcion: nueva, fecha }),
     cambiarFecha: (nueva: string) => cambiar({ fecha: nueva }),
     cambiarYaPagada: (nueva: boolean) => cambiar({ yaPagada: nueva }),
     /** Vencimiento resultante y si hay que pedir la fecha u ofrecer "Ya la pagué". */

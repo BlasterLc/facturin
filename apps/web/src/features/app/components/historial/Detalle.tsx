@@ -96,9 +96,9 @@ export function Detalle({ id }: { id: string | null }) {
             {t.detalle.volverDetalle}
           </button>
         </div>
-        {vista === "contar" && <AntesDeFirmar id={id} onTerminar={cerrar} />}
-        {vista === "plazo" && <PagoYPrecios id={id} onTerminar={cerrar} />}
-        {vista === "precios" && <ResultadoGuardado id={id} onSeguir={() => setVista(null)} />}
+        {vista === "contar" && <AntesDeFirmar id={id} onTerminar={cerrar} modo="detalle" />}
+        {vista === "plazo" && <PagoYPrecios id={id} onTerminar={cerrar} modo="detalle" />}
+        {vista === "precios" && <ResultadoGuardado id={id} onSeguir={() => setVista(null)} modo="detalle" />}
       </Marco>
     );
   }
@@ -110,6 +110,7 @@ export function Detalle({ id }: { id: string | null }) {
       onGuardado={(registro) => {
         setCarga({ tipo: "listo", registro });
         setEditando(false);
+        void alzas.recargar();
       }}
     />
   ) : (
@@ -279,7 +280,7 @@ function Lectura({
                 </Dato>
                 <Dato etiqueta={t.campos.categoria}>{textoCategoria(d.categoria, t)}</Dato>
                 <Dato etiqueta={t.detalle.guardado}>
-                  {fecha(registro.creadoEn.slice(0, 10), t.comun.sinFecha)}
+                  {fecha(fechaLocal(new Date(registro.creadoEn)), t.comun.sinFecha)}
                   {registro.editadoPorUsuario && <span className="text-ink2"> · {t.detalle.editado}</span>}
                 </Dato>
               </dl>

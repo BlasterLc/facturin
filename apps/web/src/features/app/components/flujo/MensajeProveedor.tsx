@@ -25,6 +25,7 @@ export function MensajeProveedor({
   onSeguir,
   guardando = false,
   falloGuardar = false,
+  modo = "flujo",
 }: {
   mensaje: string;
   editado: string | null;
@@ -33,6 +34,7 @@ export function MensajeProveedor({
   onSeguir?: () => void;
   guardando?: boolean;
   falloGuardar?: boolean;
+  modo?: "flujo" | "detalle";
 }) {
   const { t } = useTextos();
   const idTexto = useId();
@@ -88,8 +90,8 @@ export function MensajeProveedor({
   const botonSeguir = (clases: string) =>
     onSeguir && (
       <button type="button" disabled={guardando} onClick={onSeguir} className={clases}>
-        {guardando ? t.recepcion.guardando : t.recepcion.seguirPago}
-        {!guardando && <ChevronRight size={20} aria-hidden="true" />}
+        {guardando ? t.recepcion.guardando : modo === "detalle" ? t.recepcion.guardarYVolver : t.recepcion.seguirPago}
+        {!guardando && modo === "flujo" && <ChevronRight size={20} aria-hidden="true" />}
       </button>
     );
 

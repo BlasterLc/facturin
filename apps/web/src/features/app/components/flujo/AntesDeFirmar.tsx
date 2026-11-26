@@ -23,10 +23,12 @@ export function AntesDeFirmar({
   id,
   paso,
   onTerminar,
+  modo = "flujo",
 }: {
   id: string;
   paso?: { actual: number; total: number };
   onTerminar: (resultado: "recibida" | "despues") => void;
+  modo?: "flujo" | "detalle";
 }) {
   const { t } = useTextos();
   const r = useRecepcion(id);
@@ -76,6 +78,7 @@ export function AntesDeFirmar({
         }}
         guardando={r.guardando}
         falloGuardar={r.falloGuardar}
+        modo={modo}
       />
     );
   }
@@ -88,7 +91,7 @@ export function AntesDeFirmar({
   );
   const botonDespues = (clases: string) => (
     <button type="button" onClick={() => onTerminar("despues")} className={clases}>
-      {t.recepcion.revisarDespues}
+      {modo === "detalle" ? t.comun.cancelar : t.recepcion.revisarDespues}
     </button>
   );
   const botonFalta = (clases: string) => (
@@ -114,7 +117,7 @@ export function AntesDeFirmar({
             {documento.folio && (
               <>
                 {" · "}
-                {t.resultado.factura} <span className="font-mono text-[13px]">N° {documento.folio}</span>
+                {t.resultado.factura} <span className="font-mono text-[13px]">{t.comun.numero} {documento.folio}</span>
               </>
             )}
           </p>
@@ -215,7 +218,7 @@ export function AntesDeFirmar({
           <div className="hidden flex-col gap-2 rounded-xl border border-border p-4 md:col-start-2 md:row-start-2 md:flex">
             {botonLlegoTodo(clasesPrimarioEscritorio)}
             {botonDespues(`${clasesFantasma} w-full`)}
-            <p className="text-center text-xs leading-normal text-ink2">{t.recepcion.revisarDespuesNota}</p>
+            {modo === "flujo" && <p className="text-center text-xs leading-normal text-ink2">{t.recepcion.revisarDespuesNota}</p>}
           </div>
 
           {!sinItems && <div className="md:col-start-2 md:row-start-3">{botonFalta(clasesSecundario)}</div>}
@@ -223,7 +226,7 @@ export function AntesDeFirmar({
           <div className="vidrio fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
             {botonLlegoTodo(clasesPrimarioGrande)}
             {botonDespues(clasesFantasma)}
-            <p className="text-center text-xs leading-normal text-ink2">{t.recepcion.revisarDespuesNota}</p>
+            {modo === "flujo" && <p className="text-center text-xs leading-normal text-ink2">{t.recepcion.revisarDespuesNota}</p>}
           </div>
         </div>
       )}

@@ -6,6 +6,7 @@ export const es = {
     cargando: "Cargando…",
     reintentar: "Reintentar",
     cancelar: "Cancelar",
+    numero: "N°",
     errorGuardar: "No se pudo guardar. Lo que marcaste sigue aquí: inténtalo de nuevo.",
     errorCargar: "No se pudieron leer los datos guardados en este equipo.",
     noEncontrado: "Este documento ya no está en el historial.",
@@ -130,6 +131,7 @@ export const es = {
     errorCopiar: "No se pudo copiar. Selecciona el texto y cópialo a mano.",
     errorCompartir: "No se pudo compartir. Prueba con Copiar.",
     seguirPago: "Seguir: pago",
+    guardarYVolver: "Guardar y volver",
   },
   pago: {
     titulo: "Pago",

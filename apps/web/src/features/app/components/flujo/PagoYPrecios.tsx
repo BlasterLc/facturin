@@ -20,10 +20,12 @@ export function PagoYPrecios({
   id,
   paso,
   onTerminar,
+  modo = "flujo",
 }: {
   id: string;
   paso?: { actual: number; total: number };
   onTerminar: () => void;
+  modo?: "flujo" | "detalle";
 }) {
   const { t } = useTextos();
   const p = usePago(id);
@@ -61,8 +63,7 @@ export function PagoYPrecios({
     if (sugerida === null || !sugerencia) return;
     // Los setters parten del mismo formulario: dos llamadas seguidas se pisan, así que va una sola.
     if (sugerida !== "otro") p.elegir(sugerida);
-    else if (p.opcion !== "otro") p.elegir("otro");
-    else if (sugerencia.vencimiento) p.cambiarFecha(sugerencia.vencimiento);
+    else p.elegir("otro", sugerencia.vencimiento ?? undefined);
     setDescartada(true);
   };
 
@@ -108,7 +109,7 @@ export function PagoYPrecios({
   );
   const botonSaltar = (clases: string) => (
     <button type="button" onClick={onTerminar} className={clases}>
-      {t.pago.saltar}
+      {modo === "detalle" ? t.comun.cancelar : t.pago.saltar}
     </button>
   );
 
@@ -137,7 +138,7 @@ export function PagoYPrecios({
               <>
                 {" · "}
                 <span className="font-mono text-[13px]">
-                  N° {documento.folio}
+                  {t.comun.numero} {documento.folio}
                 </span>
               </>
             )}
@@ -329,17 +330,21 @@ export function PagoYPrecios({
           <div className="hidden flex-col gap-2 rounded-xl border border-border p-4 md:flex">
             {botonConfirmar(clasesPrimarioEscritorio)}
             {botonSaltar(`${clasesFantasma} w-full`)}
-            <p className="text-center text-xs leading-normal text-ink2">
-              {t.pago.saltarNota}
-            </p>
+            {modo === "flujo" && (
+              <p className="text-center text-xs leading-normal text-ink2">
+                {t.pago.saltarNota}
+              </p>
+            )}
           </div>
 
           <div className="vidrio fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-4 pt-3 pb-4 shadow-vidrio md:hidden">
             {botonConfirmar(`${clasesPrimarioGrande} w-full`)}
             {botonSaltar(clasesFantasma)}
-            <p className="text-center text-xs leading-normal text-ink2">
-              {t.pago.saltarNota}
-            </p>
+            {modo === "flujo" && (
+              <p className="text-center text-xs leading-normal text-ink2">
+                {t.pago.saltarNota}
+              </p>
+            )}
           </div>
         </div>
       )}
