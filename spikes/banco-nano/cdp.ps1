@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$pagina = (Invoke-RestMethod 'http://127.0.0.1:9333/json/list') | Where-Object { $_.type -eq 'page' -and $_.url -like 'http://localhost:3000*' } | Select-Object -First 1
+$pagina = (Invoke-RestMethod 'http://127.0.0.1:9333/json/list') | Where-Object { $_.type -eq 'page' -and $_.url -like "$base*" } | Select-Object -First 1
 if (-not $pagina) { throw 'No hay pestana de la app en el Chrome de prueba' }
 $ws = New-Object Net.WebSockets.ClientWebSocket
 $sin = [Threading.CancellationToken]::None

@@ -7,7 +7,8 @@ modelo=gemma4
 extra='{}'
 banderas=()
 veces=3
-url=http://localhost:3000/inicio
+base=${FACTURIN_URL:-http://localhost:3000}
+url=$base/inicio
 
 while getopts 'm:pn:' opcion; do
   case $opcion in
@@ -27,7 +28,7 @@ case $modelo in
   *) echo "modelo desconocido: $modelo" >&2; exit 2 ;;
 esac
 
-curl -sf -o /dev/null --max-time 60 "$url" || { echo "Levanta antes la app: npm run dev -w apps/web" >&2; exit 1; }
+curl -sf -o /dev/null --max-time 60 "$url" || { echo "No responde $url (¿levantaste la app: npm run dev -w apps/web?)" >&2; exit 1; }
 
 lista_ps() {
   local salida=() valor
@@ -45,13 +46,14 @@ trap cerrar EXIT
 
 cerrar
 ejecutar 600 "$(cat "$aqui/preparar.ps1")"
-ejecutar 90 "\$banderas = $(lista_ps ${banderas[@]+"${banderas[@]}"})
+ejecutar 90 "\$base = '$base'; \$banderas = $(lista_ps ${banderas[@]+"${banderas[@]}"})
 $(cat "$aqui/reiniciar.ps1")"
-ejecutar 260 "$(cat "$aqui/cdp.ps1" "$aqui/activar.ps1")"
+ejecutar 260 "\$base = '$base'
+$(cat "$aqui/cdp.ps1" "$aqui/activar.ps1")"
 
 mkdir -p "$aqui/resultados"
 salida="$aqui/resultados/$(date +%Y%m%d-%H%M%S)-$modelo.jsonl"
-ejecutar $((60 + 160 * veces * $#)) "\$imagenes = $(lista_ps "$@"); \$veces = $veces; \$extra = '$extra'
+ejecutar $((60 + 160 * veces * $#)) "\$base = '$base'; \$imagenes = $(lista_ps "$@"); \$veces = $veces; \$extra = '$extra'
 $(cat "$aqui/cdp.ps1" "$aqui/leer.ps1")" | { grep --line-buffered '^RESULTADO' || true; } > "$salida"
 
 nucleo=$(mktemp -d)

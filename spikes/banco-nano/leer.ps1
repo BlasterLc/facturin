@@ -20,7 +20,7 @@ if (-not $extra) { $extra = '{}' }
 Cdp 'Page.addScriptToEvaluateOnNewDocument' @{ source = $gancho.Replace('__EXTRA__', $extra) } | Out-Null
 foreach ($vez in 1..$veces) {
   foreach ($img in $imagenes) {
-    Cdp 'Page.navigate' @{ url = 'http://localhost:3000/inicio' } | Out-Null
+    Cdp 'Page.navigate' @{ url = "$base/inicio" } | Out-Null
     $listo = $false
     foreach ($i in 1..60) {
       Start-Sleep -Milliseconds 700

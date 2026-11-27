@@ -16,6 +16,7 @@ spikes/banco-nano/correr.sh -p test2.png
 |---|---|
 | `-m gemma4` o `-m v3` | Modelo local. Por defecto, `gemma4`. |
 | `-n 5` | Lecturas por imagen. Por defecto, 3. |
+| `FACTURIN_URL=https://facturin-b6e95.web.app` (variable) | Lee contra el sitio publicado en vez de `http://localhost:3000`. |
 | `-p` | Pide `samplingMode: "most-predictable"`, una función experimental de Chrome. Con v3 y una factura densa llegó a no responder. |
 
 Las imágenes se buscan en la carpeta de Descargas de Windows.
