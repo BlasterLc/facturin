@@ -24,7 +24,7 @@ foreach ($vez in 1..$veces) {
     $listo = $false
     foreach ($i in 1..60) {
       Start-Sleep -Milliseconds 700
-      if (Js '(() => { const b = [...document.querySelectorAll("button")].find(x => x.textContent.includes("Subir archivo")); return !!(window.__crudo && b && !b.disabled); })()') { $listo = $true; break }
+      if (Js '(() => { const b = [...document.querySelectorAll("button")].find(x => (x.textContent.includes("Subir archivo") || x.textContent.includes("Upload file"))); return !!(window.__crudo && b && !b.disabled); })()') { $listo = $true; break }
     }
     if (-not $listo) { "RESULTADO " + (@{ imagen = $img; vez = $vez; fallo = 'la pantalla no quedo lista' } | ConvertTo-Json -Compress); continue }
     $o = Cdp 'Runtime.evaluate' @{ expression = 'document.querySelector("input[type=file]:not([capture])")' }
