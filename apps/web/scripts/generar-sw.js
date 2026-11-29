@@ -18,6 +18,8 @@ function recorrer(carpeta, base = carpeta) {
 
 /** La ruta pública con que se pide el archivo, o `null` si no se guarda. */
 function rutaPublica(archivo) {
+  // Hosting no publica los ocultos (`**/.*` en firebase.json): pedirlos daría 404.
+  if (archivo.split("/").some((parte) => parte.startsWith("."))) return null;
   const pantalla = PANTALLAS.find((p) => archivo === `${p}.html`);
   if (pantalla) return `/${pantalla}`;
   const esDatoDePantalla =

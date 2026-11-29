@@ -131,3 +131,14 @@
 - [ ] **Step 4:** Servidor que no responde: la pantalla sale de la copia en unos 4 s.
 - [ ] **Step 5:** Segunda compilación con un cambio temporal: sin recarga propia; la versión nueva entra al reabrir; se borra la caché anterior.
 - [ ] **Step 6:** Corregir lo que falle (con prueba), revisar el diff completo y hacer commit.
+
+## Resultados (28-nov)
+
+Chromium de Playwright, vista de teléfono, contra el emulador local de Hosting, con los dominios externos bloqueados.
+
+- Instalabilidad: sin errores de manifiesto ni de instalación; Chrome ofrece el botón.
+- Sin conexión (emulador apagado): abren Escanear, Historial, Detalle y Pagos; se navega entre ellas sin recargas; un documento escrito a mano se guarda, pasa por recepción y pago, y aparece en Historial, Detalle y Pagos.
+- Servidor que no responde: Escanear abre en 4,1 s; ir a Historial, 2,3 s.
+- Versión nueva: no recarga la página; queda en espera, entra al reabrir y borra la caché anterior.
+- Hallazgo corregido: abrir sin conexión dejaba las lecturas en la nube colgadas aunque volviera la señal (`lib/recaptcha.ts`). Comprobado con reCAPTCHA de mentira, sin tocar la nube.
+- Sin comprobar: teléfono real, iPhone, lectura real en la nube y sitio publicado.

@@ -76,6 +76,12 @@ describe("lista de archivos del service worker", () => {
     );
   });
 
+  it("deja fuera los archivos ocultos, que Hosting no publica y harían fallar la instalación", () => {
+    escribir("icons/.DS_Store");
+    escribir("_next/static/.oculta/x.js");
+    expect(rutas().filter((r) => r.includes("/."))).toEqual([]);
+  });
+
   it("falla si falta una pantalla", () => {
     rmSync(join(carpeta, "pagos.html"));
     expect(() => listarArchivos(carpeta)).toThrow("pagos");
