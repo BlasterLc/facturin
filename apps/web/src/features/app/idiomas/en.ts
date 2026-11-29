@@ -328,7 +328,7 @@ export const en: Textos = {
     fotoAlt: "Photo of the document being read",
     enEquipo: "Reading on your device",
     enNube: "Reading in the cloud",
-    tardaEquipo: "This can take about 20 seconds.",
+    tardaEquipo: "This can take up to a minute.",
     tardaNube: "The photo is being read with Gemini, by Google.",
     cerrarSinEnviar: "Close without sending",
     queSeEnvia: "What is sent",

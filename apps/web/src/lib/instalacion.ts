@@ -14,6 +14,7 @@ interface AvisoInstalacion extends Event {
 
 export interface Instalacion {
   estado(): EstadoInstalacion;
+  abiertaComoApp(): boolean;
   suscribir(avisar: () => void): () => void;
   instalar(): Promise<void>;
 }
@@ -41,6 +42,7 @@ export function crearInstalacion(ventana: VentanaInstalable): Instalacion {
     ventana.navigator.standalone === true || ventana.matchMedia("(display-mode: standalone)").matches;
 
   return {
+    abiertaComoApp,
     estado() {
       if (instalada || abiertaComoApp()) return "nada";
       if (aviso) return "boton";

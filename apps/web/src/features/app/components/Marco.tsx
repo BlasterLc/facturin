@@ -4,7 +4,10 @@ import { CreditCard, History, ScanLine } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Marca } from "../../../components/brand/Logo";
+import { useAbiertaComoApp } from "../hooks/useAbiertaComoApp";
+import { useIrAEscanear } from "../hooks/useIrAEscanear";
 import { useTextos } from "../hooks/useTextos";
+import { destinoMarca } from "../logica/navegacion";
 import { RUTA_ESCANEAR, RUTA_HISTORIAL, RUTA_PAGOS } from "../rutas";
 import { SelectorIdioma } from "./SelectorIdioma";
 
@@ -35,13 +38,16 @@ export function Marco({
   children: ReactNode;
 }) {
   const { t } = useTextos();
+  const irAEscanear = useIrAEscanear();
+  const comoApp = useAbiertaComoApp();
+  const marca = { href: destinoMarca(comoApp), etiqueta: comoApp ? t.navegacion.escanear : t.navegacion.portada };
   const conNavegacion = navegacion === "completa";
   const conBarraInferior = conNavegacion && !sinBarraInferior;
   return (
     <div className="flex min-h-dvh flex-col">
       {navegacion !== "ninguna" && (
         <header className="hidden h-16 shrink-0 items-center gap-8 border-b border-border bg-canvas px-12 md:flex">
-          <Link href="/" aria-label={t.navegacion.portada} className="rounded-lg">
+          <Link href={marca.href} aria-label={marca.etiqueta} onClick={irAEscanear} className="rounded-lg">
             <Marca tamanoTexto="text-xl" />
           </Link>
           {conNavegacion && (
@@ -50,6 +56,7 @@ export function Marco({
                 <Link
                   key={s.clave}
                   href={s.href}
+                  onClick={s.clave === "escanear" ? irAEscanear : undefined}
                   aria-current={s.clave === seccion ? "page" : undefined}
                   className={`flex h-10 items-center rounded-lg px-3 text-sm font-medium ${
                     s.clave === seccion ? "bg-accent-soft text-accent-strong" : "text-ink2 hover:bg-paper"
@@ -70,7 +77,7 @@ export function Marco({
 
       {conNavegacion && (
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-4 md:hidden">
-          <Link href="/" aria-label={t.navegacion.portada} className="rounded-lg">
+          <Link href={marca.href} aria-label={marca.etiqueta} onClick={irAEscanear} className="rounded-lg">
             <Marca tamanoTexto="text-xl" />
           </Link>
           <SelectorIdioma />
@@ -90,6 +97,7 @@ export function Marco({
             <Link
               key={clave}
               href={href}
+              onClick={clave === "escanear" ? irAEscanear : undefined}
               aria-current={clave === seccion ? "page" : undefined}
               className={`flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-medium ${
                 clave === seccion ? "bg-accent-soft text-accent-strong" : "text-ink2"

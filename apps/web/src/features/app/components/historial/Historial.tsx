@@ -8,6 +8,7 @@ import { obtenerRepositorio } from "../../../../lib/controlador";
 import type { Textos } from "../../idiomas";
 import { useConteo } from "../../hooks/useConteo";
 import { useExportarExcel } from "../../hooks/useExportarExcel";
+import { useIrAEscanear } from "../../hooks/useIrAEscanear";
 import { useTextos } from "../../hooks/useTextos";
 import { descargarCsv } from "../../lib/csv";
 import { estadoValidacion, fecha, pesos } from "../../lib/formato";
@@ -19,6 +20,7 @@ import { Contenido, Marco, Titulo } from "../Marco";
 import { Aviso, Boton, clasesBoton, Contadores, Estado, Origen } from "../ui";
 
 export function Historial() {
+  const irAEscanear = useIrAEscanear();
   const { conteo } = useConteo();
   const { t } = useTextos();
   const excel = useExportarExcel();
@@ -150,7 +152,7 @@ export function Historial() {
           <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border-strong px-6 py-12 text-center">
             <p className="text-base font-medium">{t.historial.vacioTitulo}</p>
             <p className="max-w-[420px] text-sm text-ink2">{t.historial.vacioTexto}</p>
-            <Link href={RUTA_ESCANEAR} className={clasesBoton("primario")}>
+            <Link href={RUTA_ESCANEAR} onClick={irAEscanear} className={clasesBoton("primario")}>
               {t.historial.escanearUno}
             </Link>
           </div>

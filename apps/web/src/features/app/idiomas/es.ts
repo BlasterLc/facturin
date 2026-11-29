@@ -328,7 +328,7 @@ export const es = {
     fotoAlt: "Foto del documento que se está leyendo",
     enEquipo: "Leyendo en tu equipo",
     enNube: "Leyendo en la nube",
-    tardaEquipo: "Esto puede tardar unos 20 segundos.",
+    tardaEquipo: "Esto puede tardar hasta un minuto.",
     tardaNube: "La foto se está leyendo con Gemini, de Google.",
     cerrarSinEnviar: "Cerrar sin enviar",
     queSeEnvia: "Qué se envía",
