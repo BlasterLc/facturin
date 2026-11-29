@@ -4,11 +4,12 @@ import { textoHallazgo } from "../../lib/hallazgo";
 import { type MotivoEscalamiento } from "@facturin/core";
 import { OctagonAlert, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { useEnLinea } from "../../hooks/useEnLinea";
 import { useTextos } from "../../hooks/useTextos";
 import { textosConsentimiento } from "../../lib/textos";
 import { HojaDeEjemplo } from "../FotoDocumento";
 import { Contenido, Titulo } from "../Marco";
-import { Boton, IconoEquipo, IconoNube, PuntoOrigen } from "../ui";
+import { Aviso, Boton, IconoEquipo, IconoNube, PuntoOrigen } from "../ui";
 
 export function PantallaLeyendo({
   destino,
@@ -22,6 +23,7 @@ export function PantallaLeyendo({
   enPausa?: boolean;
 }) {
   const { t } = useTextos();
+  const enLinea = useEnLinea();
   return (
     <Contenido className="gap-6">
       <Titulo>{t.leyendo.titulo}</Titulo>
@@ -43,6 +45,7 @@ export function PantallaLeyendo({
             {destino === "dispositivo" ? t.leyendo.enEquipo : t.leyendo.enNube}
           </span>
           <span className="text-[13px] text-ink2">{destino === "dispositivo" ? t.leyendo.tardaEquipo : t.leyendo.tardaNube}</span>
+          {destino === "nube" && !enLinea && <Aviso tipo="advertencia">{t.pwa.sinConexion}</Aviso>}
           {onCancelar && !enPausa && (
             <Boton onClick={onCancelar} className="self-start">
               {t.comun.cancelar}

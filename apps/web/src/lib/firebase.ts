@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAI, GoogleAIBackend, type AI } from "firebase/ai";
+import { vigilarRecaptcha } from "./recaptcha";
 
 let instancia: { app: FirebaseApp; ai: AI } | undefined;
 
@@ -60,6 +61,7 @@ export function inicializarFirebase(): { app: FirebaseApp; ai: AI } {
   if (process.env.NODE_ENV !== "production") {
     (globalThis as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
   }
+  vigilarRecaptcha(window);
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(claveRecaptcha),
     isTokenAutoRefreshEnabled: true
