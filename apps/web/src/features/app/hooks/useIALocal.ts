@@ -1,8 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { activarIALocal, disponibilidadIALocal } from "@facturin/core/firebase";
+import { crearAlmacenIALocal, ESTADO_INICIAL_IA_LOCAL } from "../../../lib/almacenIALocal";
 import { estadoIALocal, type ResumenIALocal } from "../../../lib/estadoIALocal";
+
+const almacen = crearAlmacenIALocal({ consultar: disponibilidadIALocal, activar: activarIALocal });
 
 /** Estado de la lectura en el equipo (Gemini Nano en Chrome) y la acción para activarla. */
 export function useIALocal(): {
@@ -11,42 +14,20 @@ export function useIALocal(): {
   error: string | null;
   activar: () => Promise<void>;
 } {
-  const [disponibilidad, setDisponibilidad] = useState<string | undefined>(undefined);
-  const [consultado, setConsultado] = useState(false);
-  const [progreso, setProgreso] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const actualizar = useCallback(async () => {
-    try {
-      setDisponibilidad(await disponibilidadIALocal());
-    } catch {
-      setDisponibilidad(undefined);
-    }
-    setConsultado(true);
-  }, []);
+  const { disponibilidad, consultado, progreso, error } = useSyncExternalStore(
+    almacen.suscribirse,
+    almacen.estado,
+    () => ESTADO_INICIAL_IA_LOCAL,
+  );
 
   useEffect(() => {
-    void actualizar();
-  }, [actualizar]);
-
-  const activar = useCallback(async () => {
-    setError(null);
-    setProgreso(0);
-    setDisponibilidad("downloading");
-    try {
-      await activarIALocal((fraccion) => setProgreso(fraccion));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setProgreso(null);
-      await actualizar();
-    }
-  }, [actualizar]);
+    void almacen.actualizar();
+  }, []);
 
   return {
     resumen: consultado ? estadoIALocal(disponibilidad) : null,
     porcentaje: progreso === null ? null : Math.round(progreso * 100),
     error,
-    activar,
+    activar: almacen.activar,
   };
 }

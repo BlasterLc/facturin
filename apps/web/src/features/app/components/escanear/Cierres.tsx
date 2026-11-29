@@ -4,7 +4,9 @@ import { fechaLocal, type RegistroDocumento } from "@facturin/core";
 import { CircleCheck, FileText, OctagonAlert, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useIALocal } from "../../hooks/useIALocal";
 import { useTextos } from "../../hooks/useTextos";
+import { puedeActivarse, textoNoLeido } from "../../logica/lecturaLocal";
 import { fecha, pesos } from "../../lib/formato";
 import { textoTipo } from "../../lib/textos";
 import { rutaDetalle, RUTA_HISTORIAL } from "../../rutas";
@@ -30,6 +32,8 @@ function Cierre({ icono, titulo, children, acciones }: { icono: ReactNode; titul
 
 export function PantallaNoLeido({ onManual, onVolver }: { onManual: () => void; onVolver: () => void }) {
   const { t } = useTextos();
+  const { resumen, activar } = useIALocal();
+  const estadoLocal = resumen?.estado ?? null;
   return (
     <Cierre
       icono={<FileText size={40} aria-hidden="true" className="text-ink2" />}
@@ -40,11 +44,21 @@ export function PantallaNoLeido({ onManual, onVolver }: { onManual: () => void; 
             <Pencil size={20} aria-hidden="true" />
             {t.comun.escribirAMano}
           </Boton>
+          {puedeActivarse(estadoLocal) && (
+            <Boton
+              onClick={() => {
+                void activar();
+                onVolver();
+              }}
+            >
+              {t.inicio.activarLocal}
+            </Boton>
+          )}
           <Boton onClick={onVolver}>{t.comun.volverInicio}</Boton>
         </>
       }
     >
-      {t.cierres.noLeidoTexto}
+      {textoNoLeido(estadoLocal, t)}
     </Cierre>
   );
 }

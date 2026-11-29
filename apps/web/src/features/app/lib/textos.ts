@@ -1,4 +1,5 @@
 import type { Categoria, MotivoEscalamiento, TipoDocumento } from "@facturin/core";
+import type { EstadoIALocal } from "../../../lib/estadoIALocal";
 import type { Textos } from "../idiomas";
 
 export function opcionesTipo(t: Textos): Array<{ valor: TipoDocumento; texto: string }> {
@@ -29,13 +30,19 @@ export function textoCategoria(categoria: Categoria, t: Textos): string {
 
 export const TIPOS_IMAGEN = ["image/jpeg", "image/png"];
 
-export function textosConsentimiento(motivo: MotivoEscalamiento, t: Textos): { titulo: string; cuerpo: string; pie: string } {
+export function textosConsentimiento(
+  motivo: MotivoEscalamiento,
+  t: Textos,
+  estadoLocal: EstadoIALocal | null = null,
+): { titulo: string; cuerpo: string; pie: string } {
   switch (motivo.tipo) {
     case "lectura-no-cuadra":
       return t.consentimiento.noCuadra;
     case "lectura-fallida":
       return t.consentimiento.fallida;
     case "sin-ia-local":
+      if (estadoLocal === "falta-activar") return t.consentimiento.sinActivar;
+      if (estadoLocal === "descargando") return t.consentimiento.descargando;
       return t.consentimiento.sinIa;
   }
 }

@@ -285,6 +285,16 @@ export const es = {
       cuerpo: "Este equipo no puede leer facturas en local. Para analizar este documento, la foto saldrá de tu equipo y se leerá en la nube.",
       pie: "Si no la envías, podrás escribir los datos a mano.",
     },
+    sinActivar: {
+      titulo: "La lectura en tu equipo aún no está activada",
+      cuerpo: "Este computador puede leer facturas sin enviarlas a ningún lado, pero antes debe descargar un modelo. Para analizar este documento ahora, la foto saldrá de tu equipo y se leerá en la nube.",
+      pie: "Si la activas, no se envía nada: espera la descarga y vuelve a subir la foto.",
+    },
+    descargando: {
+      titulo: "El modelo de tu equipo aún se está descargando",
+      cuerpo: "Para analizar este documento ahora, la foto saldrá de tu equipo y se leerá en la nube.",
+      pie: "Si no la envías, espera la descarga y vuelve a subir la foto, o escribe los datos a mano.",
+    },
   },
   inicio: {
     titulo: "Escanea una factura o boleta",
@@ -352,6 +362,12 @@ export const es = {
     noLeidoTitulo: "No se leyó el documento",
     noLeidoTexto:
       "La foto no salió de tu equipo. Puedes escribir los datos a mano o probar con otra foto, más cerca y con buena luz.",
+    noLeidoSinActivar:
+      "La foto no salió de tu equipo. Para leer en tu equipo, primero activa la lectura local. También puedes escribir los datos a mano.",
+    noLeidoDescargando:
+      "La foto no salió de tu equipo. El modelo aún se está descargando: vuelve a subir la foto cuando termine, o escribe los datos a mano.",
+    noLeidoSinIa:
+      "La foto no salió de tu equipo. Puedes escribir los datos a mano, o subirla de nuevo y permitir la lectura en la nube.",
     errorTitulo: "No se pudo leer el documento",
   },
   escanear: {

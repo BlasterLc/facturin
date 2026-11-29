@@ -5,7 +5,9 @@ import { type MotivoEscalamiento } from "@facturin/core";
 import { OctagonAlert, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useEnLinea } from "../../hooks/useEnLinea";
+import { useIALocal } from "../../hooks/useIALocal";
 import { useTextos } from "../../hooks/useTextos";
+import { puedeActivarse } from "../../logica/lecturaLocal";
 import { textosConsentimiento } from "../../lib/textos";
 import { HojaDeEjemplo } from "../FotoDocumento";
 import { Contenido, Titulo } from "../Marco";
@@ -65,15 +67,20 @@ export function DialogoNube({
   motivo,
   onResponder,
   onCerrar,
+  onActivada,
 }: {
   motivo: MotivoEscalamiento;
   onResponder: (acepta: boolean) => void;
   onCerrar: () => void;
+  /** Se pidió activar la lectura en el equipo: se cierra sin enviar nada. */
+  onActivada: () => void;
 }) {
   const { t, idioma } = useTextos();
+  const { resumen, activar } = useIALocal();
+  const estadoLocal = resumen?.estado ?? null;
   const dialogo = useRef<HTMLDialogElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const textos = textosConsentimiento(motivo, t);
+  const textos = textosConsentimiento(motivo, t, estadoLocal);
 
   useEffect(() => {
     const d = dialogo.current;
@@ -153,6 +160,20 @@ export function DialogoNube({
               {t.leyendo.dejarEquipo}
             </Boton>
           </div>
+          {motivo.tipo === "sin-ia-local" && puedeActivarse(estadoLocal) && (
+            <Boton
+              tamano="grande"
+              variante="acento"
+              className="md:!h-11"
+              onClick={() => {
+                void activar();
+                onActivada();
+              }}
+            >
+              <IconoEquipo />
+              {t.inicio.activarLocal}
+            </Boton>
+          )}
           <p className="text-center text-xs tracking-[0.01em] text-ink2 md:text-left">{textos.pie}</p>
         </div>
       </div>

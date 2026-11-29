@@ -285,6 +285,16 @@ export const en: Textos = {
       cuerpo: "This device cannot read invoices locally. To analyze this document, the photo will leave your device and be read in the cloud.",
       pie: "If you do not send it, you can type the data by hand.",
     },
+    sinActivar: {
+      titulo: "On-device reading is not turned on yet",
+      cuerpo: "This computer can read invoices without sending them anywhere, but it first needs to download a model. To analyze this document now, the photo will leave your device and be read in the cloud.",
+      pie: "If you turn it on, nothing is sent: wait for the download and upload the photo again.",
+    },
+    descargando: {
+      titulo: "The on-device model is still downloading",
+      cuerpo: "To analyze this document now, the photo will leave your device and be read in the cloud.",
+      pie: "If you do not send it, wait for the download and upload the photo again, or type the data by hand.",
+    },
   },
   inicio: {
     titulo: "Scan an invoice or receipt",
@@ -352,6 +362,12 @@ export const en: Textos = {
     noLeidoTitulo: "The document was not read",
     noLeidoTexto:
       "The photo did not leave your device. You can type the data by hand or try another photo, closer and with good light.",
+    noLeidoSinActivar:
+      "The photo did not leave your device. To read on this device, first turn on on-device reading. You can also type the data by hand.",
+    noLeidoDescargando:
+      "The photo did not leave your device. The model is still downloading: upload the photo again when it finishes, or type the data by hand.",
+    noLeidoSinIa:
+      "The photo did not leave your device. You can type the data by hand, or upload it again and allow the cloud reading.",
     errorTitulo: "The document could not be read",
   },
   escanear: {

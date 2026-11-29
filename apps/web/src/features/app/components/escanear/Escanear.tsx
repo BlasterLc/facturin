@@ -96,6 +96,10 @@ export function Escanear() {
               setImagen(null);
               controlador.cancelar();
             }}
+            onActivada={() => {
+              setImagen(null);
+              controlador.cancelar();
+            }}
           />
         </Marco>
       );
