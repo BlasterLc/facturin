@@ -433,6 +433,7 @@ export const es = {
     meses: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
   },
   pwa: {
+    sinConexion: "Sin conexión. Este equipo necesita internet para leer una foto. Puedes escribir los datos a mano.",
     instalar: "Instalar app",
     instalarIOS: "Para instalarla: toca Compartir y luego «Agregar a pantalla de inicio».",
   },

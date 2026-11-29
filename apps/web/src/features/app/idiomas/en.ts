@@ -433,6 +433,7 @@ export const en: Textos = {
     meses: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   },
   pwa: {
+    sinConexion: "You are offline. This device needs internet to read a photo. You can still write the data by hand.",
     instalar: "Install app",
     instalarIOS: "To install it: tap Share, then “Add to Home Screen”.",
   },

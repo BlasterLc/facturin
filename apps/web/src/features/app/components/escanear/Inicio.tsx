@@ -5,9 +5,11 @@ import { Camera, ChevronRight, CreditCard, FileText, Package, Pencil, Upload } f
 import Link from "next/link";
 import { useRef, useState, type DragEvent } from "react";
 import { useAvisos } from "../../hooks/useAvisos";
+import { useEnLinea } from "../../hooks/useEnLinea";
 import { useIALocal } from "../../hooks/useIALocal";
 import { useTextos } from "../../hooks/useTextos";
 import { pesos } from "../../lib/formato";
+import { faltaInternetParaLeer } from "../../logica/sinConexion";
 import { RUTA_HISTORIAL, RUTA_PAGOS } from "../../rutas";
 import { Contenido, Titulo } from "../Marco";
 import { Aviso, Boton, Contadores, IconoEquipo, IconoNube, Tarjeta } from "../ui";
@@ -30,6 +32,8 @@ export function PantallaInicio({
   const entradaArchivo = useRef<HTMLInputElement>(null);
   const entradaCamara = useRef<HTMLInputElement>(null);
   const [arrastrando, setArrastrando] = useState(false);
+  const ia = useIALocal();
+  const enLinea = useEnLinea();
 
   const elegir = (archivo: File | undefined) => {
     if (archivo) onArchivo(archivo);
@@ -52,6 +56,9 @@ export function PantallaInicio({
       </div>
 
       {aviso && <Aviso tipo="error">{aviso}</Aviso>}
+      <div role="status" className="empty:hidden">
+        {faltaInternetParaLeer(enLinea, ia.resumen?.estado ?? null) && <Aviso tipo="advertencia">{t.pwa.sinConexion}</Aviso>}
+      </div>
 
       <input
         ref={entradaArchivo}
@@ -122,7 +129,7 @@ export function PantallaInicio({
           <Tarjeta className="p-4 md:p-5">
             <Contadores conteo={conteo} titulo={t.inicio.documentosLeidos} />
           </Tarjeta>
-          <PanelIALocal />
+          <PanelIALocal ia={ia} />
           <Instalar />
           <button
             type="button"
@@ -180,10 +187,10 @@ function AvisosInicio() {
   );
 }
 
-function PanelIALocal() {
+function PanelIALocal({ ia }: { ia: ReturnType<typeof useIALocal> }) {
   const { t } = useTextos();
   // El aviso de activación de la IA local (`error`) queda en español: es una excepción documentada (guía 11.8).
-  const { resumen, porcentaje, error, activar } = useIALocal();
+  const { resumen, porcentaje, error, activar } = ia;
 
   if (!resumen) {
     return (
