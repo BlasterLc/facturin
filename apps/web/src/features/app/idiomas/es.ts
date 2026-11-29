@@ -432,6 +432,10 @@ export const es = {
     sinCoincidirBusqueda: "Ningún documento coincide con la búsqueda.",
     meses: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
   },
+  pwa: {
+    instalar: "Instalar app",
+    instalarIOS: "Para instalarla: toca Compartir y luego «Agregar a pantalla de inicio».",
+  },
   excel: {
     exportar: "Exportar a Excel",
     csv: "CSV",

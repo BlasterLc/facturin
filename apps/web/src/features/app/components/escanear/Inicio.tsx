@@ -11,6 +11,7 @@ import { pesos } from "../../lib/formato";
 import { RUTA_HISTORIAL, RUTA_PAGOS } from "../../rutas";
 import { Contenido, Titulo } from "../Marco";
 import { Aviso, Boton, Contadores, IconoEquipo, IconoNube, Tarjeta } from "../ui";
+import { Instalar } from "./Instalar";
 
 export function PantallaInicio({
   onArchivo,
@@ -122,6 +123,7 @@ export function PantallaInicio({
             <Contadores conteo={conteo} titulo={t.inicio.documentosLeidos} />
           </Tarjeta>
           <PanelIALocal />
+          <Instalar />
           <button
             type="button"
             onClick={onManual}

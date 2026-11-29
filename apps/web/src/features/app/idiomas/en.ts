@@ -432,6 +432,10 @@ export const en: Textos = {
     sinCoincidirBusqueda: "No document matches the search.",
     meses: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   },
+  pwa: {
+    instalar: "Install app",
+    instalarIOS: "To install it: tap Share, then “Add to Home Screen”.",
+  },
   excel: {
     exportar: "Export to Excel",
     csv: "CSV",
