@@ -154,3 +154,21 @@ describe("exportarCsv", () => {
     expect(exportarCsv([], sinBom)).toBe(ENCABEZADO + "\r\n");
   });
 });
+
+describe("exportarCsv en inglés", () => {
+  const lineasEn = () => lineas(exportarCsv([registro(facturaReal)], { conBom: false, idioma: "en" }));
+
+  test("traduce los encabezados", () => {
+    expect(lineasEn()[0]).toBe(
+      "date;number;supplier;supplierTaxId;documentType;source;code;description;quantity;unitPrice;subtotal;discount;freight;lineNet;specificTax;net;vat;total",
+    );
+  });
+
+  test("traduce el tipo de documento y el origen sin tocar los datos", () => {
+    const celdas = lineasEn()[1].split(";");
+    const original = lineas(exportarCsv([registro(facturaReal)], sinBom))[1].split(";");
+    expect(celdas[4]).toBe("invoice");
+    expect(["device", "cloud", "manual"]).toContain(celdas[5]);
+    expect(celdas.slice(6)).toEqual(original.slice(6));
+  });
+});

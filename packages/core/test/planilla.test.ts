@@ -292,7 +292,7 @@ describe("armarPlanilla en inglés", () => {
     const [documentos] = armarPlanilla([completo, registro(facturaReal, { id: "r2", creadoEn: "2026-11-21T10:00:00.000Z" })], "en");
     const valor = (titulo: string, n: number) => documentos.filas[n][documentos.columnas.findIndex((c) => c.titulo === titulo)];
     expect(valor("Type", 0)).toEqual(texto("Invoice"));
-    expect(valor("Check", 0)).toEqual(texto("Matches"));
+    expect(valor("Check", 0)).toEqual(texto("Adds up"));
     expect(valor("Delivery", 0)).toEqual(texto("Received"));
     expect(valor("Payment", 0)).toEqual(texto("To pay"));
     expect(valor("Notice", 1)).toEqual(texto("Possible duplicate"));
@@ -313,7 +313,7 @@ describe("armarPlanilla en inglés", () => {
       "en",
     );
     const columna = (titulo: string) => documentos.filas.map((f) => (f[documentos.columnas.findIndex((c) => c.titulo === titulo)] as { valor: string } | null)?.valor ?? null);
-    expect(columna("Check")).toEqual(["Does not match", "Review", "Matches", "Matches"]);
+    expect(columna("Check")).toEqual(["Does not add up", "Review", "Adds up", "Adds up"]);
     expect(columna("Delivery")).toEqual(["Pending", "With shortages", null, null]);
     expect(columna("Payment")).toEqual(["No due date", "Paid", null, null]);
     expect(columna("Type")).toEqual(["Invoice", "Invoice", "Receipt", "Other"]);

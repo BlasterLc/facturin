@@ -7,7 +7,7 @@ import "./app.css";
 
 export const metadata: Metadata = {
   title: "Facturín",
-  description: "Lee tus facturas y boletas con una foto. En tu equipo cuando se puede, y en la nube solo con tu permiso.",
+  description: "Read your invoices and receipts from a photo. On your device when possible, and in the cloud only with your permission.",
 };
 
 export default function AppLayout({ children }: { children: ReactNode }) {

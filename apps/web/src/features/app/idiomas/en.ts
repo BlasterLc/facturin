@@ -453,6 +453,19 @@ export const en: Textos = {
     instalar: "Install app",
     instalarIOS: "To install it: tap Share, then “Add to Home Screen”.",
   },
+  ejemplos: {
+    titulo: "No invoice at hand?",
+    texto: "Try made-up documents. Read invoice 1 and then invoice 2 to see the price increases.",
+    factura1: "Invoice 1",
+    factura2: "Invoice 2",
+    boleta: "Receipt",
+    error: "Could not download the sample. Check your connection.",
+  },
+  errores: {
+    almacenamiento: "Could not access the data saved in this browser.",
+    iniciar: "Facturín could not start. Reload the page.",
+    activar: "On-device reading could not be turned on. Check free disk space and try again.",
+  },
   excel: {
     exportar: "Export to Excel",
     csv: "CSV",

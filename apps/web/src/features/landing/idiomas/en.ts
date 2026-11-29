@@ -48,7 +48,7 @@ export const en: TextosPortada = {
     foto: {
       titulo: "Take the photo",
       texto: "With your phone's camera or by uploading a file from your computer. It extracts: supplier, RUT, number, date, items, net, VAT and total.",
-      puntos: ["If your device can read locally, the photo never leaves it.", "If it cannot, we ask before sending anything to the cloud."],
+      puntos: ["If your device can read locally, the photo stays on it unless you allow the cloud.", "If it cannot, we ask before sending anything to the cloud."],
     },
     revision: {
       titulo: "Check what does not add up",

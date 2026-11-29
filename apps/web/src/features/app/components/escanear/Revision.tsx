@@ -41,8 +41,8 @@ export function PantallaRevision({
     setErrorGuardar(null);
     try {
       await onGuardar(documento);
-    } catch (e) {
-      setErrorGuardar(e instanceof Error ? e.message : t.revision.errorGuardar);
+    } catch {
+      setErrorGuardar(t.revision.errorGuardar);
       setGuardando(false);
     }
   }

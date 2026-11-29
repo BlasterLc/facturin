@@ -28,7 +28,7 @@ import { FormularioDocumento } from "../FormularioDocumento";
 import { Contenido, Marco } from "../Marco";
 import { Aviso, Boton, clasesBoton, Estado, Origen } from "../ui";
 
-type Carga = { tipo: "cargando" } | { tipo: "listo"; registro: RegistroDocumento } | { tipo: "no-existe" } | { tipo: "error"; mensaje: string };
+type Carga = { tipo: "cargando" } | { tipo: "listo"; registro: RegistroDocumento } | { tipo: "no-existe" } | { tipo: "error" };
 
 type Vista = null | "contar" | "plazo" | "precios";
 
@@ -48,7 +48,7 @@ export function Detalle({ id }: { id: string | null }) {
       .obtener(id)
       .then(
         (registro) => setCarga(registro ? { tipo: "listo", registro } : { tipo: "no-existe" }),
-        (e: unknown) => setCarga({ tipo: "error", mensaje: e instanceof Error ? e.message : String(e) }),
+        () => setCarga({ tipo: "error" }),
       );
   }, [id]);
 
@@ -65,7 +65,7 @@ export function Detalle({ id }: { id: string | null }) {
         <Contenido className="gap-6">
           <VolverAlHistorial />
           {carga.tipo === "cargando" && <p className="text-sm text-ink2">{t.detalle.cargando}</p>}
-          {carga.tipo === "error" && <Aviso tipo="error">{carga.mensaje}</Aviso>}
+          {carga.tipo === "error" && <Aviso tipo="error">{t.errores.almacenamiento}</Aviso>}
           {carga.tipo === "no-existe" && (
             <div className="flex flex-col items-start gap-4">
               <h1 className="text-2xl font-medium">{t.detalle.noEncontrado}</h1>
@@ -167,14 +167,14 @@ function Lectura({
     try {
       await obtenerRepositorio().eliminar(registro.id);
       router.push(RUTA_HISTORIAL);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+    } catch {
+      setError(t.errores.almacenamiento);
       setEliminando(false);
     }
   }
 
   const nombreArchivo = `facturin-${d.folio ?? registro.id.slice(0, 8)}`;
-  const exportarCsv = () => descargarCsv([registro], nombreArchivo);
+  const exportarCsv = () => descargarCsv([registro], idioma, nombreArchivo);
   const exportarExcel = () => void excel.exportar([registro], nombreArchivo);
   const esFactura = d.tipoDocumento === "factura";
   const botonesExportar = (
@@ -619,8 +619,8 @@ function Edicion({
     setError(null);
     try {
       onGuardado(await obtenerRepositorio().actualizar(registro.id, { documento, validacion, editadoPorUsuario: true }));
-    } catch (e) {
-      setError(`${e instanceof Error ? e.message : String(e)} ${t.detalle.siguenAqui}`);
+    } catch {
+      setError(`${t.revision.errorGuardar} ${t.detalle.siguenAqui}`);
       setGuardando(false);
     }
   }

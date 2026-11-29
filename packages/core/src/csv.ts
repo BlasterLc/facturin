@@ -1,4 +1,5 @@
-import type { RegistroDocumento } from "./tipos";
+import type { Idioma } from "./mensajes";
+import type { RegistroDocumento, TipoDocumento } from "./tipos";
 
 const ENCABEZADOS = [
   "fecha", "folio", "emisor", "rutEmisor", "tipoDocumento", "procedencia",
@@ -6,7 +7,18 @@ const ENCABEZADOS = [
   "flete", "netoLinea", "impuestoEspecifico", "neto", "iva", "total",
 ];
 
+const ENCABEZADOS_EN = [
+  "date", "number", "supplier", "supplierTaxId", "documentType", "source",
+  "code", "description", "quantity", "unitPrice", "subtotal", "discount",
+  "freight", "lineNet", "specificTax", "net", "vat", "total",
+];
+
+const TIPO_EN: Record<TipoDocumento, string> = { factura: "invoice", boleta: "receipt", otro: "other" };
+const ORIGEN_EN: Record<string, string> = { dispositivo: "device", nube: "cloud", manual: "manual" };
+
 export interface OpcionesCsv {
+  /** Idioma de los encabezados y de los valores que escribe la app. Por defecto, español. */
+  idioma?: Idioma;
   separador?: ";" | ",";
   conBom?: boolean;
 }
@@ -31,9 +43,12 @@ export function exportarCsv(registros: RegistroDocumento[], opciones: OpcionesCs
   const conBom = opciones.conBom ?? true;
   const fila = (celdas: Celda[]) => celdas.map((valor) => celda(valor, separador)).join(separador) + "\r\n";
 
-  let salida = ENCABEZADOS.join(separador) + "\r\n";
+  const enIngles = opciones.idioma === "en";
+  let salida = (enIngles ? ENCABEZADOS_EN : ENCABEZADOS).join(separador) + "\r\n";
   for (const { documento: d, procedencia } of registros) {
-    const cabecera: Celda[] = [d.fecha, d.folio, d.emisor, d.rutEmisor, d.tipoDocumento, procedencia];
+    const tipo = enIngles ? TIPO_EN[d.tipoDocumento] : d.tipoDocumento;
+    const origen = enIngles ? ORIGEN_EN[procedencia] : procedencia;
+    const cabecera: Celda[] = [d.fecha, d.folio, d.emisor, d.rutEmisor, tipo, origen];
     const cola: Celda[] = [d.neto, d.iva, d.total];
     const vacio: Celda[] = Array.from({ length: 9 }, () => null);
     const items = d.items.length > 0

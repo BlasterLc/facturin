@@ -73,7 +73,7 @@ const TEXTOS: Record<Idioma, Textos> = {
       ["Specific tax", 20],
     ],
     tipo: { factura: "Invoice", boleta: "Receipt", otro: "Other" },
-    revision: { noCuadra: "Does not match", revisar: "Review", cuadra: "Matches" },
+    revision: { noCuadra: "Does not add up", revisar: "Review", cuadra: "Adds up" },
     recepcion: { porRecibir: "Pending", conFaltantes: "With shortages", recibida: "Received" },
     pago: { sinPlazo: "No due date", porPagar: "To pay", pagada: "Paid" },
     repetida: "Possible duplicate",

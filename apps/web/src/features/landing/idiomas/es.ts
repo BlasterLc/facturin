@@ -47,7 +47,7 @@ export const es = {
     foto: {
       titulo: "Saca la foto",
       texto: "Con la cámara del celular o subiendo un archivo desde el computador. Sale: proveedor, RUT, folio, fecha, ítems, neto, IVA y total.",
-      puntos: ["Si tu equipo puede leer en local, la foto no sale de él.", "Si no puede, te preguntamos antes de enviar nada a la nube."],
+      puntos: ["Si tu equipo puede leer en local, la foto no sale de él salvo que permitas la nube.", "Si no puede, te preguntamos antes de enviar nada a la nube."],
     },
     revision: {
       titulo: "Revisa lo que no cuadra",

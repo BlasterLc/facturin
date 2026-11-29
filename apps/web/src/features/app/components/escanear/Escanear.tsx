@@ -48,7 +48,7 @@ export function Escanear() {
     if (!controlador) return;
     setAviso(null);
     setImagen(blob);
-    controlador.procesar(blob).catch((e: unknown) => setAviso(e instanceof Error ? e.message : String(e)));
+    controlador.procesar(blob).catch(() => setAviso(t.cierres.errorTitulo));
   };
 
   const elegirArchivo = (archivo: File) => {
@@ -72,7 +72,7 @@ export function Escanear() {
   if (!controlador) {
     return (
       <Marco seccion="escanear">
-        <PantallaInicio onArchivo={() => {}} onManual={() => {}} conteo={conteo} aviso={error} listo={false} />
+        <PantallaInicio onArchivo={() => {}} onManual={() => {}} conteo={conteo} aviso={error && t.errores.iniciar} listo={false} />
       </Marco>
     );
   }
@@ -162,7 +162,7 @@ export function Escanear() {
     default:
       return (
         <Marco seccion="escanear">
-          <PantallaInicio onArchivo={elegirArchivo} onManual={manual} conteo={conteo} aviso={aviso ?? error} listo />
+          <PantallaInicio onArchivo={elegirArchivo} onManual={manual} conteo={conteo} aviso={aviso ?? (error && t.errores.iniciar)} listo />
         </Marco>
       );
   }

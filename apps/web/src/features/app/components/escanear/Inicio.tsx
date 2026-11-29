@@ -13,6 +13,7 @@ import { faltaInternetParaLeer } from "../../logica/sinConexion";
 import { RUTA_HISTORIAL, RUTA_PAGOS } from "../../rutas";
 import { Contenido, Titulo } from "../Marco";
 import { Aviso, Boton, Contadores, IconoEquipo, IconoNube, Tarjeta } from "../ui";
+import { Ejemplos } from "./Ejemplos";
 import { Instalar } from "./Instalar";
 
 export function PantallaInicio({
@@ -130,6 +131,7 @@ export function PantallaInicio({
             <Contadores conteo={conteo} titulo={t.inicio.documentosLeidos} />
           </Tarjeta>
           <PanelIALocal ia={ia} />
+          <Ejemplos onArchivo={onArchivo} listo={listo} />
           <Instalar />
           <button
             type="button"
@@ -189,7 +191,6 @@ function AvisosInicio() {
 
 function PanelIALocal({ ia }: { ia: ReturnType<typeof useIALocal> }) {
   const { t } = useTextos();
-  // El aviso de activación de la IA local (`error`) queda en español: es una excepción documentada (guía 11.8).
   const { resumen, porcentaje, error, activar } = ia;
 
   if (!resumen) {
@@ -236,7 +237,7 @@ function PanelIALocal({ ia }: { ia: ReturnType<typeof useIALocal> }) {
         </Boton>
       )}
       {!activa && <p className="text-xs tracking-[0.01em] text-ink2">{t.inicio.nubeMientras}</p>}
-      {error && <Aviso tipo="error">{error}</Aviso>}
+      {error && <Aviso tipo="error">{t.errores.activar}</Aviso>}
     </Tarjeta>
   );
 }

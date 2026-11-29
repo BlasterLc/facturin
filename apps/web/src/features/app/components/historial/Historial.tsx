@@ -22,10 +22,10 @@ import { Aviso, Boton, clasesBoton, Contadores, Estado, Origen } from "../ui";
 export function Historial() {
   const irAEscanear = useIrAEscanear();
   const { conteo } = useConteo();
-  const { t } = useTextos();
+  const { t, idioma } = useTextos();
   const excel = useExportarExcel();
   const [registros, setRegistros] = useState<RegistroDocumento[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [texto, setTexto] = useState("");
   const [mes, setMes] = useState("");
   const [origen, setOrigen] = useState<FiltroOrigen>("todos");
@@ -33,7 +33,7 @@ export function Historial() {
   useEffect(() => {
     obtenerRepositorio()
       .listar()
-      .then(setRegistros, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+      .then(setRegistros, () => setError(true));
   }, []);
 
   const visibles = useMemo(() => filtrarRegistros(registros ?? [], { texto, mes, origen }), [registros, texto, mes, origen]);
@@ -55,7 +55,7 @@ export function Historial() {
               deshabilitado={visibles.length === 0}
               generando={excel.generando}
               onExcel={() => void excel.exportar(visibles)}
-              onCsv={() => descargarCsv(visibles)}
+              onCsv={() => descargarCsv(visibles, idioma)}
             />
           </div>
         </div>
@@ -74,7 +74,7 @@ export function Historial() {
           </div>
         </div>
 
-        {error && <Aviso tipo="error">{error}</Aviso>}
+        {error && <Aviso tipo="error">{t.errores.almacenamiento}</Aviso>}
         {excel.fallo && <Aviso tipo="error">{t.excel.error}</Aviso>}
 
         <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
@@ -173,7 +173,7 @@ export function Historial() {
             deshabilitado={visibles.length === 0}
             generando={excel.generando}
             onExcel={() => void excel.exportar(visibles)}
-            onCsv={() => descargarCsv(visibles)}
+            onCsv={() => descargarCsv(visibles, idioma)}
           />
         </div>
       </Contenido>

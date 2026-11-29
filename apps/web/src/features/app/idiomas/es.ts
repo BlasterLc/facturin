@@ -453,6 +453,19 @@ export const es = {
     instalar: "Instalar app",
     instalarIOS: "Para instalarla: toca Compartir y luego «Agregar a pantalla de inicio».",
   },
+  ejemplos: {
+    titulo: "¿No tienes una factura a mano?",
+    texto: "Prueba con documentos ficticios. Lee la factura 1 y después la 2 para ver las alzas de precio.",
+    factura1: "Factura 1",
+    factura2: "Factura 2",
+    boleta: "Boleta",
+    error: "No se pudo descargar el ejemplo. Revisa tu conexión.",
+  },
+  errores: {
+    almacenamiento: "No se pudo acceder a los datos guardados en este navegador.",
+    iniciar: "Facturín no pudo iniciarse. Recarga la página.",
+    activar: "No se pudo activar la lectura en tu equipo. Revisa el espacio libre en disco e intenta de nuevo.",
+  },
   excel: {
     exportar: "Exportar a Excel",
     csv: "CSV",
