@@ -344,6 +344,8 @@ export const en: Textos = {
     descartar: "Discard",
     guardar: "Save",
     errorGuardar: "The document could not be saved.",
+    falloNube: "The cloud reading failed. These are the data read on your device: check them before saving.",
+    sinCupoNube: "The cloud reading limit was reached. These are the data read on your device: check them before saving.",
     tusDatos: "Your data is still here: you can try saving again.",
     ayudaManual: "Write the data exactly as it appears on the document. We will tell you if something does not add up.",
     corrigeMonto: "Correct the amount or ask for a more precise analysis in the cloud.",

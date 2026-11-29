@@ -84,6 +84,12 @@ export function PantallaRevision({
         <Origen origen={estado.procedencia} leido />
       </div>
 
+      {estado.falloNube && (
+        <Aviso tipo="advertencia">
+          {estado.falloNube === "LECTURA_SIN_CUPO" ? t.revision.sinCupoNube : t.revision.falloNube}
+        </Aviso>
+      )}
+
       {errorGuardar && (
         <Aviso tipo="error">
           {errorGuardar} {t.revision.tusDatos}

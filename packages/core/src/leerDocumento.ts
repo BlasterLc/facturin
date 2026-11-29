@@ -73,5 +73,14 @@ export async function leerDocumento(imagen: Blob, opciones: OpcionesLectura): Pr
   const local = resultado(crudoLocal, "dispositivo");
   if (local.estado === "ok") return local;
 
-  return (await consiente(opciones, { tipo: "lectura-no-cuadra", validacion: local.validacion, documento: local.documento })) ? enLaNube() : local;
+  if (!(await consiente(opciones, { tipo: "lectura-no-cuadra", validacion: local.validacion, documento: local.documento }))) {
+    return local;
+  }
+  try {
+    return await enLaNube();
+  } catch (error) {
+    // Si la nube falla, la lectura local sigue sirviendo; una cancelación no la devuelve.
+    if (!(error instanceof ErrorLectura) || signal?.aborted) throw error;
+    return { ...local, falloNube: error.codigo };
+  }
 }

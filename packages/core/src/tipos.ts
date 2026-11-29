@@ -72,7 +72,14 @@ export type MotivoEscalamiento =
 
 export type ResultadoLectura =
   | { estado: "ok"; documento: DocumentoExtraido; validacion: Validacion; procedencia: Procedencia }
-  | { estado: "revisar"; documento: DocumentoExtraido; validacion: Validacion; procedencia: Procedencia }
+  | {
+      estado: "revisar";
+      documento: DocumentoExtraido;
+      validacion: Validacion;
+      procedencia: Procedencia;
+      /** La nube falló tras una lectura local: se entrega la local con el motivo. */
+      falloNube?: "LECTURA_FALLIDA_NUBE" | "LECTURA_SIN_CUPO";
+    }
   | { estado: "cancelado" };
 
 export interface OpcionesExtraccion {

@@ -140,10 +140,37 @@ describe("leerDocumento", () => {
     ]);
   });
 
-  it("extraer en la nube lanza: rechaza con ErrorLectura y conserva la causa", async () => {
+  const trasNoCuadrar = (causa: unknown, signal?: AbortSignal) =>
+    leerDocumento(imagen, {
+      proveedor: proveedor(true, jest.fn().mockResolvedValueOnce(roto).mockRejectedValueOnce(causa)),
+      pedirConsentimientoNube: jest.fn().mockResolvedValue(true),
+      signal,
+      hoy,
+    });
+
+  it("la nube falla después de una lectura local: conserva la local y dice por qué", async () => {
+    await expect(trasNoCuadrar(new Error("red caída"))).resolves.toMatchObject({
+      estado: "revisar",
+      procedencia: "dispositivo",
+      documento: { neto: roto.neto },
+      falloNube: "LECTURA_FALLIDA_NUBE",
+    });
+  });
+
+  it("si la nube respondió 429 tras una lectura local, avisa del límite", async () => {
+    const causa = Object.assign(new Error("429"), { customErrorData: { status: 429 } });
+    await expect(trasNoCuadrar(causa)).resolves.toMatchObject({ procedencia: "dispositivo", falloNube: "LECTURA_SIN_CUPO" });
+  });
+
+  it("si se canceló la lectura, el fallo de la nube no devuelve la local", async () => {
+    const abortador = new AbortController();
+    abortador.abort();
+    await expect(trasNoCuadrar(new Error("cancelada"), abortador.signal)).rejects.toBeInstanceOf(ErrorLectura);
+  });
+
+  it("la nube falla sin lectura local previa: rechaza y conserva la causa", async () => {
     const causa = new Error("red caída");
-    const extraer = jest.fn().mockResolvedValueOnce(roto).mockRejectedValueOnce(causa);
-    const p = leerDocumento(imagen, { proveedor: proveedor(true, extraer), pedirConsentimientoNube: jest.fn().mockResolvedValue(true), hoy });
+    const p = falloEnNube(causa);
     await expect(p).rejects.toBeInstanceOf(ErrorLectura);
     await expect(p).rejects.toMatchObject({ cause: causa });
   });

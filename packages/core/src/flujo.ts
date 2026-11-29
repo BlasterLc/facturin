@@ -22,6 +22,8 @@ export type EstadoFlujo =
       validacion: Validacion;
       procedencia: OrigenRegistro;
       lectura: "ok" | "revisar" | "manual";
+      /** La nube falló y se muestra la lectura local; el código se traduce con `mensajeDe`. */
+      falloNube?: "LECTURA_FALLIDA_NUBE" | "LECTURA_SIN_CUPO";
     }
   | { fase: "manual" }
   | { fase: "error"; codigo: string; mensaje: string; reintentable: boolean }
@@ -166,6 +168,7 @@ export function crearControladorFlujo(deps: {
         validacion: resultado.validacion,
         procedencia: resultado.procedencia,
         lectura: resultado.estado,
+        ...(resultado.estado === "revisar" && resultado.falloNube ? { falloNube: resultado.falloNube } : {}),
       });
     } catch (error) {
       if (!vigente()) return;

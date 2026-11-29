@@ -344,6 +344,9 @@ export const es = {
     descartar: "Descartar",
     guardar: "Guardar",
     errorGuardar: "No se pudo guardar el documento.",
+    falloNube: "La lectura en la nube falló. Estos son los datos leídos en tu equipo: revísalos antes de guardar.",
+    sinCupoNube:
+      "Se alcanzó el límite de lecturas en la nube. Estos son los datos leídos en tu equipo: revísalos antes de guardar.",
     tusDatos: "Tus datos siguen aquí: puedes intentar guardar de nuevo.",
     ayudaManual: "Escribe los datos tal como aparecen en el documento. Te avisamos si algo no cuadra.",
     corrigeMonto: "Corrige el monto o pide un análisis más preciso en la nube.",

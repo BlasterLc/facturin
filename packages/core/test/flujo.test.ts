@@ -789,3 +789,18 @@ describe("crearControladorFlujo", () => {
     await expect(c.guardar(facturaReal)).rejects.toThrow("No hay un documento para guardar.");
   });
 });
+
+describe("la nube falla después de una lectura local que no cuadra", () => {
+  it("abre la revisión con la lectura local y el motivo", async () => {
+    const p = proveedor(true, {
+      dispositivo: async () => ({ ...facturaReal, neto: 25513, iva: 4186 }),
+      nube: async () => Promise.reject(new Error("503 Service Unavailable")),
+    });
+    const { c } = crear(p);
+    const promesa = c.procesar(imagen);
+    await hasta(c, "consentimiento");
+    c.responderConsentimiento(true);
+    await promesa;
+    expect(c.estado()).toMatchObject({ fase: "revision", procedencia: "dispositivo", falloNube: "LECTURA_FALLIDA_NUBE" });
+  });
+});
