@@ -9,7 +9,7 @@
 Built for **#BuildHybridAI 2026** (Web track). Licensed under [Apache 2.0](LICENSE).
 
 - **Live app:** https://facturin-b6e95.web.app (open the app from the landing page, or go straight to `/inicio`)
-- **Demo video:** _YouTube link: added on the Devpost submission_
+- **Demo video:** https://www.youtube.com/watch?v=agYrKMAgPa8
 - **Source:** https://github.com/BlasterLc/facturin
 
 ## The problem
@@ -78,7 +78,7 @@ Firestore and Auth are intentionally not used: documents never leave the device 
 Chrome offers the Gemma 4 model behind a flag. The hackathon guidance from Firebase is that this is fine as long as the model is accessed through the Firebase AI Logic SDK, which is how Facturín does it.
 
 1. Open `chrome://flags/#gemma4-for-built-in-ai`, set it to **Enabled** and relaunch Chrome.
-2. In Facturín, choose **Activate on-device reading**. The first time, Chrome downloads the model (about 2.5 GB in our tests).
+2. In Facturín, choose **Turn on on-device reading**. The first time, Chrome downloads the model (about 2.5 GB in our tests).
 3. When the app shows "On-device reading is on", scan a document: it is read without leaving your device.
 
 Without the flag, Chrome uses its default on-device model. Facturín works with either; the quality of the reading differs (see Limitations).
